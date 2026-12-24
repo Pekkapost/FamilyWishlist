@@ -139,7 +139,10 @@ service cloud.firestore {
             && (!('bought' in request.resource.data) || request.resource.data.bought is bool)
             && request.resource.data.qty is int
             && request.resource.data.qty >= 1
-            && request.resource.data.qty <= wishData().get('count', 1);
+            // An owner can lower the count after a claim, so a claim that was already larger
+            // can stay (and be marked Bought), but can't grow.
+            && (request.resource.data.qty <= wishData().get('count', 1)
+              || (resource != null && request.resource.data.qty <= resource.data.qty));
           allow delete: if isAdmin()
             || (signedIn() && giver == request.auth.uid)
             || (isMember(gid) && wishData().ownerUid == request.auth.uid);

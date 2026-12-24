@@ -184,7 +184,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **Images** | Filled in only where the Worker can read the store; otherwise paste an image address by hand. Images load through the Worker, which serves only the app's own pages. |
 | **Removed gifts** | If a wish you're gifting is deleted, you get a notice, but only in a browser that had already seen your claim. |
 | **Backups** | Firebase's free plan has no automatic backups; use **Export backup**. |
-| **Count** | Rules cap each giver at the wish's count but can't add up givers. The app rechecks before saving, so only near-simultaneous claims can go over. If an owner lowers a count, existing claims stay. |
+| **Count** | Rules cap each giver at the wish's count but can't add up givers. The app rechecks before saving, so only near-simultaneous claims can go over. If an owner lowers a count, existing claims stay and can still be marked Bought, but can't be raised past the new count. |
 | **Price** | US dollars only — the field takes a number and cards add the `$`. No sorting by price. |
 | **Link autofill** | Best effort. Works on Amazon, LEGO, and most Shopify-style shops; Walmart, Etsy, Best Buy, and REI block it, and then the name is guessed from the URL and the price is left blank. Prices are dollars only. Results are cached for 6 hours, so a price can lag a recent change. |
 
