@@ -9,6 +9,7 @@ FamilyWishlist/
 ├── index.html          # the whole app — markup, styles, and script in one file
 ├── config.js           # Firebase web app config (public identifiers, not secrets)
 ├── firestore.rules     # Firestore security rules — who can read and write what
+├── tests/              # Tests for the security rules
 └── worker/
     └── lookup.js       # Cloudflare Worker that reads a pasted link's name and price
 ```
@@ -165,10 +166,20 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 |---|---|
 | **Create** | New Group with you as its first member and a fresh invite code. |
 | **Invite** | *Copy link* · *Copy code* · *New code* — replacing a code stops the old one and its links from working; people already in the Group stay. |
-| **Members** | Click × to remove someone. Their wishes in that Group are deleted. |
+| **Members** | Click × to remove someone. Their wishes in that Group are deleted, and the invite code is replaced so they can't rejoin with it. |
 | **Clear claims** | Makes everything in a Group unclaimed again, for next year. Wishes stay. |
-| **Export backup** | Saves every Group's members and wishes to a JSON file. Claims are left out, so it can't spoil a surprise. |
+| **Export backup** | Saves every Group's members and wishes, with image addresses and how many were received, to a JSON file. Claims are left out, so it can't spoil a surprise. |
 | **Delete Group** | Deletes the Group, its members, wishes, claims, and invite code. |
+
+## Testing the rules
+
+Needs Node.js and Java. Runs on a local copy of Firestore and never touches the real one:
+
+```bash
+cd tests
+npm install
+npm test
+```
 
 ## Limitations
 
