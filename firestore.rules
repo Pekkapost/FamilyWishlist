@@ -37,6 +37,17 @@ service cloud.firestore {
         || (isText(value, 100000) && value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'));
     }
 
+    // What a wish and a To buy item have in common.
+    function validDetails(d) {
+      return (!('image' in d) || d.image == '' || (isText(d.image, 2000) && d.image.matches('(?i)https?://.+')))
+        && (!('count' in d) || (d.count is int && d.count >= 1 && d.count <= 99))
+        && isText(d.name, 200) && d.name.size() > 0
+        && d.price is string && (d.price == '' || d.price.matches('[0-9]{1,7}([.][0-9]{1,2})?'))
+        && d.priority in ['high', 'medium', 'low']
+        && isText(d.link, 2000) && (d.link == '' || d.link.matches('(?i)https?://.+'))
+        && isText(d.notes, 1000);
+    }
+
     // ── Admins ── added by hand in the console; the app can never write them.
     match /admins/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
@@ -50,6 +61,23 @@ service cloud.firestore {
       allow create: if isAdmin()
         && request.resource.data.keys().hasOnly(['groupId', 'groupName', 'createdAt'])
         && existsAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId));
+    }
+
+    // ── To buy lists ── private to one person. Nobody else can read one, admins included.
+    match /users/{uid}/items/{id} {
+      function isMine() {
+        return signedIn() && request.auth.uid == uid;
+      }
+      function validItem(d) {
+        return d.keys().hasOnly(['name', 'price', 'count', 'priority', 'link', 'notes', 'image', 'bought', 'createdAt'])
+          && d.bought is bool
+          && validDetails(d);
+      }
+
+      allow read, delete: if isMine();
+      allow create: if isMine() && id.matches('[A-Za-z0-9]+') && validItem(request.resource.data);
+      allow update: if isMine() && validItem(request.resource.data)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt']);
     }
 
     // ── Groups ──
@@ -106,13 +134,7 @@ service cloud.firestore {
           return d.keys().hasOnly(['name', 'price', 'count', 'priority', 'link', 'notes', 'image', 'received', 'receivedQty', 'ownerUid', 'createdAt'])
             && (!('received' in d) || d.received is bool)
             && (!('receivedQty' in d) || (d.receivedQty is int && d.receivedQty >= 0 && d.receivedQty <= 99))
-            && (!('image' in d) || d.image == '' || (isText(d.image, 2000) && d.image.matches('(?i)https?://.+')))
-            && (!('count' in d) || (d.count is int && d.count >= 1 && d.count <= 99))
-            && isText(d.name, 200) && d.name.size() > 0
-            && d.price is string && (d.price == '' || d.price.matches('[0-9]{1,7}([.][0-9]{1,2})?'))
-            && d.priority in ['high', 'medium', 'low']
-            && isText(d.link, 2000) && (d.link == '' || d.link.matches('(?i)https?://.+'))
-            && isText(d.notes, 1000);
+            && validDetails(d);
         }
 
         allow read: if isAdmin() || isMember(gid);
