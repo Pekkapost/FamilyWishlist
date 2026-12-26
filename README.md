@@ -137,7 +137,7 @@ users/{uid}/items/{itemId}        # { name, price, count, priority, link, notes,
 invites/{code}                    # { groupId, groupName, createdAt }
 groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
   ├── members/{uid}               # { name, photoURL, inviteCode, joinedAt } — photoURL: Google photo, inline JPEG, or null
-  └── wishes/{wishId}             # { name, price, count, priority, link, notes, ownerUid, createdAt }
+  └── wishes/{wishId}             # { name, price, count, priority, link, notes, ownerUid, createdAt, moved? } — moved: on the owner's To buy list, kept only for its givers
         └── claims/{uid}          # { qty, claimedAt } — one per giver
 ```
 
@@ -172,6 +172,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **Filter chips** | Unclaimed (on by default) and one priority can be on together; click again to turn off, or All to clear both. Combine with any sidebar view. Unclaimed also keeps anything you're gifting. *Received* shows wishes with anything received. Fully received wishes also appear at the end of All, and are left out of every other list and count. |
 | **Your own wishes** | *Received*, *Edit*, and *Delete*. Never shows whether anyone has claimed it, until you go to delete it. *Received* marks a single wish straight away, or asks how many for a wish with a larger count, and lowers what the card says is still wanted. *Not received* or a lower number brings it back. |
 | **Other people's wishes** | Pick how many and *🎁 I'll gift this*; change the number or *Unclaim* later. Several people can share a wish; the count tag shows how many are left (owners always see their full count). Dimmed once none are left, unless you're gifting it: those get a 🎀 ribbon on the card's top-left corner and a *Bought* checkbox that only you see. **I'm gifting** totals your gifts and how many are left to buy. |
+| **Move…** | In *My wishlist* and *To buy*: tick several cards, or none to take every card showing, and move them to the other list. The priority filters narrow what shows. A wish someone is already gifting stays visible to them alone, with a note that the owner may buy it themselves. The owner isn't told, and moving it back restores it with its claim. Received wishes and bought items stay where they are. |
 | **Live updates** | Changes from anyone in the Group appear within a second or two, no reload needed. |
 
 ### Manage Groups
