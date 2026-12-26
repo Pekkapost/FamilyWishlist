@@ -80,10 +80,14 @@ service cloud.firestore {
       allow update: if isAdmin() || joining() || leaving();
       allow delete: if isAdmin();
 
-      // ── Members ── one doc per person, id = their user id.
+      // ── Members ── one doc per person, id = their user id. It must be created and deleted in
+      // the same batch as their memberUids entry, so nobody can join or stay in unseen.
       match /members/{uid} {
+        function inGroupAfter() {
+          return uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.memberUids;
+        }
         allow read: if isAdmin() || isMember(gid);
-        allow create: if signedIn() && request.auth.uid == uid
+        allow create: if signedIn() && request.auth.uid == uid && inGroupAfter()
           && request.resource.data.keys().hasOnly(['name', 'photoURL', 'inviteCode', 'joinedAt'])
           && isText(request.resource.data.name, 40) && request.resource.data.name.size() > 0
           && validPhoto(request.resource.data.get('photoURL', null))
@@ -93,7 +97,7 @@ service cloud.firestore {
           && onlyChanged(['name', 'photoURL'])
           && isText(request.resource.data.name, 40) && request.resource.data.name.size() > 0
           && validPhoto(request.resource.data.get('photoURL', null));
-        allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+        allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid && !inGroupAfter());
       }
 
       // ── Wishes ──
