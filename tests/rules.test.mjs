@@ -2,7 +2,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { arrayRemove, arrayUnion, deleteDoc, doc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const MEMBERS = ['admin', 'bob', 'cat'];
@@ -110,4 +110,38 @@ test('a claim can be marked Bought after the count is lowered, but not raised', 
   await updateDoc(doc(as('bob'), 'groups/g/wishes/w'), { count: 2 });
   await assertSucceeds(updateDoc(mine, { bought: true }));
   await assertFails(updateDoc(mine, { qty: 4 }));
+});
+
+const item = { name: 'Socks', price: '9.99', count: 2, priority: 'low', link: '', notes: '', image: '', bought: false, createdAt: null };
+
+test('a To buy list works for its owner, in a Group or not', async () => {
+  for (const uid of ['bob', 'loner']) {
+    const mine = doc(as(uid), 'users', uid, 'items/i1');
+    await assertSucceeds(setDoc(mine, item));
+    await assertSucceeds(updateDoc(mine, { bought: true }));
+    await assertSucceeds(getDocs(collection(as(uid), 'users', uid, 'items')));
+    await assertSucceeds(deleteDoc(mine));
+  }
+});
+
+test('nobody else can see or change a To buy list, admins included', async () => {
+  await seed(db => setDoc(doc(db, 'users/bob/items/i1'), item));
+  for (const db of [as('cat'), as('admin'), env.unauthenticatedContext().firestore()]) {
+    const theirs = doc(db, 'users/bob/items/i1');
+    await assertFails(getDoc(theirs));
+    await assertFails(getDocs(collection(db, 'users/bob/items')));
+    await assertFails(updateDoc(theirs, { bought: true }));
+    await assertFails(deleteDoc(theirs));
+    await assertFails(setDoc(doc(db, 'users/bob/items/i2'), item));
+  }
+});
+
+test('To buy items are checked like wishes', async () => {
+  const add = (id, change) => setDoc(doc(as('bob'), 'users/bob/items', id), { ...item, ...change });
+  await assertFails(add('i1', { name: '' }));
+  await assertFails(add('i1', { link: 'javascript:alert(1)' }));
+  await assertFails(add('i1', { image: 'data:text/html,x' }));
+  await assertFails(add('i1', { bought: 'yes' }));
+  await assertFails(add('i1', { extra: 1 }));
+  await assertFails(add("i');x('", {}));
 });
