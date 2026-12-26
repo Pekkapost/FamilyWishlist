@@ -364,9 +364,14 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
+      width: 100%;
       padding: 0.55rem 0.75rem;
+      border: none;
       border-radius: 8px;
+      background: none;
+      text-align: left;
       cursor: pointer;
+      font-family: inherit;
       font-size: 0.88rem;
       color: var(--ink-soft);
       transition: background 0.12s, color 0.12s;
@@ -416,6 +421,7 @@
       flex-wrap: wrap;
     }
     .filter-chip {
+      font-family: inherit;
       font-size: 0.8rem;
       padding: 0.3rem 0.85rem;
       border-radius: 99px;
@@ -864,7 +870,26 @@
     }
     .member-chip button:hover { color: var(--accent); background: var(--accent-light); }
 
+    @media (min-width: 681px) {
+      .card-more { display: none; }
+      .card-menu, .card-menu .menu-list { display: contents; }
+      .card-menu .menu-list button { width: auto; padding: 0.3rem 0.5rem; font-size: 0.78rem; font-weight: 500; color: var(--ink-soft); }
+      .card-menu .menu-list button:hover { color: var(--ink); }
+      .card-menu .menu-list .btn-delete:hover { background: var(--accent-light); color: var(--accent); }
+    }
+
     @media (max-width: 680px) {
+      /* Everything to tap is at least 44px tall. */
+      .btn, .group-btn, .user-badge, .menu-list button, .link-btn, .modal-close, .filter-chip, .sidebar-item,
+      .qty-select, .form-group input, .form-group select, .inline-form input, .bought-check { min-height: 44px; }
+      .user-badge, .modal-close, .card-more, .qty-select { min-width: 44px; }
+      .user-badge { justify-content: center; }
+      .form-group .settings-check { min-height: 44px; }
+      .form-group .settings-check input { min-height: 0; }
+      .wish-card-actions { height: 44px; }
+      .menu-list .btn-delete { color: var(--delete-touch); }
+      .card-more { font-size: 1.2rem; line-height: 1; }
+      .card-menu .menu-list { top: auto; bottom: calc(100% + 0.2rem); min-width: 8.5rem; }
       /* Everything above the cards stays compact, so wishes show sooner. */
       header { padding: 0.5rem 0.75rem; gap: 0.5rem; }
       .logo { font-size: 1.05rem; gap: 0.3rem; white-space: nowrap; }
@@ -888,6 +913,7 @@
       #family-nav { display: contents; }
       .sidebar-item {
         flex-shrink: 0;
+        width: auto;
         margin: 0;
         padding: 0.25rem 0.65rem;
         border: 1px solid var(--border);
@@ -909,7 +935,7 @@
       .wish-card { padding: 0.65rem 0.75rem; gap: 0.45rem; }
       .wish-card-note { padding-top: 0.4rem; }
       .wish-owner { top: 0.6rem; right: 0.6rem; }
-      .wish-card.claimed::after, .wish-card.received::after { bottom: 0.8rem; left: 0.75rem; }
+      .wish-card.claimed::after, .wish-card.received::after { bottom: 1.25rem; left: 0.75rem; }
       .claim-btn { width: 6rem; }
       .wish-head .wish-thumb { width: 72px; height: 72px; }
       #setup-screen { margin: 2rem 1rem; padding: 2rem 1.5rem; }
@@ -920,7 +946,7 @@
 
 <!-- Setup Screen -->
 <div id="setup-screen" style="position:relative;">
-  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.2.0</div>
+  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.2.1</div>
   <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎁</div>
   <h1>Family <span style="color:var(--accent-mid);font-style:italic;">Wishlist</span></h1>
   <p id="setup-subtitle">A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.</p>
@@ -1000,14 +1026,14 @@
     <div class="logo">🎁 Family <span>Wishlist</span></div>
     <div class="header-actions">
       <div class="menu">
-        <button class="group-btn" id="group-menu-btn" onclick="toggleMenu(event, 'group')" aria-haspopup="menu" aria-expanded="false" title="Switch Group">
+        <button class="group-btn" id="group-menu-btn" onclick="toggleMenu(event)" aria-haspopup="menu" aria-expanded="false" title="Switch Group">
           <span id="group-current"></span>
           <span class="caret">▾</span>
         </button>
         <div class="menu-list" id="group-menu-list" role="menu"></div>
       </div>
       <div class="menu">
-        <button class="user-badge" id="user-menu-btn" onclick="toggleMenu(event, 'user')" aria-haspopup="menu" aria-expanded="false">
+        <button class="user-badge" id="user-menu-btn" onclick="toggleMenu(event)" aria-haspopup="menu" aria-expanded="false">
           <span id="header-avatar"></span>
           <span id="header-user"></span>
           <span class="caret">▾</span>
@@ -1024,27 +1050,27 @@
   <div class="main-layout">
     <aside class="sidebar">
       <div class="sidebar-section-label">Just for me</div>
-      <div class="sidebar-item" id="nav-buy" onclick="setView('buy')">
+      <button class="sidebar-item" id="nav-buy" onclick="setView('buy')">
         <span>🛒</span> To buy <span class="count" id="count-buy">0</span>
-      </div>
+      </button>
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-label">Browse</div>
-      <div class="sidebar-item active" id="nav-all" onclick="setView('all')">
+      <button class="sidebar-item active" id="nav-all" onclick="setView('all')">
         <span>🏠</span> Everyone's list <span class="count" id="count-all">0</span>
-      </div>
-      <div class="sidebar-item" id="nav-mine" onclick="setView('mine')">
+      </button>
+      <button class="sidebar-item" id="nav-mine" onclick="setView('mine')">
         <span>⭐</span> My wishlist <span class="count" id="count-mine">0</span>
-      </div>
-      <div class="sidebar-item" id="nav-claimed" onclick="setView('claimed')">
+      </button>
+      <button class="sidebar-item" id="nav-claimed" onclick="setView('claimed')">
         <span>🎀</span> I'm gifting <span class="count" id="count-claimed">0</span>
-      </div>
+      </button>
       <div class="sidebar-divider"></div>
       <div class="sidebar-section-label">Family</div>
       <div id="family-nav"></div>
       <div class="sidebar-divider"></div>
-      <div class="sidebar-item" onclick="leaveGroup()">
+      <button class="sidebar-item" onclick="leaveGroup()">
         <span>🚪</span> Leave this Group
-      </div>
+      </button>
     </aside>
 
     <main class="content">
@@ -1060,12 +1086,12 @@
       </div>
 
       <div class="filter-bar">
-        <span class="filter-chip active" data-filter="unclaimed" onclick="setFilter('unclaimed')">Unclaimed</span>
-        <span class="filter-chip" data-filter="high" onclick="setFilter('high')">🔴 High</span>
-        <span class="filter-chip" data-filter="medium" onclick="setFilter('medium')">🟡 Medium</span>
-        <span class="filter-chip" data-filter="low" onclick="setFilter('low')">🔵 Low</span>
-        <span class="filter-chip" data-filter="received" onclick="setFilter('received')">Received</span>
-        <span class="filter-chip" data-filter="all" onclick="setFilter('all')">All</span>
+        <button class="filter-chip active" data-filter="unclaimed" onclick="setFilter('unclaimed')" aria-pressed="true">Unclaimed</button>
+        <button class="filter-chip" data-filter="high" onclick="setFilter('high')" aria-pressed="false">🔴 High</button>
+        <button class="filter-chip" data-filter="medium" onclick="setFilter('medium')" aria-pressed="false">🟡 Medium</button>
+        <button class="filter-chip" data-filter="low" onclick="setFilter('low')" aria-pressed="false">🔵 Low</button>
+        <button class="filter-chip" data-filter="received" onclick="setFilter('received')" aria-pressed="false">Received</button>
+        <button class="filter-chip" data-filter="all" onclick="setFilter('all')" aria-pressed="false">All</button>
       </div>
 
       <div id="gift-notices"></div>
@@ -2166,6 +2192,14 @@
     return `<label class="bought-check buy-check select-check"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${selected.has(x.id) ? 'checked' : ''} onchange="selectCard('${x.id}', this.checked)"> Select</label>`;
   }
 
+  // Edit and Delete: side by side on a computer, behind ⋯ on a phone.
+  function cardMenuHTML(name, buttons) {
+    return buttons && `<div class="menu card-menu">
+            <button class="btn btn-ghost card-more" aria-label="More for ${esc(name)}" aria-expanded="false" onclick="toggleMenu(event)">⋯</button>
+            <div class="menu-list">${buttons}</div>
+          </div>`;
+  }
+
   function renderItem(i) {
     return `
       <div class="wish-card ${priorityColor(i.priority)} ${i.bought ? 'bought' : ''} ${selectClass(i)}" id="card-${i.id}">
@@ -2184,8 +2218,7 @@
         <div class="wish-card-actions">
           ${selecting && canMove(i) ? selectHTML(i) : `<label class="bought-check buy-check"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setItemBought('${i.id}', this.checked)"> Bought</label>
           <span style="flex:1"></span>
-          <button class="btn btn-sm btn-ghost" onclick="editItem('${i.id}')">Edit</button>
-          <button class="btn btn-sm btn-ghost btn-delete" onclick="deleteItem('${i.id}')">Delete</button>`}
+          ${cardMenuHTML(i.name, `<button class="btn-ghost" onclick="closeMenus(); editItem('${i.id}')">Edit</button><button class="btn-ghost btn-delete" onclick="closeMenus(); deleteItem('${i.id}')">Delete</button>`)}`}
         </div>
       </div>`;
   }
@@ -2213,13 +2246,13 @@
         : `${qtySelect}<button class="btn btn-sm claim-btn" ${remaining ? '' : 'style="visibility:hidden"'} onclick="claimFromSelect('${w.id}')">🎁 I'll gift this</button>`;
 
     const editBtn = isOwner && !received
-      ? `<button class="btn btn-sm btn-ghost" onclick="editWish('${w.id}')">Edit</button>`
+      ? `<button class="btn-ghost" onclick="closeMenus(); editWish('${w.id}')">Edit</button>`
       : '';
     const receivedBtn = isOwner
       ? `<button class="btn btn-sm btn-ghost" onclick="markReceived('${w.id}')">${received && count === 1 ? 'Not received' : 'Received'}</button>`
       : '';
     const deleteBtn = (isOwner || isAdmin)
-      ? `<button class="btn btn-sm btn-ghost btn-delete" onclick="deleteWish('${w.id}')">Delete</button>`
+      ? `<button class="btn-ghost btn-delete" onclick="closeMenus(); deleteWish('${w.id}')">Delete</button>`
       : '';
     // Single wishes need no count; the slot stays so the selector never moves.
     const countLabel = isOwner ? 'Wants ' + (count - gotQty) : remaining + ' left';
@@ -2248,8 +2281,7 @@
           ${claimBtn}
           <span style="flex:1"></span>
           ${receivedBtn}
-          ${editBtn}
-          ${deleteBtn}`}
+          ${cardMenuHTML(w.name, editBtn + deleteBtn)}`}
         </div>
       </div>`;
   }
@@ -2274,16 +2306,20 @@
 
   function renderSidebar() {
     const nav = document.getElementById('family-nav');
+    const focused = document.activeElement.id;
     nav.innerHTML = Object.entries(members)
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(function([uid, m]) {
         const count = activeWishes().filter(w => w.ownerUid === uid).length;
-        return `<div class="sidebar-item ${currentView === 'person' && filterPersonUid === uid ? 'active' : ''}"
-                     onclick="setPersonView('${uid}')">
+        return `<button class="sidebar-item ${currentView === 'person' && filterPersonUid === uid ? 'active' : ''}"
+                     id="nav-person-${uid}" onclick="setPersonView('${uid}')">
           ${avatarHTML(m.name, m.photoURL, 22)}
           ${esc(m.name)} <span class="count">${count}</span>
-        </div>`;
+        </button>`;
       }).join('');
+    // Redrawing drops the keyboard's place in the list, so put it back.
+    if (focused.startsWith('nav-person-')) document.getElementById(focused)?.focus({ preventScroll: true });
+    document.querySelectorAll('.sidebar-item').forEach(el => el.setAttribute('aria-current', el.classList.contains('active')));
   }
 
   // "3 gifts · about $120 · 1 to buy", noting any gifts that have no price.
@@ -2377,10 +2413,11 @@
     else currentPriority = currentPriority === f ? null : f;
     document.querySelectorAll('.filter-chip').forEach(function(c) {
       const name = c.dataset.filter;
-      c.classList.toggle('active', name === 'received' ? showReceived
+      const on = c.classList.toggle('active', name === 'received' ? showReceived
         : showReceived ? false
         : name === 'all' ? !unclaimedOnly && !currentPriority
         : name === 'unclaimed' ? unclaimedOnly : name === currentPriority);
+      c.setAttribute('aria-pressed', on);
     });
     renderGrid();
   }
@@ -2974,26 +3011,24 @@
     return safePhoto(user.photoURL);
   }
 
-  // ── Header menus ── 'group' (Group switcher) and 'user' (Profile / Sign out); one open at a time.
-  const MENUS = ['group', 'user'];
-
-  function toggleMenu(e, name) {
-    e.stopPropagation();
-    const open = !document.getElementById(name + '-menu-list').classList.contains('open');
+  // ── Menus ── a button followed by its .menu-list; one open at a time.
+  function toggleMenu(e) {
+    const button = e.currentTarget;
+    const open = !button.nextElementSibling.classList.contains('open');
     closeMenus();
-    document.getElementById(name + '-menu-list').classList.toggle('open', open);
-    document.getElementById(name + '-menu-btn').setAttribute('aria-expanded', String(open));
+    button.nextElementSibling.classList.toggle('open', open);
+    button.setAttribute('aria-expanded', open);
   }
 
   function closeMenus() {
-    MENUS.forEach(function(name) {
-      document.getElementById(name + '-menu-list').classList.remove('open');
-      document.getElementById(name + '-menu-btn').setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('.menu-list.open').forEach(function(list) {
+      list.classList.remove('open');
+      list.previousElementSibling.setAttribute('aria-expanded', 'false');
     });
   }
 
   document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenus(); closeModal('image-modal'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelector('.menu-list.open')?.previousElementSibling.focus(); closeMenus(); closeModal('image-modal'); } });
 
   function openProfile() {
     renderProfile();
