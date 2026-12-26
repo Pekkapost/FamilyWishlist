@@ -80,10 +80,14 @@ service cloud.firestore {
       allow update: if isAdmin() || joining() || leaving();
       allow delete: if isAdmin();
 
-      // ── Members ── one doc per person, id = their user id.
+      // ── Members ── one doc per person, id = their user id. It must be created and deleted in
+      // the same batch as their memberUids entry, so nobody can join or stay in unseen.
       match /members/{uid} {
+        function inGroupAfter() {
+          return uid in getAfter(/databases/$(database)/documents/groups/$(gid)).data.memberUids;
+        }
         allow read: if isAdmin() || isMember(gid);
-        allow create: if signedIn() && request.auth.uid == uid
+        allow create: if signedIn() && request.auth.uid == uid && inGroupAfter()
           && request.resource.data.keys().hasOnly(['name', 'photoURL', 'inviteCode', 'joinedAt'])
           && isText(request.resource.data.name, 40) && request.resource.data.name.size() > 0
           && validPhoto(request.resource.data.get('photoURL', null))
@@ -93,7 +97,7 @@ service cloud.firestore {
           && onlyChanged(['name', 'photoURL'])
           && isText(request.resource.data.name, 40) && request.resource.data.name.size() > 0
           && validPhoto(request.resource.data.get('photoURL', null));
-        allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+        allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid && !inGroupAfter());
       }
 
       // ── Wishes ──
@@ -112,7 +116,9 @@ service cloud.firestore {
         }
 
         allow read: if isAdmin() || isMember(gid);
+        // The page puts wish ids into its HTML, so only plain ids like the app's own are allowed.
         allow create: if isMember(gid)
+          && wid.matches('[A-Za-z0-9]+')
           && validWish(request.resource.data)
           && request.resource.data.ownerUid == request.auth.uid;
         allow update: if isMember(gid)
@@ -139,7 +145,10 @@ service cloud.firestore {
             && (!('bought' in request.resource.data) || request.resource.data.bought is bool)
             && request.resource.data.qty is int
             && request.resource.data.qty >= 1
-            && request.resource.data.qty <= wishData().get('count', 1);
+            // An owner can lower the count after a claim, so a claim that was already larger
+            // can stay (and be marked Bought), but can't grow.
+            && (request.resource.data.qty <= wishData().get('count', 1)
+              || (resource != null && request.resource.data.qty <= resource.data.qty));
           allow delete: if isAdmin()
             || (signedIn() && giver == request.auth.uid)
             || (isMember(gid) && wishData().ownerUid == request.auth.uid);
