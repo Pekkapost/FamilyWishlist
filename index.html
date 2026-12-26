@@ -4,12 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Family Wishlist</title>
+  <meta name="theme-color" content="#FFFEFB" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <script>
     // Set before the page draws, so dark mode doesn't flash light on load.
     try {
       var savedTheme = localStorage.getItem('fw_theme') || 'light';
       if (savedTheme === 'system') savedTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = savedTheme;
+      if (savedTheme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#211D1A';
       if (localStorage.getItem('fw_colorblind') === 'on') document.documentElement.dataset.colorblind = 'on';
     } catch (e) {}
   </script>
@@ -469,7 +474,7 @@
       position: relative;
     }
     .wish-card:hover { border-color: var(--border-strong); }
-    .wish-card.claimed, .wish-card.received { opacity: 0.6; }
+    .wish-card.claimed, .wish-card.received, .wish-card.bought { opacity: 0.6; }
     /* Priority shows as a strip on the card's left edge. */
     .wish-card.priority-high { border-left: 4px solid var(--priority-high); }
     .wish-card.priority-medium { border-left: 4px solid var(--priority-medium); }
@@ -555,6 +560,9 @@
       color: var(--ink-soft);
       cursor: pointer;
     }
+    /* The To buy list is ticked off in a shop, so its checkbox is thumb-sized. */
+    .buy-check { font-size: 0.88rem; padding: 0.35rem 0.5rem 0.35rem 0; }
+    .buy-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
     .wish-card-note {
       font-size: 0.82rem;
       color: var(--ink-soft);
@@ -888,7 +896,7 @@
 
 <!-- Setup Screen -->
 <div id="setup-screen" style="position:relative;">
-  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.0.0</div>
+  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.1.0</div>
   <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎁</div>
   <h1>Family <span style="color:var(--accent-mid);font-style:italic;">Wishlist</span></h1>
   <p id="setup-subtitle">A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.</p>
@@ -991,6 +999,11 @@
 
   <div class="main-layout">
     <aside class="sidebar">
+      <div class="sidebar-section-label">Just for me</div>
+      <div class="sidebar-item" id="nav-buy" onclick="setView('buy')">
+        <span>🛒</span> To buy <span class="count" id="count-buy">0</span>
+      </div>
+      <div class="sidebar-divider"></div>
       <div class="sidebar-section-label">Browse</div>
       <div class="sidebar-item active" id="nav-all" onclick="setView('all')">
         <span>🏠</span> Everyone's list <span class="count" id="count-all">0</span>
@@ -1016,7 +1029,7 @@
           <h2 id="view-title">Everyone's <em>wishlist</em></h2>
           <p id="view-subtitle">Items added by the whole family</p>
         </div>
-        <button class="btn btn-accent" onclick="showAddModal()">+ Add a wish</button>
+        <button class="btn btn-accent" id="add-btn" onclick="showAddModal()">+ Add a wish</button>
       </div>
 
       <div class="filter-bar">
@@ -1088,7 +1101,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal('wish-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveWish()">Save wish</button>
+      <button class="btn btn-primary" onclick="saveWish()">Save</button>
     </div>
   </div>
 </div>
@@ -1252,16 +1265,18 @@
   let members = {};           // uid -> { name, photoURL }
   let wishes = [];
   let claims = {};            // wishId -> [{ uid, qty }] (never loaded for own wishes)
-  let currentView = 'all';
+  let items = [];             // your private To buy list, the same in every Group
+  let currentView = 'all';    // 'all' | 'mine' | 'claimed' | 'person' | 'buy'
   let unclaimedOnly = true;
   let currentPriority = null; // 'high' | 'medium' | 'low' | null
   let showReceived = false;   // on its own: replaces the other filters while on
   let filterPersonUid = null;
   let editingId = null;
+  let formIsItem = false;     // the add/edit form is for the To buy list, not a wish
   let pendingInvite = null;   // { code, groupId, groupName }
   let awaitingGroupId = null; // joined, waiting for the Group to show up in the listener
   let adminGroups = [];
-  const unsub = { groups: null, members: null, wishes: null, claims: {} };
+  const unsub = { groups: null, items: null, members: null, wishes: null, claims: {} };
 
   const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const INVITE_LENGTH = 8;
@@ -1291,6 +1306,8 @@
   const wishRef = (gid, wid) => doc(fb.db, 'groups', gid, 'wishes', wid);
   const claimsCol = (gid, wid) => collection(fb.db, 'groups', gid, 'wishes', wid, 'claims');
   const claimRef = (gid, wid, uid) => doc(fb.db, 'groups', gid, 'wishes', wid, 'claims', uid);
+  const itemsCol = () => collection(fb.db, 'users', user.uid, 'items');
+  const itemRef = id => doc(fb.db, 'users', user.uid, 'items', id);
   const inviteRef = code => doc(fb.db, 'invites', code);
 
   // ── Screens ──
@@ -1396,7 +1413,7 @@
     stopAllListeners();
     user = null; isAdmin = false;
     groups = []; groupsLoaded = false;
-    currentGroupId = null; members = {}; wishes = []; claims = {};
+    currentGroupId = null; members = {}; wishes = []; claims = {}; items = [];
     pendingInvite = null; awaitingGroupId = null;
     showScreen('signin');
   }
@@ -1413,7 +1430,16 @@
       isAdmin = false;
     }
     document.getElementById('nogroup-create').style.display = isAdmin ? 'block' : 'none';
+    subscribeItems();
     subscribeGroups();
+  }
+
+  function subscribeItems() {
+    items = [];
+    unsub.items = onSnapshot(itemsCol(), function(snap) {
+      items = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byPriority);
+      renderSoon();
+    }, onListenError);
   }
 
   // ── Groups ──
@@ -1488,10 +1514,7 @@
     }, onListenError);
 
     unsub.wishes = onSnapshot(wishesCol(gid), function(snap) {
-      // High priority first; within a priority, oldest first.
-      const rank = { high: 0, medium: 1, low: 2 };
-      wishes = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => rank[a.priority] - rank[b.priority] || millis(a.createdAt) - millis(b.createdAt));
+      wishes = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byPriority);
       // A cached list can be out of date, so only the server's answer counts as "removed".
       if (!snap.metadata.fromCache) noticeRemovedGifts();
       syncClaimListeners();
@@ -1528,7 +1551,8 @@
   function stopAllListeners() {
     stopGroupListeners();
     if (unsub.groups) unsub.groups();
-    unsub.groups = null;
+    if (unsub.items) unsub.items();
+    unsub.groups = null; unsub.items = null;
   }
 
   // Permission errors are expected for a moment after leaving or being removed from a Group;
@@ -1949,6 +1973,14 @@
     return list;
   }
 
+  // The same filters as wishes, with "Unclaimed" meaning not bought and "Received" meaning bought.
+  function getFilteredItems() {
+    const toBuy = items.filter(i => !i.bought);
+    if (showReceived) return items.filter(i => i.bought);
+    if (currentPriority) return toBuy.filter(i => i.priority === currentPriority);
+    return unclaimedOnly ? toBuy : [...toBuy, ...items.filter(i => i.bought)];
+  }
+
   // ── Gift notices ── this browser remembers what you're gifting in each Group, so it can
   // tell you if one of those wishes later disappears.
   // Kept per person, so someone else signing in here never learns of your gifts.
@@ -1992,6 +2024,10 @@
 
   function renderAll() {
     if (!currentGroupId) return;
+    const buying = currentView === 'buy';
+    document.getElementById('add-btn').textContent = buying ? '+ Add an item' : '+ Add a wish';
+    document.querySelector('[data-filter="unclaimed"]').textContent = buying ? 'To buy' : 'Unclaimed';
+    document.querySelector('[data-filter="received"]').textContent = buying ? 'Bought' : 'Received';
     rememberGifts();
     renderGrid();
     renderSidebar();
@@ -2015,6 +2051,11 @@
   }
 
   function emptyMessage() {
+    if (currentView === 'buy') {
+      if (showReceived) return ['Nothing bought yet', 'Tick Bought on something and it moves here.'];
+      if (items.some(i => !i.bought)) return ['Nothing matches', 'Try a different filter, or choose All.'];
+      return ['Nothing to buy', 'Only you can see this list.', '<button class="btn btn-accent" onclick="showAddModal()">+ Add an item</button>'];
+    }
     const active = activeWishes();
     const addBtn = `<button class="btn btn-accent" onclick="showAddModal()">+ Add a wish</button>`;
     if (showReceived) return ['Nothing received yet', 'Mark your wish Received when it arrives, and it moves here.'];
@@ -2029,18 +2070,20 @@
 
   function renderGrid() {
     const grid = document.getElementById('items-grid');
-    const list = getFilteredWishes();
+    const list = currentView === 'buy' ? getFilteredItems() : getFilteredWishes();
     if (!list.length) {
       const [title, hint, action] = emptyMessage();
       grid.innerHTML = `<div class="empty-state"><h3>${title}</h3><p>${hint}</p>${action || ''}</div>`;
       return;
     }
-    grid.innerHTML = list.map(w => renderCard(w)).join('');
+    grid.innerHTML = list.map(currentView === 'buy' ? renderItem : renderCard).join('');
   }
 
   function priorityColor(p) {
     return p === 'high' ? 'priority-high' : p === 'medium' ? 'priority-medium' : 'priority-low';
   }
+
+  function priorityName(p) { return p === 'high' ? 'High' : p === 'medium' ? 'Medium' : 'Low'; }
 
   function avatarColor(name) {
     const colors = ['#FDA4AF','#86EFAC','#7DD3FC','#FDE68A','#C4B5FD','#FDBA74','#6EE7B7'];
@@ -2062,6 +2105,41 @@
 
   function safeLink(url) {
     return /^https?:\/\//i.test(url || '') ? url : '';
+  }
+
+  function thumbHTML(w, placeholder) {
+    return `<span class="wish-thumb"><span class="wish-thumb-empty">${placeholder}</span>${w.image ? `<button class="wish-thumb-zoom" aria-label="View larger image" title="View larger image" onclick="showImage('${w.id}')"><img src="${esc(imageSrc(w.image))}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>` : ''}</span>`;
+  }
+
+  function titleHTML(w) {
+    const link = safeLink(w.link);
+    return `<div class="wish-card-title" title="${esc(w.name)}">${link
+      ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(w.name)}</a>`
+      : esc(w.name)}</div>`;
+  }
+
+  function renderItem(i) {
+    return `
+      <div class="wish-card ${priorityColor(i.priority)} ${i.bought ? 'bought' : ''}" id="card-${i.id}">
+        <div class="wish-head">
+          ${thumbHTML(i, '🛒')}
+          <div class="wish-head-text">
+            ${titleHTML(i)}
+            <div class="wish-card-meta" style="margin-top:0.4rem;">
+              <span class="price-tag">${i.price ? esc(displayPrice(i.price)) : '???'}</span>
+              ${wishCount(i) > 1 ? `<span class="tag">× ${wishCount(i)}</span>` : ''}
+              <span class="priority-label">${priorityName(i.priority)}</span>
+            </div>
+          </div>
+        </div>
+        ${i.notes ? `<div class="wish-card-note">${esc(i.notes)}</div>` : ''}
+        <div class="wish-card-actions">
+          <label class="bought-check buy-check"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setItemBought('${i.id}', this.checked)"> Bought</label>
+          <span style="flex:1"></span>
+          <button class="btn btn-sm btn-ghost" onclick="editItem('${i.id}')">Edit</button>
+          <button class="btn btn-sm btn-ghost btn-delete" onclick="deleteItem('${i.id}')">Delete</button>
+        </div>
+      </div>`;
   }
 
   function renderCard(w) {
@@ -2095,7 +2173,6 @@
     const deleteBtn = (isOwner || isAdmin)
       ? `<button class="btn btn-sm btn-ghost btn-delete" onclick="deleteWish('${w.id}')">Delete</button>`
       : '';
-    const link = safeLink(w.link);
     // Single wishes need no count; the slot stays so the selector never moves.
     const countLabel = isOwner ? 'Wants ' + (count - gotQty) : remaining + ' left';
     const showCount = !received && count > 1 && (isOwner || remaining > 0);
@@ -2105,14 +2182,12 @@
         ${mine ? `<span class="gift-ribbon" title="You're gifting this" aria-label="You're gifting this">🎀</span>` : ''}
         <span class="wish-owner" title="${esc(memberName(w.ownerUid))}" onclick="showOwnerName('${w.ownerUid}')">${avatarHTML(memberName(w.ownerUid), (members[w.ownerUid] || {}).photoURL, 28)}</span>
         <div class="wish-head">
-          <span class="wish-thumb"><span class="wish-thumb-empty">🎁</span>${w.image ? `<button class="wish-thumb-zoom" aria-label="View larger image" title="View larger image" onclick="showImage('${w.id}')"><img src="${esc(imageSrc(w.image))}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>` : ''}</span>
+          ${thumbHTML(w, '🎁')}
           <div class="wish-head-text">
-            <div class="wish-card-title" title="${esc(w.name)}">${link
-              ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(w.name)}</a>`
-              : esc(w.name)}</div>
+            ${titleHTML(w)}
             <div class="wish-card-meta" style="margin-top:0.4rem;">
               <span class="price-tag">${w.price ? esc(displayPrice(w.price)) : '???'}</span>
-              <span class="priority-label">${w.priority === 'high' ? 'High' : w.priority === 'medium' ? 'Medium' : 'Low'}</span>
+              <span class="priority-label">${priorityName(w.priority)}</span>
               ${gotQty > 0 && !received ? `<span class="received-label">${gotQty} received</span>` : ''}
             </div>
           </div>
@@ -2131,7 +2206,7 @@
   }
 
   function showImage(id) {
-    const w = wishes.find(x => x.id === id);
+    const w = wishes.concat(items).find(x => x.id === id);
     if (!w || !w.image) return;
     const img = document.getElementById('image-modal-img');
     img.src = imageSrc(w.image);
@@ -2177,14 +2252,28 @@
       + (unpriced ? ' · ' + unpriced + (unpriced === 1 ? ' wish' : ' wishes') + ' with no price' : '');
   }
 
+  // "3 to buy · about $120", noting anything that has no price.
+  function buySummary() {
+    const toBuy = items.filter(i => !i.bought);
+    if (!toBuy.length) return 'Only you can see this list';
+    const priced = toBuy.filter(i => !isNaN(priceAmount(i.price)));
+    const total = priced.reduce((sum, i) => sum + priceAmount(i.price) * wishCount(i), 0);
+    const unpriced = toBuy.length - priced.length;
+    return toBuy.length + ' to buy'
+      + (priced.length ? ' · about ' + displayPrice(String(Math.round(total * 100) / 100)) : '')
+      + (unpriced ? ' · ' + unpriced + ' with no price' : '');
+  }
+
   function renderCounts() {
     const active = activeWishes();
     document.getElementById('count-all').textContent = active.length;
     document.getElementById('count-mine').textContent = active.filter(w => w.ownerUid === user.uid).length;
     document.getElementById('count-claimed').textContent = active.filter(w => myClaimQty(w) > 0).length;
+    document.getElementById('count-buy').textContent = items.filter(i => !i.bought).length;
     const subtitle = document.getElementById('view-subtitle');
     if (currentView === 'claimed') subtitle.textContent = giftSummary();
-    subtitle.classList.toggle('keep-on-phone', currentView === 'claimed');
+    if (currentView === 'buy') subtitle.textContent = buySummary();
+    subtitle.classList.toggle('keep-on-phone', currentView === 'claimed' || currentView === 'buy');
   }
 
   // ── Navigation ──
@@ -2205,6 +2294,9 @@
       document.getElementById('nav-claimed').classList.add('active');
       document.getElementById('view-title').innerHTML = 'Gifts I\'m <em>giving</em>';
       document.getElementById('view-subtitle').textContent = 'Items you\'ve claimed to gift';
+    } else if (view === 'buy') {
+      document.getElementById('nav-buy').classList.add('active');
+      document.getElementById('view-title').innerHTML = 'Things to <em>buy</em>';
     }
     renderAll();
   }
@@ -2244,7 +2336,8 @@
   function showAddModal() {
     if (!currentGroupId) return;
     editingId = null;
-    document.getElementById('modal-title').textContent = 'Add a wish';
+    formIsItem = currentView === 'buy';
+    document.getElementById('modal-title').textContent = formIsItem ? 'Add something to buy' : 'Add a wish';
     document.getElementById('wish-name').value = '';
     document.getElementById('wish-price').value = '';
     document.getElementById('wish-count').value = '1';
@@ -2259,10 +2352,19 @@
   }
 
   function editWish(id) {
-    const w = wishes.find(x => x.id === id);
+    formIsItem = false;
+    openEditForm(wishes.find(x => x.id === id), 'Edit wish');
+  }
+
+  function editItem(id) {
+    formIsItem = true;
+    openEditForm(items.find(x => x.id === id), 'Edit item');
+  }
+
+  function openEditForm(w, title) {
     if (!w) return;
-    editingId = id;
-    document.getElementById('modal-title').textContent = 'Edit wish';
+    editingId = w.id;
+    document.getElementById('modal-title').textContent = title;
     document.getElementById('wish-name').value = w.name;
     const amount = priceAmount(w.price);
     document.getElementById('wish-price').value = isNaN(amount) ? '' : String(amount);
@@ -2503,7 +2605,7 @@
 
   async function saveWish() {
     const name = document.getElementById('wish-name').value.trim();
-    if (!name) { showToast('Please enter a name for your wish'); return; }
+    if (!name) { showToast('Please enter a name'); return; }
     const link = document.getElementById('wish-link').value.trim();
     if (link && !safeLink(link)) { showToast('Links must start with http:// or https://'); return; }
     const priceInput = document.getElementById('wish-price');
@@ -2531,15 +2633,44 @@
     };
     const gid = currentGroupId;
     const id = editingId;
+    const isItem = formIsItem;
     closeModal('wish-modal');
 
     try {
+      if (isItem) {
+        if (id) await updateDoc(itemRef(id), fields);
+        else await addDoc(itemsCol(), { ...fields, bought: false, createdAt: serverTimestamp() });
+        showToast(id ? 'Item updated!' : 'Added to your list');
+        return;
+      }
       if (id) await updateDoc(wishRef(gid, id), fields);
       else await addDoc(wishesCol(gid), { ...fields, ownerUid: user.uid, createdAt: serverTimestamp() });
       showToast(id ? 'Wish updated!' : 'Wish added!');
     } catch (e) {
       console.error('Save failed:', e);
       showToast('Failed to save. Try again.');
+    }
+  }
+
+  async function setItemBought(id, bought) {
+    try {
+      await updateDoc(itemRef(id), { bought });
+    } catch (e) {
+      console.error('Bought failed:', e);
+      showToast('Failed to save. Try again.');
+      renderGrid();
+    }
+  }
+
+  async function deleteItem(id) {
+    const i = items.find(x => x.id === id);
+    if (!i || !await askConfirm('Delete "' + i.name + '"?')) return;
+    try {
+      await deleteDoc(itemRef(id));
+      showToast('Item removed');
+    } catch (e) {
+      console.error('Delete failed:', e);
+      showToast('Failed to delete. Try again.');
     }
   }
 
@@ -2655,6 +2786,9 @@
   function applyTheme() {
     const theme = recall('fw_theme') || 'light';
     document.documentElement.dataset.theme = theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme;
+    // The installed app's status bar and title bar match the header.
+    document.querySelector('meta[name="theme-color"]').content =
+      getComputedStyle(document.documentElement).getPropertyValue('--warm-white').trim();
   }
   systemDark.addEventListener('change', applyTheme);
 
@@ -2818,6 +2952,9 @@
     if (!s) return '';
     return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
+  // High priority first; within a priority, oldest first.
+  const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
+  function byPriority(a, b) { return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority] || millis(a.createdAt) - millis(b.createdAt); }
   function byName(a, b) { return (a.name || '').localeCompare(b.name || ''); }
   // Prices are stored as plain numbers in a string ("49.99"); older wishes may hold text like "$50".
   function priceAmount(value) {
@@ -2851,11 +2988,14 @@
     signIn, emailSignIn, emailCreateAccount, emailResetPassword, signOutUser, handleJoin, cancelJoin, joinWithCode, showJoinModal, pickGroup, leaveGroup,
     createGroup, openAdmin, rotateInvite, removeMember, deleteGroup, copyInvite,
     setView, setPersonView, setFilter,
-    showAddModal, editWish, saveWish, deleteWish, claimWish, unclaimWish, claimFromSelect, onLinkPaste, onLinkChange,
+    showAddModal, editItem, deleteItem, setItemBought, editWish, saveWish, deleteWish, claimWish, unclaimWish, claimFromSelect, onLinkPaste, onLinkChange,
     closeModal, closeModalIfOutside, toggleMenu, closeMenus, setFormImage, onImageInput, refreshFromLink, setBought, markReceived, saveReceivedQty, showImage, showOwnerName, clearClaims, exportBackup, openSettings, setTheme, setColorBlind, openProfile, onProfileFile, saveProfilePhoto, saveProfileName
   });
 
   // ── Boot ──
+  // Lets the app open without a signal; see sw.js.
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline support unavailable:', e));
+
   const urlCode = new URLSearchParams(location.search).get('invite');
   if (urlCode) {
     sessionStore('fw_invite', normalizeCode(urlCode));
