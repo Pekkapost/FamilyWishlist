@@ -1982,12 +1982,12 @@
     store(giftsKey(), JSON.stringify(gifts));
   }
 
-  // One redraw per frame, since opening a Group brings one claims update per wish.
+  // Groups redraws together, since opening a Group brings one claims update per wish.
   let renderQueued = false;
   function renderSoon() {
     if (renderQueued) return;
     renderQueued = true;
-    requestAnimationFrame(function() { renderQueued = false; renderAll(); });
+    setTimeout(function() { renderQueued = false; renderAll(); }, 100);
   }
 
   function renderAll() {
