@@ -145,3 +145,34 @@ test('To buy items are checked like wishes', async () => {
   await assertFails(add('i1', { extra: 1 }));
   await assertFails(add("i');x('", {}));
 });
+
+// The two batches the app's "Move" button sends, at its full batch size.
+test('wishes move to a To buy list and back in one batch', async () => {
+  const limit = Number(read('index.html').match(/MEMBER_BATCH_LIMIT = (\d+)/)[1]);
+  const { bought, ...shared } = item;
+  const ids = Array.from({ length: limit }, (_, i) => 'm' + i);
+  const wishDoc = (db, id) => doc(db, 'groups/g/wishes', id);
+  const itemDoc = (db, id) => doc(db, 'users/bob/items', id);
+  await seed(async db => { for (const id of ids) await setDoc(wishDoc(db, id), wish('bob')); });
+
+  const db = as('bob');
+  const out = writeBatch(db);
+  ids.forEach((id, i) => {
+    out.set(itemDoc(db, id), item);
+    if (i % 2) out.update(wishDoc(db, id), { moved: true }); else out.delete(wishDoc(db, id));
+  });
+  await assertSucceeds(out.commit());
+
+  const back = writeBatch(db);
+  ids.forEach((id, i) => {
+    if (i % 2) back.update(wishDoc(db, id), { moved: false }); else back.set(wishDoc(db, id), { ...shared, ownerUid: 'bob' });
+    back.delete(itemDoc(db, id));
+  });
+  await assertSucceeds(back.commit());
+});
+
+test('only the owner can mark a wish as moved', async () => {
+  await assertFails(updateDoc(doc(as('cat'), 'groups/g/wishes/w'), { moved: true }));
+  await assertFails(updateDoc(doc(as('bob'), 'groups/g/wishes/w'), { moved: 'yes' }));
+  await assertSucceeds(updateDoc(doc(as('bob'), 'groups/g/wishes/w'), { moved: true }));
+});
