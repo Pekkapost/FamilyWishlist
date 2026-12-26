@@ -432,6 +432,30 @@
       border-color: var(--ink);
     }
 
+    .header-buttons { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+    /* ── Moving several at once ── */
+    .select-bar {
+      position: sticky;
+      bottom: 0.75rem;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: var(--warm-white);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      font-size: 0.85rem;
+    }
+    .wish-card.selected { outline: 2px solid var(--accent); }
+    .select-check { width: 100%; }
+    /* A tap anywhere on the card ticks it. */
+    .select-check::after { content: ''; position: absolute; inset: 0; cursor: pointer; }
+
     /* ── Wishlist cards ── */
     .items-grid {
       display: grid;
@@ -896,7 +920,7 @@
 
 <!-- Setup Screen -->
 <div id="setup-screen" style="position:relative;">
-  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.1.0</div>
+  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.2.0</div>
   <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎁</div>
   <h1>Family <span style="color:var(--accent-mid);font-style:italic;">Wishlist</span></h1>
   <p id="setup-subtitle">A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.</p>
@@ -1029,7 +1053,10 @@
           <h2 id="view-title">Everyone's <em>wishlist</em></h2>
           <p id="view-subtitle">Items added by the whole family</p>
         </div>
-        <button class="btn btn-accent" id="add-btn" onclick="showAddModal()">+ Add a wish</button>
+        <div class="header-buttons">
+          <button class="btn" id="select-btn" style="display:none;" onclick="toggleSelecting()">Move…</button>
+          <button class="btn btn-accent" id="add-btn" onclick="showAddModal()">+ Add a wish</button>
+        </div>
       </div>
 
       <div class="filter-bar">
@@ -1045,6 +1072,12 @@
 
       <div class="items-grid" id="items-grid">
         <div class="loading-row"><span class="spinner"></span> Loading wishes...</div>
+      </div>
+
+      <div class="select-bar" id="select-bar" style="display:none;">
+        <span id="select-count" style="flex:1" aria-live="polite"></span>
+        <button class="btn btn-sm btn-ghost" onclick="toggleSelecting()">Cancel</button>
+        <button class="btn btn-sm btn-accent" id="move-btn" onclick="moveSelected()"></button>
       </div>
     </main>
   </div>
@@ -1248,7 +1281,7 @@
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
   import {
     initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-    collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc,
+    collection, doc, getDoc, getDocs, getDocsFromServer, addDoc, setDoc, updateDoc, deleteDoc,
     query, where, onSnapshot, writeBatch, serverTimestamp, arrayUnion, arrayRemove
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -1271,6 +1304,8 @@
   let currentPriority = null; // 'high' | 'medium' | 'low' | null
   let showReceived = false;   // on its own: replaces the other filters while on
   let filterPersonUid = null;
+  let selecting = false;      // choosing cards to move between My wishlist and To buy
+  let selected = new Set();   // their ids
   let editingId = null;
   let formIsItem = false;     // the add/edit form is for the To buy list, not a wish
   let pendingInvite = null;   // { code, groupId, groupName }
@@ -1876,7 +1911,7 @@
         return {
           name: g.name,
           members: g.members.map(m => m.name),
-          wishes: wishSnap.docs.map(function(d) {
+          wishes: wishSnap.docs.filter(d => !d.data().moved).map(function(d) {
             const w = d.data();
             return {
               name: w.name, price: w.price, count: wishCount(w), priority: w.priority,
@@ -1937,9 +1972,14 @@
     const mine = myClaim(w);
     return mine ? mine.qty : 0;
   }
+  // A wish its owner moved to their To buy list while someone was gifting it stays only for
+  // those givers. The owner's page looks the same either way, so it doesn't give the gift away.
+  function shownWishes() {
+    return wishes.filter(w => !w.moved || myClaimQty(w) > 0);
+  }
   // Fully received wishes are kept as a record, and only show under Received and All.
   function activeWishes() {
-    return wishes.filter(w => !fullyReceived(w));
+    return shownWishes().filter(w => !fullyReceived(w));
   }
   // How many the owner has received. `received` is the older yes-or-no field.
   function receivedQty(w) {
@@ -1960,8 +2000,8 @@
 
   function getFilteredWishes() {
     const showAll = !showReceived && !unclaimedOnly && !currentPriority;
-    let list = showReceived ? wishes.filter(w => receivedQty(w) > 0)
-      : showAll ? [...activeWishes(), ...wishes.filter(fullyReceived)]
+    let list = showReceived ? shownWishes().filter(w => receivedQty(w) > 0)
+      : showAll ? [...activeWishes(), ...shownWishes().filter(fullyReceived)]
       : activeWishes();
     if (currentView === 'mine') list = list.filter(w => w.ownerUid === user.uid);
     if (currentView === 'claimed') list = list.filter(w => myClaimQty(w) > 0);
@@ -2069,6 +2109,7 @@
   }
 
   function renderGrid() {
+    renderSelectBar();
     const grid = document.getElementById('items-grid');
     const list = currentView === 'buy' ? getFilteredItems() : getFilteredWishes();
     if (!list.length) {
@@ -2118,9 +2159,16 @@
       : esc(w.name)}</div>`;
   }
 
+  function selectClass(x) {
+    return selecting && canMove(x) && selected.has(x.id) ? 'selected' : '';
+  }
+  function selectHTML(x) {
+    return `<label class="bought-check buy-check select-check"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${selected.has(x.id) ? 'checked' : ''} onchange="selectCard('${x.id}', this.checked)"> Select</label>`;
+  }
+
   function renderItem(i) {
     return `
-      <div class="wish-card ${priorityColor(i.priority)} ${i.bought ? 'bought' : ''}" id="card-${i.id}">
+      <div class="wish-card ${priorityColor(i.priority)} ${i.bought ? 'bought' : ''} ${selectClass(i)}" id="card-${i.id}">
         <div class="wish-head">
           ${thumbHTML(i, '🛒')}
           <div class="wish-head-text">
@@ -2134,10 +2182,10 @@
         </div>
         ${i.notes ? `<div class="wish-card-note">${esc(i.notes)}</div>` : ''}
         <div class="wish-card-actions">
-          <label class="bought-check buy-check"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setItemBought('${i.id}', this.checked)"> Bought</label>
+          ${selecting && canMove(i) ? selectHTML(i) : `<label class="bought-check buy-check"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setItemBought('${i.id}', this.checked)"> Bought</label>
           <span style="flex:1"></span>
           <button class="btn btn-sm btn-ghost" onclick="editItem('${i.id}')">Edit</button>
-          <button class="btn btn-sm btn-ghost btn-delete" onclick="deleteItem('${i.id}')">Delete</button>
+          <button class="btn btn-sm btn-ghost btn-delete" onclick="deleteItem('${i.id}')">Delete</button>`}
         </div>
       </div>`;
   }
@@ -2178,7 +2226,7 @@
     const showCount = !received && count > 1 && (isOwner || remaining > 0);
 
     return `
-      <div class="wish-card ${priorityColor(w.priority)} ${received ? 'received' : !isOwner && !remaining ? 'claimed' : ''} ${mine ? 'gifting' : ''}" id="card-${w.id}">
+      <div class="wish-card ${priorityColor(w.priority)} ${received ? 'received' : !isOwner && !remaining ? 'claimed' : ''} ${mine ? 'gifting' : ''} ${selectClass(w)}" id="card-${w.id}">
         ${mine ? `<span class="gift-ribbon" title="You're gifting this" aria-label="You're gifting this">🎀</span>` : ''}
         <span class="wish-owner" title="${esc(memberName(w.ownerUid))}" onclick="showOwnerName('${w.ownerUid}')">${avatarHTML(memberName(w.ownerUid), (members[w.ownerUid] || {}).photoURL, 28)}</span>
         <div class="wish-head">
@@ -2193,14 +2241,15 @@
           </div>
         </div>
         ${w.notes ? `<div class="wish-card-note">${esc(w.notes)}</div>` : ''}
+        ${w.moved ? `<div class="wish-card-note">${esc(memberName(w.ownerUid))} took this off their wishlist and may buy it themselves.</div>` : ''}
         ${mine && !received ? `<label class="bought-check"><input type="checkbox" ${myClaim(w).bought ? 'checked' : ''} onchange="setBought('${w.id}', this.checked)"> Bought</label>` : ''}
         <div class="wish-card-actions">
-          <span class="tag" ${showCount ? '' : 'style="visibility:hidden"'}>${countLabel}</span>
+          ${selecting && canMove(w) ? selectHTML(w) : `<span class="tag" ${showCount ? '' : 'style="visibility:hidden"'}>${countLabel}</span>
           ${claimBtn}
           <span style="flex:1"></span>
           ${receivedBtn}
           ${editBtn}
-          ${deleteBtn}
+          ${deleteBtn}`}
         </div>
       </div>`;
   }
@@ -2280,6 +2329,8 @@
   function setView(view) {
     currentView = view;
     filterPersonUid = null;
+    selecting = false;
+    selected.clear();
     const g = currentGroup();
     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     if (view === 'all') {
@@ -2304,6 +2355,8 @@
   function setPersonView(uid) {
     currentView = 'person';
     filterPersonUid = uid;
+    selecting = false;
+    selected.clear();
     const name = memberName(uid);
     document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
     document.getElementById('view-title').innerHTML = `${esc(name)}'s <em>wishlist</em>`;
@@ -2701,6 +2754,99 @@
     }
   }
 
+  // ── Moving between My wishlist and To buy ──
+  // Anything received or bought stays put as a record.
+  function canMove(x) {
+    return currentView === 'buy' ? !x.bought : currentView === 'mine' && !fullyReceived(x);
+  }
+  function movable() {
+    return (currentView === 'buy' ? getFilteredItems() : getFilteredWishes()).filter(canMove);
+  }
+  // The chosen cards, or every card showing if none are chosen.
+  function toMove() {
+    const chosen = movable().filter(x => selected.has(x.id));
+    return chosen.length ? chosen : movable();
+  }
+
+  function toggleSelecting() {
+    selecting = !selecting;
+    selected.clear();
+    renderGrid();
+  }
+
+  function selectCard(id, on) {
+    if (on) selected.add(id); else selected.delete(id);
+    document.getElementById('card-' + id).classList.toggle('selected', on);
+    renderSelectBar();
+  }
+
+  function renderSelectBar() {
+    const list = movable();
+    const chosen = list.filter(x => selected.has(x.id)).length;
+    document.getElementById('select-btn').style.display = list.length && !selecting ? '' : 'none';
+    document.getElementById('select-bar').style.display = selecting ? '' : 'none';
+    document.getElementById('select-count').textContent = chosen ? chosen + ' selected' : 'Tap the ones to move';
+    const button = document.getElementById('move-btn');
+    button.disabled = !list.length;
+    button.textContent = 'Move ' + (chosen || 'all ' + list.length) + (currentView === 'buy' ? ' to wishlist' : ' to To buy');
+  }
+
+  // What a wish and a To buy item share, tidied so older wishes pass the rules too.
+  function sharedFields(x) {
+    const amount = priceAmount(x.price);
+    return {
+      name: x.name, price: isNaN(amount) ? '' : String(amount), count: wishCount(x), priority: x.priority,
+      link: safeLink(x.link), notes: x.notes || '', image: safeLink(x.image)
+    };
+  }
+
+  // A moved item keeps the wish's id, so moving it back finds a wish kept for its givers.
+  async function moveSelected() {
+    const list = toMove();
+    if (!list.length) return;
+    const gid = currentGroupId;
+    const group = currentGroup();
+    const buying = currentView === 'buy';
+    const what = list.length === 1 ? '"' + list[0].name + '"' : list.length + (buying ? ' items' : ' wishes');
+    if (!await askConfirm(buying
+      ? 'Move ' + what + ' to your wishlist? Everyone in ' + group.name + ' will see ' + (list.length === 1 ? 'it.' : 'them.')
+      : 'Move ' + what + ' to your private To buy list? Your family will no longer see ' + (list.length === 1 ? 'it' : 'them')
+        + ', except anyone who had already picked one as a gift.')) return;
+    try {
+      const ops = await Promise.all(list.map(x => buying ? toWishOp(gid, x) : toItemOp(gid, group, x)));
+      // Each move is one op, so an entry is never left in both lists or in neither.
+      await commitInChunks(ops, MEMBER_BATCH_LIMIT);
+      selecting = false;
+      selected.clear();
+      renderGrid();
+      showToast('Moved ' + list.length + (buying ? ' to your wishlist' : ' to To buy'));
+    } catch (e) {
+      console.error('Move failed:', e);
+      showToast('Some could not be moved. Try again.');
+    }
+  }
+
+  function toWishOp(gid, i) {
+    const kept = wishes.find(w => w.id === i.id && w.moved);
+    const fields = sharedFields(i);
+    return function(b) {
+      if (kept) b.update(wishRef(gid, i.id), { ...fields, count: Math.min(99, fields.count + receivedQty(kept)), moved: false });
+      else b.set(wishRef(gid, i.id), { ...fields, ownerUid: user.uid, createdAt: i.createdAt || serverTimestamp() });
+      b.delete(itemRef(i.id));
+    };
+  }
+
+  async function toItemOp(gid, group, w) {
+    // Asks the server, since a cached "nobody" could throw away a gift someone has bought.
+    const claimed = await getDocsFromServer(claimsCol(gid, w.id));
+    const fields = sharedFields(w);
+    return function(b) {
+      b.set(itemRef(w.id), { ...fields, count: fields.count - receivedQty(w), bought: false, createdAt: w.createdAt || serverTimestamp() });
+      if (claimed.docs.some(d => group.memberUids.includes(d.id))) b.update(wishRef(gid, w.id), { ...fields, moved: true });
+      else b.delete(wishRef(gid, w.id));
+    };
+  }
+
   // Sets how many of a wish you're gifting. Rechecks what's left first, in case someone
   // else claimed some since the page last updated.
   async function claimWish(id, rawQty) {
@@ -2988,6 +3134,7 @@
     signIn, emailSignIn, emailCreateAccount, emailResetPassword, signOutUser, handleJoin, cancelJoin, joinWithCode, showJoinModal, pickGroup, leaveGroup,
     createGroup, openAdmin, rotateInvite, removeMember, deleteGroup, copyInvite,
     setView, setPersonView, setFilter,
+    toggleSelecting, selectCard, moveSelected,
     showAddModal, editItem, deleteItem, setItemBought, editWish, saveWish, deleteWish, claimWish, unclaimWish, claimFromSelect, onLinkPaste, onLinkChange,
     closeModal, closeModalIfOutside, toggleMenu, closeMenus, setFormImage, onImageInput, refreshFromLink, setBought, markReceived, saveReceivedQty, showImage, showOwnerName, clearClaims, exportBackup, openSettings, setTheme, setColorBlind, openProfile, onProfileFile, saveProfilePhoto, saveProfileName
   });
