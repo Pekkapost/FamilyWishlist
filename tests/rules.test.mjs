@@ -2,7 +2,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { arrayRemove, arrayUnion, doc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, deleteDoc, doc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const MEMBERS = ['admin', 'bob', 'cat'];
@@ -54,6 +54,28 @@ test('someone removed cannot rejoin once the code is replaced with them', async 
   batch.set(doc(db, 'invites/NEW'), { groupId: 'g', groupName: 'G', createdAt: null });
   await assertSucceeds(batch.commit());
   await assertFails(join('cat', 'OLD'));
+});
+
+test('a member doc cannot be added or removed on its own', async () => {
+  await assertFails(setDoc(doc(as('dan'), 'groups/g/members/dan'), member('dan', 'OLD')));
+  await assertFails(deleteDoc(doc(as('cat'), 'groups/g/members/cat')));
+});
+
+test('leaving removes the member doc and the membership together', async () => {
+  const db = as('cat');
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'groups/g/members/cat'));
+  batch.update(doc(db, 'groups/g'), { memberUids: arrayRemove('cat') });
+  await assertSucceeds(batch.commit());
+});
+
+test('an admin can create a Group', async () => {
+  const db = as('admin');
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'groups/new'), { name: 'New', createdBy: 'admin', createdAt: null, memberUids: ['admin'] });
+  batch.set(doc(db, 'invites/NEWCODE'), { groupId: 'new', groupName: 'New', createdAt: null });
+  batch.set(doc(db, 'groups/new/members/admin'), member('admin', 'NEWCODE'));
+  await assertSucceeds(batch.commit());
 });
 
 test('members add wishes only as themselves, with plain ids', async () => {
