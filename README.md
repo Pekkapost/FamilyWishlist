@@ -9,6 +9,9 @@ FamilyWishlist/
 ├── index.html          # the whole app — markup, styles, and script in one file
 ├── config.js           # Firebase web app config (public identifiers, not secrets)
 ├── firestore.rules     # Firestore security rules — who can read and write what
+├── manifest.webmanifest # Makes the site installable as an app
+├── sw.js               # Keeps a copy of the page so the app opens without a signal
+├── icons/              # App icons
 ├── tests/              # Tests for the security rules
 └── worker/
     └── lookup.js       # Cloudflare Worker that reads a pasted link's name and price
@@ -98,6 +101,14 @@ The free plan allows 100,000 requests a day. The account's `workers.dev` subdoma
 
 Create a Group from the Group menu → **⚙ Manage Groups**. Each Group gets an 8-character invite code; share either the code or the **🔗 Copy link** link (`…/?invite=CODE`). Family members open the link — or enter the code — sign in with Google, pick the name shown to everyone, and they're in.
 
+### **8. Install it as an app**
+
+Nothing to download: the live site installs itself and updates on its own.
+
+- **Android** — open the site in Chrome, then ⋮ → **Add to Home screen** → **Install**.
+- **Windows** — open it in Chrome or Edge and click the install icon at the right of the address bar.
+- **iPhone** — open it in Safari, then Share → **Add to Home Screen**.
+
 ## Architecture
 
 All app code is in [`index.html`](index.html); the script is split into labelled sections.
@@ -122,6 +133,7 @@ All app code is in [`index.html`](index.html); the script is split into labelled
 
 ```
 admins/{uid}                      # exists = admin; added by hand in the console
+users/{uid}/items/{itemId}        # { name, price, count, priority, link, notes, image, bought, createdAt } — private To buy list
 invites/{code}                    # { groupId, groupName, createdAt }
 groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
   ├── members/{uid}               # { name, photoURL, inviteCode, joinedAt } — photoURL: Google photo, inline JPEG, or null
@@ -136,6 +148,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **Anyone signed in** | Look up an invite code they already have. Join that code's Group under their own user id. |
 | **Group members** | Read the Group's members and wishes. Add, edit, and delete their own wishes. Claim other people's wishes, choosing how many, and unclaim them. Change their own display name and profile picture (only to a Google photo or a small JPEG). Leave. |
 | **Wish owners** | Don't see claims on their own cards. Deleting a claimed wish warns "Someone claimed this gift" without saying who. The server doesn't block owners from reading claims, so this relies on the app. |
+| **You alone** | Read and change your own *To buy* list. Nobody else can, admins included. |
 | **Admins** | Create and delete Groups, create and replace invite codes, remove members, delete any wish. |
 
 ## Features
@@ -146,6 +159,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **Header** | The current Group's name, which opens a menu to switch Groups, *+ Join with code…*, and (admins) **⚙ Manage Groups** · your picture and name, which open a menu with **Profile**, **Settings**, and **Sign out**. |
 | **Profile** | Change the name shown to family; upload a picture, switch back to your Google photo, or remove it to show your initials. Pictures show in the header and the Family list. |
 | **Sidebar** | **Browse** views with counts · **Family** list of the current Group's members · *Leave this Group*. |
+| **To buy** | Your own private shopping list, the same whichever Group is open. Items have the same details as a wish, link autofill included, plus a *Bought* tick. Shows how many are left to buy and about how much they cost. |
 | **Wish Grid** | Wide card per wish, with its priority color on the left edge: a thumbnail (click for a larger view), a name of up to two lines, the owner's picture in the top right (name on hover or tap), price, notes, and the count at the bottom left when more than one is wanted. Sorted high to low priority, oldest first within each. When a wish has a link, its name is the link. Filter chips above the grid. |
 | **Add/Edit Modal** | Link first — paste one and the name (and price, when the store publishes it) fill in automatically. Then an optional image address, item name, approximate price (a number — cards show it as `$49.99`), count, priority, and notes. When editing, *Refresh image and price* checks the store again and asks before changing anything. Closes with × or Cancel, not by clicking outside it. |
 | **Settings** | Light, dark, or match-this-device appearance, and a color blind mode that uses easier-to-tell priority colors and writes the priority on each card. Saved per browser, not per account. |
@@ -191,6 +205,7 @@ npm test
 | **Email accounts** | Email addresses aren't verified, so anyone can make an account with any address. They still need an invite code to see anything. |
 | **Phones** | Below 680 px wide the sidebar becomes one row of chips that scrolls sideways. |
 | **Deletes** | Removing a member or deleting a Group runs from the admin's browser in batches. If it's interrupted, run it again to finish. |
+| **To buy** | Opens inside a Group, so you need to be in one. Not part of **Export backup**. Whoever owns the Firebase project can see the lists in its console. |
 | **Surprise** | Enforced by the app, not the server: a family member with technical skills could read claims on their own wishes, including whether a gift was bought. Whoever owns the Firebase project can also see every claim in the console. |
 | **Images** | Filled in only where the Worker can read the store; otherwise paste an image address by hand. Images load through the Worker, which serves only the app's own pages. |
 | **Removed gifts** | If a wish you're gifting is deleted, you get a notice, but only in a browser that had already seen your claim. |
