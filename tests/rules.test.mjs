@@ -1,0 +1,113 @@
+// Checks firestore.rules against a local Firestore. Run with: npm test
+import { after, before, beforeEach, test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { arrayRemove, arrayUnion, deleteDoc, doc, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+
+const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+const MEMBERS = ['admin', 'bob', 'cat'];
+const wish = (ownerUid, count = 1) => ({ name: 'Wish', price: '', count, priority: 'low', link: '', notes: '', ownerUid });
+const member = (name, inviteCode) => ({ name, photoURL: null, inviteCode, joinedAt: null });
+let env;
+const as = uid => env.authenticatedContext(uid).firestore();
+
+before(async () => {
+  setLogLevel('silent');
+  env = await initializeTestEnvironment({
+    projectId: 'demo-wishlist',
+    firestore: { rules: read('firestore.rules'), host: '127.0.0.1', port: 8080 }
+  });
+});
+after(() => env.cleanup());
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(async db => {
+    await setDoc(doc(db, 'admins/admin'), { role: 'admin' });
+    await setDoc(doc(db, 'groups/g'), { name: 'G', createdBy: 'admin', memberUids: MEMBERS });
+    await setDoc(doc(db, 'invites/OLD'), { groupId: 'g', groupName: 'G' });
+    for (const uid of MEMBERS) await setDoc(doc(db, 'groups/g/members', uid), member(uid, 'OLD'));
+    await setDoc(doc(db, 'groups/g/wishes/w'), wish('bob', 5));
+  });
+});
+const seed = fn => env.withSecurityRulesDisabled(c => fn(c.firestore()));
+
+function join(uid, code) {
+  const db = as(uid);
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'groups/g/members', uid), member(uid, code));
+  batch.update(doc(db, 'groups/g'), { memberUids: arrayUnion(uid) });
+  return batch.commit();
+}
+
+test('joining needs a valid invite code', async () => {
+  await assertFails(join('dan', 'WRONG'));
+  await assertSucceeds(join('dan', 'OLD'));
+});
+
+test('someone removed cannot rejoin once the code is replaced with them', async () => {
+  const db = as('admin');
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'groups/g/members/cat'));
+  batch.update(doc(db, 'groups/g'), { memberUids: arrayRemove('cat') });
+  batch.delete(doc(db, 'invites/OLD'));
+  batch.set(doc(db, 'invites/NEW'), { groupId: 'g', groupName: 'G', createdAt: null });
+  await assertSucceeds(batch.commit());
+  await assertFails(join('cat', 'OLD'));
+});
+
+test('a member doc cannot be added or removed on its own', async () => {
+  await assertFails(setDoc(doc(as('dan'), 'groups/g/members/dan'), member('dan', 'OLD')));
+  await assertFails(deleteDoc(doc(as('cat'), 'groups/g/members/cat')));
+});
+
+test('leaving removes the member doc and the membership together', async () => {
+  const db = as('cat');
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'groups/g/members/cat'));
+  batch.update(doc(db, 'groups/g'), { memberUids: arrayRemove('cat') });
+  await assertSucceeds(batch.commit());
+});
+
+test('an admin can create a Group', async () => {
+  const db = as('admin');
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'groups/new'), { name: 'New', createdBy: 'admin', createdAt: null, memberUids: ['admin'] });
+  batch.set(doc(db, 'invites/NEWCODE'), { groupId: 'new', groupName: 'New', createdAt: null });
+  batch.set(doc(db, 'groups/new/members/admin'), member('admin', 'NEWCODE'));
+  await assertSucceeds(batch.commit());
+});
+
+test('members add wishes only as themselves, with plain ids', async () => {
+  const add = (uid, id, owner) => setDoc(doc(as(uid), 'groups', 'g', 'wishes', id), wish(owner));
+  await assertSucceeds(add('bob', 'Abc123', 'bob'));
+  await assertFails(add('bob', 'Abc124', 'cat'));
+  await assertFails(add('dan', 'Abc125', 'dan'));
+  await assertFails(add('bob', 'x"><img src=q onerror=alert(1)>', 'bob'));
+});
+
+test('a member can delete a full batch of their own wishes, as leaving does', async () => {
+  const limit = Number(read('index.html').match(/MEMBER_BATCH_LIMIT = (\d+)/)[1]);
+  await seed(async db => {
+    for (let i = 0; i < limit; i++) await setDoc(doc(db, 'groups/g/wishes/n' + i), wish('bob'));
+  });
+  const db = as('bob');
+  const batch = writeBatch(db);
+  for (let i = 0; i < limit; i++) batch.delete(doc(db, 'groups/g/wishes/n' + i + '/claims/cat'));
+  await assertSucceeds(batch.commit());
+});
+
+test('claims: not on your own wish, not over the count', async () => {
+  const claim = (uid, qty) => setDoc(doc(as(uid), 'groups/g/wishes/w/claims', uid), { qty, claimedAt: null });
+  await assertFails(claim('bob', 1));
+  await assertFails(claim('cat', 6));
+  await assertSucceeds(claim('cat', 3));
+});
+
+test('a claim can be marked Bought after the count is lowered, but not raised', async () => {
+  const mine = doc(as('cat'), 'groups/g/wishes/w/claims/cat');
+  await setDoc(mine, { qty: 3, claimedAt: null });
+  await updateDoc(doc(as('bob'), 'groups/g/wishes/w'), { count: 2 });
+  await assertSucceeds(updateDoc(mine, { bought: true }));
+  await assertFails(updateDoc(mine, { qty: 4 }));
+});

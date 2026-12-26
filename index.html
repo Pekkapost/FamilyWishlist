@@ -1266,6 +1266,8 @@
   const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const INVITE_LENGTH = 8;
   const BATCH_LIMIT = 450;
+  // Rules may look up only 20 documents per batch, and each deleted wish of your own costs one.
+  const MEMBER_BATCH_LIMIT = 15;
 
   // ── Persistence ── per-browser conveniences only; nothing here is trusted.
   function store(key, value) {
@@ -1482,7 +1484,7 @@
     unsub.members = onSnapshot(membersCol(gid), function(snap) {
       members = {};
       snap.forEach(d => { members[d.id] = d.data(); });
-      renderAll();
+      renderSoon();
     }, onListenError);
 
     unsub.wishes = onSnapshot(wishesCol(gid), function(snap) {
@@ -1493,7 +1495,7 @@
       // A cached list can be out of date, so only the server's answer counts as "removed".
       if (!snap.metadata.fromCache) noticeRemovedGifts();
       syncClaimListeners();
-      renderAll();
+      renderSoon();
     }, onListenError);
   }
 
@@ -1511,7 +1513,7 @@
       if (unsub.claims[wid]) return;
       unsub.claims[wid] = onSnapshot(claimsCol(gid, wid), function(snap) {
         claims[wid] = snap.docs.map(d => ({ uid: d.id, qty: d.data().qty, bought: !!d.data().bought }));
-        renderAll();
+        renderSoon();
       }, onListenError);
     });
   }
@@ -1642,7 +1644,7 @@
       if (list.some(c => c.uid === user.uid)) ops.push(b => b.delete(claimRef(gid, wid, user.uid)));
     });
     try {
-      await commitInChunks(ops);
+      await commitInChunks(ops, MEMBER_BATCH_LIMIT);
       const batch = writeBatch(fb.db);
       batch.delete(memberRef(gid, user.uid));
       batch.update(groupRef(gid), { memberUids: arrayRemove(user.uid) });
@@ -1751,15 +1753,20 @@
       </div>`).join('');
   }
 
+  function replaceInvite(batch, g) {
+    const code = newInviteCode();
+    if (g.code) batch.delete(inviteRef(g.code));
+    batch.set(inviteRef(code), { groupId: g.id, groupName: g.name, createdAt: serverTimestamp() });
+    return code;
+  }
+
   async function rotateInvite(gid) {
     const g = adminGroups.find(x => x.id === gid);
     if (!g) return;
     if (g.code && !await askConfirm('Replace the invite code for "' + g.name + '"? The old code and link stop working. People already in the Group stay.')) return;
-    const code = newInviteCode();
     try {
       const batch = writeBatch(fb.db);
-      if (g.code) batch.delete(inviteRef(g.code));
-      batch.set(inviteRef(code), { groupId: gid, groupName: g.name, createdAt: serverTimestamp() });
+      const code = replaceInvite(batch, g);
       await batch.commit();
       showToast('New invite code: ' + code);
       refreshAdmin();
@@ -1773,7 +1780,7 @@
     const g = adminGroups.find(x => x.id === gid);
     const m = g && g.members.find(x => x.uid === uid);
     if (!g || !m) return;
-    if (!await askConfirm('Remove ' + m.name + ' from "' + g.name + '"? Their wishes in this Group will be deleted.')) return;
+    if (!await askConfirm('Remove ' + m.name + ' from "' + g.name + '"? Their wishes in this Group will be deleted, and the invite code will be replaced so they can\'t rejoin.')) return;
     try {
       const theirWishes = await getDocs(query(wishesCol(gid), where('ownerUid', '==', uid)));
       const ops = [];
@@ -1785,6 +1792,7 @@
       const batch = writeBatch(fb.db);
       batch.delete(memberRef(gid, uid));
       batch.update(groupRef(gid), { memberUids: arrayRemove(uid) });
+      if (g.code) replaceInvite(batch, g);
       await batch.commit();
       showToast('Removed ' + m.name);
       refreshAdmin();
@@ -1837,6 +1845,7 @@
   // Saves Groups, member names, and wishes to a file. Claims are left out, so the file
   // can't spoil anyone's surprise.
   async function exportBackup() {
+    if (!adminGroups.length) { showToast('No Groups loaded yet. Try again in a moment.'); return; }
     try {
       const data = await Promise.all(adminGroups.map(async function(g) {
         const wishSnap = await getDocs(wishesCol(g.id));
@@ -1847,7 +1856,8 @@
             const w = d.data();
             return {
               name: w.name, price: w.price, count: wishCount(w), priority: w.priority,
-              link: w.link || '', notes: w.notes || '', owner: (g.members.find(m => m.uid === w.ownerUid) || {}).name || w.ownerUid
+              link: w.link || '', notes: w.notes || '', image: w.image || '', receivedQty: receivedQty(w),
+              owner: (g.members.find(m => m.uid === w.ownerUid) || {}).name || w.ownerUid
             };
           })
         };
@@ -1874,10 +1884,10 @@
     });
   }
 
-  async function commitInChunks(ops) {
-    for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
+  async function commitInChunks(ops, limit = BATCH_LIMIT) {
+    for (let i = 0; i < ops.length; i += limit) {
       const batch = writeBatch(fb.db);
-      ops.slice(i, i + BATCH_LIMIT).forEach(op => op(batch));
+      ops.slice(i, i + limit).forEach(op => op(batch));
       await batch.commit();
     }
   }
@@ -1941,8 +1951,11 @@
 
   // ── Gift notices ── this browser remembers what you're gifting in each Group, so it can
   // tell you if one of those wishes later disappears.
+  // Kept per person, so someone else signing in here never learns of your gifts.
+  function giftsKey() { return 'fw_gifts_' + user.uid + '_' + currentGroupId; }
+
   function rememberedGifts() {
-    try { return JSON.parse(recall('fw_gifts_' + currentGroupId)) || {}; } catch (e) { return {}; }
+    try { return JSON.parse(recall(giftsKey())) || {}; } catch (e) { return {}; }
   }
 
   function rememberGifts() {
@@ -1952,7 +1965,7 @@
       if (myClaimQty(w) > 0) gifts[w.id] = w.name;
       else delete gifts[w.id];
     });
-    store('fw_gifts_' + currentGroupId, JSON.stringify(gifts));
+    store(giftsKey(), JSON.stringify(gifts));
   }
 
   function noticeRemovedGifts() {
@@ -1966,7 +1979,15 @@
       </div>`);
       delete gifts[wid];
     });
-    store('fw_gifts_' + currentGroupId, JSON.stringify(gifts));
+    store(giftsKey(), JSON.stringify(gifts));
+  }
+
+  // Groups redraws together, since opening a Group brings one claims update per wish.
+  let renderQueued = false;
+  function renderSoon() {
+    if (renderQueued) return;
+    renderQueued = true;
+    setTimeout(function() { renderQueued = false; renderAll(); }, 100);
   }
 
   function renderAll() {
@@ -2260,7 +2281,7 @@
   // Some stores block it, so every field stays editable and nothing depends on it.
   const LOOKUP_ENDPOINT = 'https://familywishlist-lookup.pekkapost.workers.dev/';
   const LOOKUP_TIMEOUT_MS = 12000;
-  const JUNK_TITLE = /access denied|robot check|robot or human|captcha|attention required|just a moment|not found|page unavailable|sign in|log in|are you a (human|robot)/i;
+  const JUNK_TITLE = /^(please )?(sign|log) in\b|access denied|robot check|robot or human|captcha|attention required|just a moment|not found|page unavailable|are you a (human|robot)/i;
   let lookupSeq = 0;
   let lastLookupUrl = '';
 
@@ -2567,7 +2588,10 @@
         renderGrid();
         return;
       }
-      await setDoc(claimRef(gid, id, user.uid), { qty, claimedAt: serverTimestamp() }, { merge: true });
+      const before = latest.docs.find(d => d.id === user.uid);
+      const claim = { qty, claimedAt: serverTimestamp() };
+      if (before && qty > before.data().qty) claim.bought = false;   // the extra ones still need buying
+      await setDoc(claimRef(gid, id, user.uid), claim, { merge: true });
       showToast('🎁 You\'re gifting ' + (wishCount(w) > 1 ? qty + ' of this.' : 'this.'));
     } catch (e) {
       console.error('Claim failed:', e);
@@ -2797,7 +2821,9 @@
   function byName(a, b) { return (a.name || '').localeCompare(b.name || ''); }
   // Prices are stored as plain numbers in a string ("49.99"); older wishes may hold text like "$50".
   function priceAmount(value) {
-    const cleaned = String(value == null ? '' : value).replace(/[$,\s]/g, '');
+    const text = String(value == null ? '' : value).trim();
+    if (/,\d{1,2}$/.test(text)) return NaN;   // "49,99" uses a decimal comma, so it isn't a dollar price
+    const cleaned = text.replace(/[$,\s]/g, '');
     return /^\d+(\.\d+)?$/.test(cleaned) ? Math.round(parseFloat(cleaned) * 100) / 100 : NaN;
   }
   function displayPrice(value) {
