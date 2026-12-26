@@ -112,7 +112,9 @@ service cloud.firestore {
         }
 
         allow read: if isAdmin() || isMember(gid);
+        // The page puts wish ids into its HTML, so only plain ids like the app's own are allowed.
         allow create: if isMember(gid)
+          && wid.matches('[A-Za-z0-9]+')
           && validWish(request.resource.data)
           && request.resource.data.ownerUid == request.auth.uid;
         allow update: if isMember(gid)
