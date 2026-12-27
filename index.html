@@ -196,7 +196,7 @@
       background: var(--warm-white);
       color: var(--ink);
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, scale 0.12s ease-out;
     }
     .btn:hover { background: var(--tag-bg); }
     .btn-primary {
@@ -374,12 +374,15 @@
       font-family: inherit;
       font-size: 0.88rem;
       color: var(--ink-soft);
-      transition: background 0.12s, color 0.12s;
+      transition: background 0.12s, color 0.12s, scale 0.12s ease-out;
+      position: relative;
+      isolation: isolate;
       margin-bottom: 2px;
     }
     .sidebar-item:hover { background: var(--tag-bg); color: var(--ink); }
+    /* One highlight, which glides to whichever list you open. */
+    #nav-highlight { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent-light); }
     .sidebar-item.active {
-      background: var(--accent-light);
       color: var(--accent);
       font-weight: 500;
     }
@@ -398,7 +401,7 @@
     .sidebar-divider { height: 1px; background: var(--border); margin: 1rem 0; }
 
     /* ── Content area ── */
-    .content { padding: 2rem; min-width: 0; }
+    .content { padding: 2rem; min-width: 0; overflow-x: clip; }
     .content-header {
       display: flex;
       align-items: flex-start;
@@ -746,6 +749,14 @@
       pointer-events: none;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .toast button { margin: -0.75rem -0.75rem -0.75rem 0.25rem; min-height: 44px; padding: 0 0.75rem; border: none; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; pointer-events: auto; }
+
+    /* ── Motion ── */
+    @media (prefers-reduced-motion: no-preference) {
+      button { transition: scale 0.12s ease-out; }
+      button:active:not(:disabled) { scale: 0.97; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
     /* ── Loading ── */
     .spinner {
@@ -946,7 +957,7 @@
 
 <!-- Setup Screen -->
 <div id="setup-screen" style="position:relative;">
-  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.2.1</div>
+  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.3.0</div>
   <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎁</div>
   <h1>Family <span style="color:var(--accent-mid);font-style:italic;">Wishlist</span></h1>
   <p id="setup-subtitle">A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.</p>
@@ -1281,7 +1292,7 @@
 </div>
 
 <!-- Toast -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
   // ── Startup watchdog ── modules don't load from file:// and a missing config.js stops the
@@ -1977,6 +1988,38 @@
     }
   }
 
+  // ── Motion ── shows what moved after a redraw. It never delays one, and a new one takes over
+  // from wherever things are on screen.
+  const motionOff = matchMedia('(prefers-reduced-motion: reduce)');
+  const MOTION = { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' };
+
+  // Runs change(), then moves each element (matched by id) from its old place to its new one.
+  function glide(getEls, change, { resize = false } = {}) {
+    const first = new Map([...getEls()].map(el => [el.id, el.getBoundingClientRect()]).filter(([, box]) => box.width));
+    change();
+    if (motionOff.matches || !first.size) return;   // nothing was showing, as when the page loads
+    const seen = box => box.bottom > 0 && box.top < innerHeight;
+    [...getEls()].map(el => [el, first.get(el.id), el.getBoundingClientRect()]).forEach(function([el, a, b]) {
+      if (!seen(b) && !(a && seen(a))) return;
+      if (!a) { el.animate({ opacity: [0, getComputedStyle(el).opacity] }, MOTION); return; }
+      const x = a.left + a.width / 2 - b.left - b.width / 2;
+      const y = a.top + a.height / 2 - b.top - b.height / 2;
+      const scaled = resize && (a.width !== b.width || a.height !== b.height);
+      if (!x && !y && !scaled) return;
+      const frames = { translate: [`${x}px ${y}px`, '0px 0px'] };
+      if (scaled) frames.scale = [`${a.width / b.width} ${a.height / b.height}`, '1 1'];
+      el.animate(frames, MOTION);
+    });
+  }
+
+  // direction: 1 when heading down the side menu, -1 when heading up.
+  function slide(panel, direction, change) {
+    change();
+    panel.getAnimations().forEach(a => a.cancel());
+    if (motionOff.matches) return;
+    panel.animate({ translate: [`${direction * 24}px 0`, '0px 0'], opacity: [0, 1] }, MOTION);
+  }
+
   // ── Rendering ──
   function memberName(uid) {
     return (members[uid] && members[uid].name) || 'Former member';
@@ -2095,8 +2138,8 @@
     document.querySelector('[data-filter="unclaimed"]').textContent = buying ? 'To buy' : 'Unclaimed';
     document.querySelector('[data-filter="received"]').textContent = buying ? 'Bought' : 'Received';
     rememberGifts();
-    renderGrid();
     renderSidebar();
+    renderGrid();
     renderCounts();
     const myName = members[user.uid] ? members[user.uid].name : (user.displayName || user.email || '');
     document.getElementById('header-user').textContent = myName;
@@ -2134,8 +2177,25 @@
     return ['No wishes match', 'Try a different filter, or choose All.'];
   }
 
+  // Another list slides in; the same list with something added, gone or reordered glides.
+  let shown = {};
   function renderGrid() {
     renderSelectBar();
+    const grid = document.getElementById('items-grid');
+    const before = shown;
+    shown = {
+      gid: currentGroupId,
+      list: currentView + filterPersonUid,
+      place: [...document.querySelectorAll('.sidebar-item')].findIndex(el => el.classList.contains('active')),
+      // Claims arrive one by one as a Group opens, and the cards shouldn't shuffle meanwhile.
+      settled: wishes.every(w => w.ownerUid === user.uid || claims[w.id])
+    };
+    if (before.gid === shown.gid && before.list !== shown.list) slide(grid, shown.place > before.place ? 1 : -1, drawGrid);
+    else if (before.settled && shown.settled) glide(() => grid.querySelectorAll('.wish-card'), drawGrid);
+    else drawGrid();
+  }
+
+  function drawGrid() {
     const grid = document.getElementById('items-grid');
     const list = currentView === 'buy' ? getFilteredItems() : getFilteredWishes();
     if (!list.length) {
@@ -2307,7 +2367,7 @@
   function renderSidebar() {
     const nav = document.getElementById('family-nav');
     const focused = document.activeElement.id;
-    nav.innerHTML = Object.entries(members)
+    const people = Object.entries(members)
       .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(function([uid, m]) {
         const count = activeWishes().filter(w => w.ownerUid === uid).length;
@@ -2317,6 +2377,11 @@
           ${esc(m.name)} <span class="count">${count}</span>
         </button>`;
       }).join('');
+    glide(() => document.querySelectorAll('#nav-highlight'), function() {
+      nav.innerHTML = people;
+      document.getElementById('nav-highlight')?.remove();
+      document.querySelector('.sidebar-item.active')?.insertAdjacentHTML('afterbegin', '<span id="nav-highlight"></span>');
+    }, { resize: true });
     // Redrawing drops the keyboard's place in the list, so put it back.
     if (focused.startsWith('nav-person-')) document.getElementById(focused)?.focus({ preventScroll: true });
     document.querySelectorAll('.sidebar-item').forEach(el => el.setAttribute('aria-current', el.classList.contains('active')));
@@ -2754,25 +2819,41 @@
 
   async function deleteItem(id) {
     const i = items.find(x => x.id === id);
-    if (!i || !await askConfirm('Delete "' + i.name + '"?')) return;
+    if (!i) return;
+    const ref = itemRef(id);
     try {
-      await deleteDoc(itemRef(id));
-      showToast('Item removed');
+      await deleteDoc(ref);
+      showToast('Item removed', () => putBack(ref, i));
     } catch (e) {
       console.error('Delete failed:', e);
       showToast('Failed to delete. Try again.');
     }
   }
 
+  // Undoes a delete, under the same id.
+  async function putBack(ref, x) {
+    const { id, ...fields } = x;
+    try {
+      await setDoc(ref, { ...fields, ...sharedFields(x), createdAt: x.createdAt || serverTimestamp() });
+      showToast('Put back');
+    } catch (e) {
+      console.error('Undo failed:', e);
+      showToast('Could not undo. Try again.', () => putBack(ref, x));
+    }
+  }
+
+  // Your own unclaimed wish goes at once, with Undo. Any other asks first, since a claim or
+  // someone else's wish can't be put back.
   async function deleteWish(id) {
     const w = wishes.find(x => x.id === id);
     if (!w) return;
-    if (!await askConfirm('Delete "' + w.name + '"?')) return;
     const gid = currentGroupId;
     try {
       // Warn if it's been claimed. Owners aren't told who, to keep some of the surprise.
-      const claimSnap = await getDocs(claimsCol(gid, id));
+      const claimSnap = await getDocsFromServer(claimsCol(gid, id));
       const givers = claimSnap.docs.map(d => d.id).filter(uid => currentGroup().memberUids.includes(uid));
+      const canUndo = w.ownerUid === user.uid && !givers.length;
+      if (!canUndo && !await askConfirm('Delete "' + w.name + '"?')) return;
       // Once it's been received, nobody needs warning that it was claimed.
       if (givers.length && !fullyReceived(w)) {
         const who = w.ownerUid === user.uid
@@ -2784,7 +2865,7 @@
       deleteClaimOps(gid, id, currentGroup().memberUids).forEach(op => op(batch));
       batch.delete(wishRef(gid, id));
       await batch.commit();
-      showToast('Wish removed');
+      showToast('Wish removed', canUndo ? () => putBack(wishRef(gid, id), w) : null);
     } catch (e) {
       console.error('Delete failed:', e);
       showToast('Failed to delete. Try again.');
@@ -3156,12 +3237,23 @@
   }
 
   let toastTimer;
-  function showToast(msg) {
+  function showToast(msg, undo) {
     const el = document.getElementById('toast');
     el.textContent = msg;
+    if (undo) {
+      const button = document.createElement('button');
+      button.textContent = 'Undo';
+      button.onclick = function() { hideToast(); undo(); };
+      el.append(' ', button);
+    }
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    toastTimer = setTimeout(hideToast, undo ? 8000 : 2800);
+  }
+  function hideToast() {
+    const el = document.getElementById('toast');
+    el.classList.remove('show');
+    el.querySelector('button')?.remove();   // or it could still be reached while hidden
   }
 
   // Inline onclick handlers need these on window, since module scope isn't global.
