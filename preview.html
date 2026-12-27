@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Wishlist, new looks</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&family=Rubik:wght@400;500;600&family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:500 16px/1.5 var(--f);color:var(--ink);background:var(--bg);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:600;line-height:1.1;text-wrap:balance}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}::selection{background:var(--hot);color:var(--onhot)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.ppl,.side{display:none}.f{display:block;font-weight:600}.f input{display:block;width:100%;margin-top:6px;min-height:50px;padding:0 14px;border:1.5px solid color-mix(in srgb,var(--ink),#fff 45%);border-radius:min(var(--r),12px);background:#fff;color:inherit;font:inherit}
+.num{font-variant-numeric:tabular-nums}
+#pick{position:sticky;top:0;z-index:30;display:flex;justify-content:center;gap:4px;background:#101010;color:#fff;font:600 14px/20px Figtree,sans-serif;padding:0 8px}
+#pick button{min-height:44px;padding:0 14px;color:#c9c9c9}#pick [aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px #fff}#pick button:focus-visible{outline-color:#fff;outline-offset:-4px}
+nav{display:flex}nav button{display:flex;align-items:center}
+.cta{background:var(--hot);color:var(--onhot);min-height:48px;padding:0 22px;border-radius:var(--r);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.cta.on{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px currentColor}
+.shop{color:inherit;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-underline-offset:4px;text-decoration-thickness:1px}.shop svg{width:17px;height:17px}
+.none{padding:48px 0;color:var(--soft)}
+@media(max-width:799px){nav{position:fixed;z-index:20;left:0;right:0;bottom:0;padding:4px 8px max(6px,env(safe-area-inset-bottom))}nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;height:56px;font-size:13px;font-weight:600}.app{padding-bottom:84px}.brand{display:none}}
+/* a wish, opened */
+dialog{border:0;padding:0;color:var(--ink);background:var(--card);max-width:none;max-height:none;width:100%;height:100%}dialog::backdrop{background:rgba(15,15,15,.45)}
+#one[open]{display:flex;flex-direction:column}
+.ph{background:var(--tile);position:relative;flex:none;display:grid;place-items:center;overflow:hidden}.ph .txt{padding:24px;font-size:34px;line-height:1.1;font-weight:600}
+.back{position:absolute;left:12px;top:12px;width:44px;height:44px;border-radius:22px;background:#fff;display:grid;place-items:center;z-index:1}
+#one .ph{height:52vh}#one .ph img{height:100%;object-fit:contain;position:absolute;inset:0}
+.info{padding:24px 20px;display:flex;flex-direction:column;gap:14px;flex:1}.info h2{font-size:30px}.info .meta{color:var(--soft)}.info .price{font-size:20px;font-weight:600}.info .cta{margin-top:auto;width:100%}
+.info .sec{color:var(--hot2,var(--hot));font-weight:600}
+@media(min-width:800px){#one{width:min(1000px,92vw);height:min(600px,86vh);margin:auto;border-radius:var(--r2)}#one[open]{display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden}#one .ph{height:100%}.info{padding:48px 40px 40px}.info h2{font-size:38px}}
+
+/* F, catalogue */
+.F{--f:"Schibsted Grotesk",sans-serif;--bg:#fff;--card:#fff;--ink:#161616;--soft:#5f5c58;--tile:#f0efec;--hot:#161616;--onhot:#fff;--hot2:#8a1f33;--r:6px;--r2:10px}
+.F header{display:flex;align-items:center;gap:28px;padding:14px clamp(20px,3.4vw,56px);border-bottom:1px solid #dedbd6}
+.F .brand{font-weight:700;font-size:18px}.F h1{flex:1;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.F .grp{padding:28px 20px 12px}.F .grp h2{font-size:26px;font-weight:700;letter-spacing:-.02em}.F .who{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}.F .who p{color:var(--soft)}
+.F .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px}
+.F .it{display:flex;flex-direction:column}.F .it .ph{aspect-ratio:4/5;border-radius:3px;margin-bottom:10px}.F .ph .txt{font-size:22px;align-self:end;justify-self:start;padding:16px}
+.F .it b{font-weight:600;line-height:1.3}.F .it .p{color:var(--soft)}.F .it .g{color:var(--hot2);font-weight:600}
+@media(hover:hover){.F .it:hover b{text-decoration:underline;text-underline-offset:3px}}
+.F nav button{color:var(--soft)}.F nav [aria-current]{color:var(--ink)}
+@media(max-width:799px){.F nav{background:#fff;border-top:1px solid #dedbd6}.F .cta.add{width:44px;min-height:44px;padding:0}.F .add span{display:none}}
+@media(min-width:800px){.F header h1{display:none}.F nav{flex:1;gap:24px}.F nav svg{display:none}.F nav button{min-height:44px;font-weight:600}.F nav [aria-current]{box-shadow:inset 0 -2px var(--ink)}
+.F .grp{display:grid;grid-template-columns:minmax(150px,17vw) 1fr;gap:32px;padding:40px clamp(20px,3.4vw,56px)}.F .grp+.grp{border-top:1px solid #dedbd6}
+.F .who{display:block;position:sticky;top:84px;align-self:start}.F .grp h2{font-size:clamp(34px,3.6vw,52px);margin-bottom:8px}.F .grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:36px 20px}}
+
+/* G, list */
+.G{--f:Onest,sans-serif;--bg:#fff;--card:#fff;--ink:#14302c;--soft:#55706b;--tile:#eef0ec;--hot:#e2b04a;--onhot:#14302c;--hot2:#14302c;--r:10px;--r2:16px;--deep:#15433c}
+.G header{background:var(--deep);color:#fff}.G .add{min-height:44px;padding:0 16px}@media(max-width:799px){.G .cta.add{width:44px;padding:0}.G .add span{display:none}}
+.G .grp h2{font-size:15px;font-weight:600;padding:22px 20px 6px;color:var(--soft)}
+.G .it{display:grid;grid-template-columns:72px 1fr auto;gap:0 14px;align-items:center;width:100%;padding:10px 20px;border-bottom:1px solid #e4e8e4}
+.G .it .ph{width:72px;height:72px;border-radius:8px}.G .it .txt{font-size:0;padding:0}.G .it .ph:has(.txt)::after{content:attr(data-a);font-size:26px;font-weight:600;color:var(--soft);grid-area:1/1}.G .it .txt{grid-area:1/1}
+.G .it b{font-weight:600;font-size:17px;display:block;line-height:1.3}.G .it .n{color:var(--soft);font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.G .it .g{display:inline-flex;gap:6px;align-items:center;font-size:15px;font-weight:600}.G .g svg{width:17px;height:17px}.G .p{font-weight:600}
+@media(max-width:799px){.G header{display:flex;align-items:center;padding:14px 20px 16px;gap:12px}.G h1{flex:1;font-size:26px}.G nav{background:var(--deep)}.G nav button{color:#b9d0ca}.G nav [aria-current]{color:#fff}.G nav [aria-current] svg{color:var(--hot)}}
+@media(min-width:800px){.G .app{display:grid;grid-template-columns:230px minmax(300px,1fr) minmax(320px,1.15fr);height:calc(100vh - 44px)}
+.G header{display:flex;flex-direction:column;padding:24px 14px;gap:20px;overflow:auto}.G h1{display:none}.G .brand{font-size:20px;font-weight:600;padding:0 12px}.G nav{flex-direction:column;gap:2px}.G nav button,.G .ppl button{gap:12px;min-height:44px;padding:0 12px;border-radius:8px;color:#cfe0db;width:100%;display:flex;align-items:center}.G nav [aria-current],.G .ppl [aria-pressed=true]{background:#235a51;color:#fff}
+.G header :focus-visible{outline-color:#fff}
+.G .ppl{display:block;border-top:1px solid #2f655c;padding-top:16px}.G .ppl button span:last-child{margin-left:auto;color:#9fbdb6}.G .add{order:9;margin-top:auto}.G .ppl{order:2}
+.G main{overflow:auto;border-right:1px solid #e4e8e4}.G .it[aria-current]{background:#eaf1ec}.G .side{display:flex;flex-direction:column;overflow:auto}.G .side .ph{height:54%;min-height:260px}.G .side .ph{flex-shrink:0}.G .side .ph img{position:absolute;inset:0;height:100%;object-fit:contain}.G .side .info{padding:28px 36px 32px}.G .side .info h2{font-size:32px}}
+@media(min-width:800px) and (max-width:1050px){.G .app{grid-template-columns:190px 1fr 1fr}}
+
+/* H, shelves */
+.H{--f:Figtree,sans-serif;--bg:#e3dccf;--card:#faf8f4;--ink:#26221d;--soft:#4f483e;--tile:var(--t,#e3dccf);--hot:#26221d;--onhot:#faf8f4;--hot2:#26221d;--r:26px;--r2:20px}
+.H h1,.H h2,.H .brand,.H .txt{font-family:"Young Serif",serif;font-weight:400}
+.H header{display:flex;align-items:center;gap:24px;padding:14px clamp(20px,4vw,64px);background:var(--card)}
+.H h1{flex:1;font-size:26px}.H .brand{font-size:21px}
+
+.H .grp{background:var(--t,#e3dccf);padding-top:26px}.H .who{display:flex;align-items:baseline;gap:14px;padding:0 clamp(20px,4vw,64px)}.H .grp h2{font-size:clamp(32px,4.4vw,60px)}.H .who p{font-size:17px}
+.H .grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:0 clamp(8px,3vw,48px) 28px;scrollbar-width:none;--w:clamp(190px,20vw,320px);background:linear-gradient(color-mix(in srgb,var(--t,#e3dccf),#fff 45%) 0 2px,color-mix(in srgb,var(--t,#e3dccf),#000 20%) 2px) no-repeat 0 calc(var(--w)*.872)/100% 14px}
+.H .it{flex:none;width:var(--w);scroll-snap-align:center;display:grid;position:relative}
+.H .it .ph{background:none;aspect-ratio:1;overflow:visible;align-items:end;justify-items:center}
+.H .it .txt{background:var(--card);width:72%;aspect-ratio:3/4;padding:16px;font-size:23px;margin-bottom:12%;box-shadow:0 10px 18px -8px rgba(0,0,0,.35);display:flex;align-items:flex-end;border-radius:2px}
+.H .it .cap{padding:4px 14px 0;text-align:center}.H .it b{font-weight:600;display:block;line-height:1.3;font-size:17px}.H .it .g{font-weight:700}
+.H #one .txt{font-size:44px}.H .info h2{font-size:36px}
+.H nav button{color:var(--soft)}.H nav [aria-current]{color:var(--ink);font-weight:700}
+@media(max-width:799px){.H nav{background:var(--card)}.H .cta.add{width:44px;min-height:44px;padding:0}.H .add span{display:none}}
+@media(min-width:800px){.H header h1{display:none}.H nav{flex:1;gap:26px}.H nav svg{display:none}.H nav button{min-height:44px;font-weight:600}.H .info h2{font-size:44px}.H .grp{padding-top:36px}}
+
+/* round 5: a little more casual */
+.g{display:inline-flex!important;align-items:center;gap:6px;background:#fff;color:#7d2f1d!important;border-radius:14px;padding:3px 11px 3px 8px;font-size:14px;line-height:22px;font-weight:600;width:fit-content}.g svg{width:16px;height:16px}
+.q{color:var(--soft);font-size:15px;line-height:1.35;display:block}
+
+#one .ph{background:var(--t,var(--tile))}
+.F{--f:Gabarito,sans-serif;--hot:#b8432a;--hot2:#a33a23;--r:24px;--r2:28px;--soft:#5d5650}
+.F header{border:0}.F .grp+.grp{border:0}.F .it .ph{border-radius:22px;background:color-mix(in srgb,var(--t),#fff 45%)}.F .it b{font-size:18px;font-weight:500}.F .grp h2,.F h1{font-weight:600;letter-spacing:-.01em}.F .g{background:#fbe3d9;margin-top:6px}.F .q{margin-top:2px}
+@media(min-width:800px){.F .grp h2{font-size:clamp(28px,2.7vw,40px)}}
+.G{--f:Rubik,sans-serif;--deep:#3b7365;--hot:#f0be5e;--r:24px;--r2:28px;--bg:#fbf7ef}
+.G .it{border:0;border-radius:20px;padding:8px 12px}.G .it .ph{border-radius:18px;background:color-mix(in srgb,var(--t),#fff 35%)}.G .grp{padding:0 8px}.G .grp h2{font-size:19px;color:var(--ink);padding:20px 12px 6px}.G .it b{font-weight:500}.G .it .g{font-size:14px;background:#fbe3c0;color:#5f3d08!important}
+.G header button{border-radius:22px}.G nav [aria-current],.G .ppl [aria-pressed=true]{background:#2d5c50}.G nav button,.G .ppl button,.G .ppl button span:last-child{color:#fff}.G .ppl{border-color:#5c9184}
+@media(max-width:799px){.G nav [aria-current]{background:none}.G nav{border-radius:24px 24px 0 0}.G header{border-radius:0 0 24px 24px}}
+@media(min-width:800px){.G .app{gap:12px;padding:12px;background:var(--bg)}.G header,.G .side,.G main{border-radius:28px}.G header button{border-radius:22px!important}.G main{border:0;background:#fff;padding-bottom:12px}.G .side{background:#fff}.G .it[aria-current]{background:#eef4ec}.G .side .ph{background:color-mix(in srgb,var(--t),#fff 25%)}.G nav button,.G .ppl button,.G .ppl button span:last-child{color:#fff}}
+.H{--bg:#fdf9f1;--card:#fdf9f1;--hot:#a8432b;--onhot:#fff;--hot2:#a8432b;--r2:30px}
+.H main{display:grid;gap:14px;padding:4px 10px 14px}.H .grp{border-radius:32px;overflow:hidden}
+.H .grp h2{font-size:clamp(28px,3.2vw,44px)}.H .grid{background:linear-gradient(#e3b987 0 3px,#c9955f 3px 12px,#a87545 12px) no-repeat 0 calc(var(--w)*.872)/100% 15px;padding-bottom:24px}
+.H .it .cap{padding-top:10px;display:flex;flex-direction:column;align-items:center}.H .it .txt{border-radius:10px;rotate:-2deg}.H .it .g{margin-top:6px}
+@media(min-width:800px){.H main{padding:4px 28px 28px;gap:18px}.H .who{padding-inline:36px}.H .grid{padding-inline:20px}}
+.H .it{align-content:start}.H .grid{margin-top:12px}
+#one .ph{background:color-mix(in srgb,var(--t,#efe6d6),#fff 30%)}
+
+/* real wishes: any number of people, long names, pictures of any shape */
+[data-p="0"]{--t:#ecc0ab}[data-p="1"]{--t:#c3d1ac}[data-p="2"]{--t:#b3cadc}[data-p="3"]{--t:#f0d08d}[data-p="4"]{--t:#d9c3dc}[data-p="5"]{--t:#b2d6cc}
+#pick{flex-wrap:wrap}#pick p{flex-basis:100%;text-align:center;font-weight:500;font-size:13px;line-height:24px;color:#d8d8d8}
+.it .ph img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.H .it .ph img{inset:auto 8% 12.8%;height:80%;object-position:bottom}
+#one .ph img,.G .side .ph img{inset:6%;width:88%;height:88%}
+.it b,.it .txt,.q{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.it .txt{-webkit-line-clamp:5}.H .it .txt{display:block!important;font-size:19px;line-height:1.2}.H .it .cap{width:100%}
+.who p{white-space:nowrap}.G .it b{-webkit-line-clamp:1}.info h2,.info p{overflow-wrap:anywhere}.info h2.long{font-size:22px!important;line-height:1.25}
+.g.other{background:#fff;color:var(--soft)!important}.F .g.other,.G .it .g.other{background:#efece6;color:#5d5650!important}
+@media(max-width:799px){.add{display:none!important}}
+@media(min-width:800px){.G .app{height:calc(100vh - 68px)}.G .ppl{overflow:auto;flex:0 1 auto}
+/* long lists wrap onto more shelves instead of scrolling sideways */
+.H .grp{isolation:isolate}.H .grid{display:grid;grid-template-columns:repeat(auto-fill,var(--w));overflow:visible;background:none;row-gap:52px}.H .it::before{content:"";position:absolute;z-index:-1;left:-100vw;right:-100vw;top:calc(var(--w)*.872);height:15px;background:linear-gradient(#e3b987 0 3px,#c9955f 3px 12px,#a87545 12px)}}
+</style></head><body>
+<div id="pick" role="group" aria-label="Design"></div>
+<div class="app"><header><span class="brand">Family Wishlist</span><h1 id="t"></h1><nav aria-label="Lists" id="nav"></nav><div class="ppl" id="ppl"></div></header><main id="m"><p class="none" style="text-align:center">Getting your wishes...</p></main><aside class="side" id="side" aria-label="Wish"></aside></div>
+<dialog id="one" aria-label="Wish"></dialog>
+<script type="module">
+// A view-only look at new designs with your own wishes. It only imports read functions, so it
+// can't change a list, and like the app it never asks about claims on your own wishes.
+import { firebaseConfig } from './config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js';
+
+const IC = {"house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\" />", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\" /> <path d=\"M12 8v13\" /> <path d=\"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7\" /> <path d=\"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5\" />", "shopping-cart": "<circle cx=\"8\" cy=\"21\" r=\"1\" /> <circle cx=\"19\" cy=\"21\" r=\"1\" /> <path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />", "chevron-left": "<path d=\"m15 18-6-6 6-6\" />", "external-link": "<path d=\"M15 3h6v6\" /> <path d=\"M10 14 21 3\" /> <path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />"};
+const IMAGE = 'https://familywishlist-lookup.pekkapost.workers.dev/image?url=';
+const HOW = { 3: 'Wanted a lot', 2: 'Wanted quite a bit', 1: 'Wanted a little' }, RANK = { high: 3, medium: 2, low: 1 };
+const D = { catalogue: ['F', 'Catalogue'], list: ['G', 'List'], shelves: ['H', 'Shelves'] };
+const NAV = [['all', 'Everyone', 'house'], ['mine', 'My wishes', 'star'], ['give', 'Giving', 'gift'], ['buy', 'To buy', 'shopping-cart']];
+const $ = i => document.getElementById(i), ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const web = u => /^https?:\/\//i.test(u || '') ? u : '';
+const amount = p => { const t = String(p ?? '').replace(/[$\s]/g, '').replace(/,(?=\d{3})/g, ''); return /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
+const dollars = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+let W = [], ME = '', people = [];   // people: [{ uid, name, color }], names already escaped
+let d = 'shelves', v = 'all', who = null, cur = null;
+const person = uid => people.find(p => p.uid === uid) || { name: 'Former member', color: 0 };
+
+// Text is escaped here, once, so everything below can put it straight into the page.
+const wish = (id, w, more) => ({
+  id: esc(id), n: esc(w.name), a: esc([...String(w.name)][0]), by: w.ownerUid, pr: RANK[w.priority] || 1, count: w.count || 1, note: esc(w.notes),
+  p: isNaN(amount(w.price)) ? esc(w.price) : dollars(amount(w.price)), sum: amount(w.price) || 0,
+  pic: web(w.image) && esc(IMAGE + encodeURIComponent(w.image)), link: esc(web(w.link)), at: w.createdAt?.toMillis?.() ?? 0, ...more
+});
+
+async function load(db, uid) {
+  const rows = async (...path) => (await getDocs(collection(db, ...path))).docs.map(x => [x.id, x.data()]);
+  const groups = (await getDocs(query(collection(db, 'groups'), where('memberUids', 'array-contains', uid)))).docs;
+  let gid = null;
+  try { gid = localStorage.getItem('fw_group'); } catch (e) {}
+  const group = groups.find(g => g.id === gid) || groups[0], inGroup = group ? group.data().memberUids : [];
+  gid = group?.id;
+  const [items, members, wishes] = await Promise.all([rows('users', uid, 'items'), gid ? rows('groups', gid, 'members') : [], gid ? rows('groups', gid, 'wishes') : []]);
+  ME = uid;
+  people = members.sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, m], i) => ({ uid: id, name: esc(m.name), color: i % 6 }));
+  const family = await Promise.all(wishes.map(async ([id, w]) => {
+    const count = w.count || 1, got = w.receivedQty ?? (w.received ? count : 0);
+    if (got >= count) return null;
+    if (w.ownerUid === uid) return w.moved ? null : wish(id, w);
+    const claims = (await rows('groups', gid, 'wishes', id, 'claims')).filter(([giver]) => inGroup.includes(giver));
+    const give = claims.some(([giver]) => giver === uid);
+    if (w.moved && !give) return null;
+    return wish(id, w, { give, taken: !give && Math.max(got, claims.reduce((a, [, c]) => a + c.qty, 0)) >= count });
+  }));
+  W = [...family.filter(Boolean), ...items.filter(([, i]) => !i.bought).map(([id, i]) => wish('buy-' + id, { ...i, ownerUid: uid }, { buy: true }))]
+    .sort((a, b) => b.pr - a.pr || a.at - b.at);
+}
+
+const pic = x => x.pic ? `<img src="${x.pic}" alt="" data-name="${x.n}">` : `<span class="txt">${x.n}</span>`;
+const ph = x => `<span class="ph" data-a="${x.a}">${pic(x)}</span>`;
+const L = () => W.filter(x => v === 'buy' ? x.buy : !x.buy && (v === 'mine' ? x.by === ME : v === 'give' ? x.give : who ? x.by === who : true));
+const st = x => x.give ? `<span class="g">${ic('gift')}You're giving this</span>` : x.taken ? `<span class="g other">${ic('gift')}Someone's giving this</span>` : '';
+const price = (x, c) => x.p ? `<span class="${c} num">${x.p}</span>` : '';
+const item = {
+  F: x => `<button class="it" data-id="${x.id}">${ph(x)}${x.pic ? `<b>${x.n}</b>` : ''}${price(x, 'p')}${x.note && !st(x) ? `<span class="q">"${x.note}"</span>` : ''}${st(x)}</button>`,
+  G: x => `<button class="it" data-id="${x.id}" ${x.id === cur ? 'aria-current="true"' : ''}>${ph(x)}<span><b>${x.n}</b>${st(x) || `<span class="n">${x.note ? '"' + x.note + '"' : HOW[x.pr]}</span>`}</span>${price(x, 'p')}</button>`,
+  H: x => `<button class="it" data-id="${x.id}">${ph(x)}<span class="cap">${x.pic ? `<b>${x.n}</b>` : ''}${price(x, '')}${st(x)}</span></button>`
+};
+const info = (x, big) => { const p = person(x.by); return `<div class="ph" data-p="${p.color}">${big ? `<button class="back" data-shut aria-label="Back">${ic('chevron-left')}</button>` : ''}${pic(x)}</div>
+<div class="info"><div><h2 class="${x.n.length > 45 ? 'long' : ''}">${x.n}</h2><p class="meta" style="margin-top:8px">${x.buy ? 'On your To buy list' : x.by === ME ? 'On your wishlist' : p.name + ' would love this'}. ${HOW[x.pr]}.${x.count > 1 ? ` ${x.count} wanted.` : ''}</p></div>
+${x.p ? `<p class="price num">About ${x.p}</p>` : ''}${x.note ? `<p>"${x.note}"</p>` : ''}${x.link ? `<a class="shop" href="${x.link}" target="_blank" rel="noopener noreferrer">See it in the shop ${ic('external-link')}</a>` : ''}
+${x.give ? `<p class="sec">You're giving this. ${p.name} can't see that.</p>` : x.taken ? '<p class="sec">Someone else is giving this.</p>' : ''}
+${x.by === ME || x.taken ? '' : `<button class="cta ${x.give ? 'on' : ''}" data-give="${x.id}">${x.give ? 'Changed my mind' : ic('gift') + "I'll give this"}</button>`}</div>`; };
+
+function draw() {
+  const k = D[d][0], l = L();
+  document.body.className = k;
+  if (!l.some(x => x.id === cur)) cur = l[0]?.id;
+  $('pick').innerHTML = Object.entries(D).map(([i, [c, t]]) => `<button data-d="${i}" aria-pressed="${i === d}">${c}: ${t}</button>`).join('') + '<p>Your real wishes. Nothing you press here is saved.</p>';
+  $('t').textContent = v === 'all' ? 'Family Wishlist' : NAV.find(n => n[0] === v)[1];
+  $('nav').innerHTML = NAV.map(([i, t, c]) => `<button data-v="${i}" ${i === v && !(who && k === 'G') ? 'aria-current="page"' : ''}>${ic(c)}${t}</button>`).join('');
+  $('ppl').innerHTML = people.filter(p => p.uid !== ME).map(p => `<button data-who="${esc(p.uid)}" aria-pressed="${who === p.uid}"><span>${p.name}</span><span class="num">${W.filter(x => x.by === p.uid).length}</span></button>`).join('');
+  $('m').innerHTML = [...new Set(l.map(x => x.by))].map(uid => {
+    const p = person(uid), xs = l.filter(x => x.by === uid), sum = xs.reduce((a, x) => a + x.sum, 0);
+    const title = uid === ME ? (v === 'buy' ? 'Things to pick up' : 'Your wishes') : p.name + "'s wishes";
+    return `<section class="grp" data-p="${p.color}"><div class="who"><h2>${title}</h2>${k === 'G' ? '' : `<p>${v === 'give' && sum ? 'about ' + dollars(sum) : xs.length + (xs.length > 1 ? ' things' : ' thing')}</p>`}</div><div class="grid">${xs.map(item[k]).join('')}</div></section>`;
+  }).join('') || '<p class="none" style="text-align:center">Nothing here yet.</p>';
+  $('side').innerHTML = k === 'G' && cur ? info(W.find(x => x.id === cur)) : '';
+}
+
+const say = html => { $('m').innerHTML = `<p class="none" style="text-align:center">${html}</p>`; };
+const wide = () => D[d][0] === 'G' && innerWidth >= 800;
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) { if (e.target === $('one')) $('one').close(); return; }
+  const a = b.dataset;
+  if (a.d) { d = a.d; history.replaceState(null, '', '#' + d); draw(); scrollTo(0, 0); }
+  else if (a.v) { v = a.v; who = null; draw(); scrollTo(0, 0); }
+  else if (a.who) { who = who === a.who ? null : a.who; v = 'all'; draw(); }
+  else if ('shut' in a) $('one').close();
+  else if (a.give) {
+    const x = W.find(w => w.id === a.give), open = $('one').open;
+    x.give = !x.give;
+    draw();
+    if (open) $('one').innerHTML = info(x, 1);
+    document.querySelector(`${open ? '#one' : '#side'} [data-give]`)?.focus();
+  } else if (a.id) {
+    cur = a.id;
+    if (wide()) { draw(); document.querySelector(`.it[data-id="${cur}"]`).focus(); }
+    else { $('one').innerHTML = info(W.find(x => x.id === cur), 1); $('one').showModal(); }
+  }
+});
+// A picture that won't load gives way to the wish's name.
+document.addEventListener('error', e => {
+  if (e.target.tagName !== 'IMG') return;
+  const t = document.createElement('span');
+  t.className = 'txt'; t.textContent = e.target.dataset.name;
+  e.target.replaceWith(t);
+}, true);
+addEventListener('hashchange', () => { if (D[location.hash.slice(1)]) { d = location.hash.slice(1); if (ME) draw(); } });
+
+d = D[location.hash.slice(1)] ? location.hash.slice(1) : d;
+document.body.className = D[d][0];
+const app = initializeApp(firebaseConfig);
+// The app and this page share one sign-in, so there is no sign-in form here.
+onAuthStateChanged(getAuth(app), async user => {
+  if (!user) { $('one').close(); W = []; ME = ''; for (const i of ['pick', 'nav', 'ppl', 'side']) $(i).innerHTML = ''; say('Sign in on <a href="./">your wishlist</a> first, then open this page again.'); return; }
+  try { await load(getFirestore(app), user.uid); draw(); }
+  catch (e) { console.error(e); say('Could not load your wishes. Check your connection and reload.'); }
+});
+</script></body></html>
