@@ -368,10 +368,11 @@
       .who:has(.btn) p { display: none; }
       #view-summary { padding: 0 20px 12px; }
       .toast { bottom: 92px; }
-      .select-bar { position: fixed; inset: auto 12px 80px; width: auto; max-width: none; margin: 0; }
-      .select-bar span { flex: 1; }
-      .selecting { padding-bottom: 80px !important; }
-      body:has(.selecting) .toast { bottom: 164px; }
+      .select-bar { position: fixed; inset: auto 12px 80px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
+      .select-bar span { padding-left: 12px; }
+      #move-btn { grid-column: 1 / -1; }
+      .selecting { padding-bottom: 128px !important; }
+      body:has(.selecting) .toast { bottom: 208px; }
       #wish-view { width: 100%; height: 100%; margin: 0; }
       .sheet { display: flex; flex-direction: column; height: 100%; border-radius: 0; overflow-y: auto; }
       .sheet .photo { flex: none; height: min(100vw, 48dvh); }
@@ -385,6 +386,14 @@
       .levels div { display: grid; grid-template-columns: repeat(3, 1fr); }
       .levels label { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border-radius: 16px; line-height: 1.2; }
       #setup-screen { margin: 24px 12px; padding: 32px 20px; }
+    }
+    /* Three across still fits a long word, or the price with its hearts, when the phone shows things larger. */
+    @media (max-width: 379px) {
+      .grid { gap: 20px 8px; }
+      .wish { font-size: 15px; }
+      .meta { gap: 0 4px; }
+      .wish .hearts { gap: 1px; }
+      .wish .hearts svg { width: 12px; height: 12px; }
     }
     /* A phone on its side is too short to keep them in place. */
     @media (max-width: 799px) and (max-height: 480px) { header { position: relative; } .who { position: static; } }
@@ -458,7 +467,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.1.0</div>
+  <div class="version">v3.1.1</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
