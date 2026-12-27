@@ -201,7 +201,7 @@
     .who .btn { margin-left: auto; flex: none; background: var(--card); }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
     .it { position: relative; }
-    .wish { display: flex; flex-direction: column; width: 100%; font-weight: 500; line-height: 1.25; }
+    .wish { display: flex; flex-direction: column; width: 100%; border-radius: 14px; font-weight: 500; line-height: 1.25; }
     .wish b { font-weight: 500; }
     .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
@@ -348,7 +348,7 @@
     .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
 
     @media (max-width: 799px) {
-      html { scroll-padding: 76px 0 84px; }
+      html { scroll-padding: 136px 0 84px; }
       header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px 12px 12px 20px; background: var(--bg); }
       .brand, #header-user, .me svg { display: none; }
       header h1 { flex: 1; font-size: 26px; white-space: nowrap; }
@@ -386,6 +386,9 @@
       .levels label { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border-radius: 16px; line-height: 1.2; }
       #setup-screen { margin: 24px 12px; padding: 32px 20px; }
     }
+    /* A phone on its side is too short to keep them in place. */
+    @media (max-width: 799px) and (max-height: 480px) { header { position: relative; } .who { position: static; } }
+    @media (min-width: 500px) and (max-width: 799px) { .grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); } }
     @media (min-width: 800px) {
       header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       nav { gap: 24px; margin-right: auto; }
@@ -455,7 +458,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.0.0</div>
+  <div class="version">v3.1.0</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -1970,6 +1973,7 @@
     if (showReceived) { showReceived = false; markFilters(); }
     renderAll();
     scrollTo(0, 0);
+    document.querySelector('.filters').scrollLeft = 0;
   }
 
   function setPerson(uid) {
