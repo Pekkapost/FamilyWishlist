@@ -1779,7 +1779,8 @@
   }
 
   // ── A wish, opened ──
-  function findShown(id) { return shownWishes().concat(items).find(x => x.id === id); }
+  // Only from the open list: a moved item keeps its wish's id, which someone could reuse.
+  function findShown(id) { return (currentView === 'buy' ? items : shownWishes()).find(x => x.id === id); }
 
   function openWish(id) {
     viewingId = id;
@@ -1860,7 +1861,7 @@
   }
 
   function showImage(id) {
-    const w = wishes.concat(items).find(x => x.id === id);
+    const w = findShown(id);
     if (!w || !w.image) return;
     const img = document.getElementById('image-modal-img');
     img.src = imageSrc(w.image);
