@@ -24,7 +24,8 @@ FamilyWishlist/
 | [Firebase Authentication](https://firebase.google.com/docs/auth) | JS SDK 10.12.2 | Google sign-in |
 | [Cloud Firestore](https://firebase.google.com/docs/firestore) | JS SDK 10.12.2 | Groups, members, wishes, and claims, with live updates |
 | [Cloudflare Workers](https://developers.cloudflare.com/workers/) | Free plan | Reads a pasted link's page title, price, and image, and serves images to the app |
-| [Google Fonts](https://fonts.google.com/) | — | Lora (headings) + DM Sans (body) |
+| [Google Fonts](https://fonts.google.com/) | — | Gabarito |
+| [Lucide](https://lucide.dev/) | — | Icons, copied into the page as SVG |
 | HTML / CSS / JavaScript | — | No framework, no build step |
 
 The app is [`index.html`](index.html); the Firebase SDK loads from Google's CDN. All access control lives in [`firestore.rules`](firestore.rules) and is enforced by Firebase's servers, not the page.
@@ -81,7 +82,7 @@ Optionally, lock the API key to your sites: in [Google Cloud → APIs & Services
 1. Open the app and sign in with Google once.
 2. In the console, **Authentication → Users**, copy your **User UID**.
 3. **Firestore Database → Data → Start collection**. Collection ID `admins`, Document ID your UID, and add any field (e.g. `role` = `admin`). Save.
-4. Reload the app. The Group menu in the header now has **⚙ Manage Groups**, or you see a *Create Group* form if you're in no Groups yet.
+4. Reload the app. The menu under your picture now has **Manage Groups**, or you see a *Create Group* form if you're in no Groups yet.
 
 Admins can only be added this way — the app itself can never write to `admins`.
 
@@ -99,7 +100,7 @@ The free plan allows 100,000 requests a day. The account's `workers.dev` subdoma
 
 ### **7. Create a Group and invite family**
 
-Create a Group from the Group menu → **⚙ Manage Groups**. Each Group gets an 8-character invite code; share either the code or the **🔗 Copy link** link (`…/?invite=CODE`). Family members open the link — or enter the code — sign in with Google, pick the name shown to everyone, and they're in.
+Create a Group from the menu under your picture → **Manage Groups**. Each Group gets an 8-character invite code; share either the code or the **Copy Link** link (`…/?invite=CODE`). Family members open the link — or enter the code — sign in with Google, pick the name shown to everyone, and they're in.
 
 ### **8. Install it as an app**
 
@@ -122,9 +123,9 @@ All app code is in [`index.html`](index.html); the script is split into labelled
 | **Groups** | Live listener on the Groups you belong to, and per-Group listeners for members, wishes, and claims. |
 | **Invites & joining** | Looks up an invite code, shows the join screen, and joins in one batch (member doc + Group membership). Also *Leave this Group*. |
 | **Admin** | Create Groups, copy or replace invite codes, remove members, delete Groups. |
-| **Profile** | The name menu and the Profile dialog. Name and picture changes are saved on your member doc in every Group you're in; uploads are centre-cropped to a 160 px JPEG of a few KB. |
-| **Rendering** | Card grid, family sidebar, counts, and the Group menu. |
-| **Navigation** | Sidebar views (everyone / mine / I'm gifting / one person) and the priority / unclaimed filter chips. |
+| **Profile** | The menu under your picture, and the Profile dialog. Name and picture changes are saved on your member doc in every Group you're in; uploads are centre-cropped to a 160 px JPEG of a few KB. |
+| **Rendering** | One panel per person with their wishes, the opened wish, and the list of Groups in the menu. Each person's color comes from the order they joined. |
+| **Navigation** | Three tabs (To buy / Wishes / Giving), the person picker, and the priority / available filter chips. |
 | **Wish CRUD** | Add, edit, delete, claim, unclaim. The live listeners redraw the page when writes land. |
 | **Link autofill** | When a link is pasted, guesses a name from the URL, then asks the Worker for the page title and price. Only fills fields that are empty or were filled by an earlier lookup. |
 | **Boot** | Saves `?invite=` from the URL, then starts Firebase — or shows the config screen if [`config.js`](config.js) still has placeholders. |
@@ -147,7 +148,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 |---|---|
 | **Anyone signed in** | Look up an invite code they already have. Join that code's Group under their own user id. |
 | **Group members** | Read the Group's members and wishes. Add, edit, and delete their own wishes. Claim other people's wishes, choosing how many, and unclaim them. Change their own display name and profile picture (only to a Google photo or a small JPEG). Leave. |
-| **Wish owners** | Don't see claims on their own cards. Deleting a claimed wish warns "Someone claimed this gift" without saying who. The server doesn't block owners from reading claims, so this relies on the app. |
+| **Wish owners** | Don't see claims on their own wishes. Deleting a claimed wish warns "Someone claimed this gift" without saying who. The server doesn't block owners from reading claims, so this relies on the app. |
 | **You alone** | Read and change your own *To buy* list. Nobody else can, admins included. |
 | **Admins** | Create and delete Groups, create and replace invite codes, remove members, delete any wish. |
 
@@ -156,24 +157,23 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | Surface | Summary |
 |---|---|
 | **Setup Screen** | Sign in with Google, or with an email and password (*Create account* the first time, *Forgot password?* for a reset email). Then join from an invite link or code, or (admins) create the first Group. |
-| **Header** | The current Group's name, which opens a menu to switch Groups, *+ Join with code…*, and (admins) **⚙ Manage Groups** · your picture and name, which open a menu with **Profile**, **Settings**, and **Sign out**. |
-| **Profile** | Change the name shown to family; upload a picture, switch back to your Google photo, or remove it to show your initials. Pictures show in the header and the Family list. |
-| **Sidebar** | **Browse** views with counts · **Family** list of the current Group's members · *Leave this Group*. |
-| **To buy** | Your own private shopping list, the same whichever Group is open. Items have the same details as a wish, link autofill included, plus a *Bought* tick. Shows how many are left to buy and about how much they cost. |
-| **Wish Grid** | Wide card per wish, with its priority color on the left edge: a thumbnail (click for a larger view), a name of up to two lines, the owner's picture in the top right (name on hover or tap), price, notes, and the count at the bottom left when more than one is wanted. Sorted high to low priority, oldest first within each. When a wish has a link, its name is the link. Filter chips above the grid. |
-| **Add/Edit Modal** | Link first — paste one and the name (and price, when the store publishes it) fill in automatically. Then an optional image address, item name, approximate price (a number — cards show it as `$49.99`), count, priority, and notes. When editing, *Refresh image and price* checks the store again and asks before changing anything. Closes with × or Cancel, not by clicking outside it. |
-| **Settings** | Light, dark, or match-this-device appearance, and a color blind mode that uses easier-to-tell priority colors and writes the priority on each card. Saved per browser, not per account. |
+| **Header** | The three tabs (along the bottom on a phone), *Add A Wish*, and your picture, which opens a menu with your Groups, *Join With A Code*, (admins) **Manage Groups**, **Profile**, **Settings**, *Leave This Group*, and *Sign Out*. |
+| **Profile** | Change the name shown to family; upload a picture, switch back to your Google photo, or remove it to show your initial. Pictures show in the header and next to your name on your panel. |
+| **To buy** | Your own private shopping list, the same whichever Group is open. Items have the same details as a wish, link autofill included, plus a *Bought* tick on the picture, with *Undo* for a few seconds. Shows how many are left to buy and what they cost. |
+| **Wishes** | A panel in each person's own color, yours first: square pictures filled edge to edge, a name of up to two lines, price, and one to three hearts for priority. Sorted high to low priority, oldest first within each. Press a wish to open it, with its notes, shop link, and everything you can do with it; press the picture there to see all of it. |
+| **Add/Edit** | Link first — paste one and the name (and price, when the store publishes it) fill in automatically. Then the name, an approximate price (a number, shown as `$49.99`), how many, priority, notes, and an optional picture address. When editing, *Refresh Picture And Price* checks the store again and asks before changing anything. Doesn't close when you press outside it. |
+| **Settings** | Light, dark, or match-this-device appearance, and priority in words next to the hearts. Saved per browser, not per account. |
 | **Manage Groups** | Admin-only. Create Groups, see each one's invite code and members, and manage them. |
 
-### Wish Grid
+### Wishes
 
 | Element | Behaviour |
 |---|---|
-| **Filter chips** | Unclaimed (on by default) and one priority can be on together; click again to turn off, or All to clear both. Combine with any sidebar view. Unclaimed also keeps anything you're gifting. *Received* shows wishes with anything received. Fully received wishes also appear at the end of All, and are left out of every other list and count. |
-| **Your own wishes** | *Received*, *Edit*, and *Delete*. On a phone, *Edit* and *Delete* are behind ⋯. Never shows whether anyone has claimed it, until you go to delete it. An unclaimed wish of your own is deleted at once, with *Undo* for a few seconds; any other asks first, because its claim can't be put back. *Received* marks a single wish straight away, or asks how many for a wish with a larger count, and lowers what the card says is still wanted. *Not received* or a lower number brings it back. |
-| **Other people's wishes** | Pick how many and *🎁 I'll gift this*; change the number or *Unclaim* later. Several people can share a wish; the count tag shows how many are left (owners always see their full count). Dimmed once none are left, unless you're gifting it: those get a 🎀 ribbon on the card's top-left corner and a *Bought* checkbox that only you see. **I'm gifting** totals your gifts and how many are left to buy. |
-| **Move…** | In *My wishlist* and *To buy*: tick several cards, or none to take every card showing, and move them to the other list. The priority filters narrow what shows. A wish someone is already gifting stays visible to them alone, with a note that the owner may buy it themselves. The owner isn't told, and moving it back restores it with its claim. Received wishes and bought items stay where they are. |
-| **Motion** | Cards travel to their new place, and lists slide in. Nothing moves when the device is set to reduce motion. |
+| **Filter chips** | Available (on by default, called To buy or To give on the other tabs) and one priority can be on together; click again to turn off, or All to clear both. Combine with the person picker, which shows everyone, just you, or one person. Available also keeps anything you're giving. *Received* shows wishes with anything received. Fully received wishes also appear at the end of All, and are left out of every other list and count. |
+| **Your own wishes** | *Received*, *Edit*, and *Delete*. Never shows whether anyone has claimed it, until you go to delete it. An unclaimed wish of your own is deleted at once, with *Undo* for a few seconds; any other asks first, because its claim can't be put back. *Received* marks a single wish straight away, or asks how many for a wish with a larger count, and lowers what the card says is still wanted. *Not received* or a lower number brings it back. |
+| **Other people's wishes** | Pick how many and *I'll Give This*; change the number or press *Changed My Mind* later. Several people can share a wish, and it says how many are left (owners always see their full count). A gift badge marks the ones you're giving, and they get a *Bought* tick that only you see. With *All* on, a wish someone else is giving is dimmed. **Giving** totals your gifts and how many are left to buy. |
+| **Move** | On your own panel in *Wishes* and *To buy*: tick several, or none to take every one showing, and move them to the other list. The priority filters narrow what shows. A wish someone is already giving stays visible to them alone, with a note that the owner may buy it themselves. The owner isn't told, and moving it back restores it with its claim. Received wishes and bought items stay where they are. |
+| **Motion** | Wishes travel to their new place, tabs slide in, and a wish opens out of its picture. Nothing moves when the device is set to reduce motion. |
 | **Live updates** | Changes from anyone in the Group appear within a second or two, no reload needed. |
 
 ### Manage Groups
@@ -205,15 +205,15 @@ npm test
 | **Admins** | Added by hand in the Firebase console (Setup step 5). There is no in-app admin management. |
 | **Sign-in in app browsers** | Google blocks sign-in inside some in-app browsers (e.g. links opened from Messenger or Instagram). Open the link in Chrome or Safari instead, or use email sign-in. |
 | **Email accounts** | Email addresses aren't verified, so anyone can make an account with any address. They still need an invite code to see anything. |
-| **Phones** | Below 680 px wide the sidebar becomes one row of chips that scrolls sideways. |
+| **Phones** | Below 800 px wide the tabs sit along the bottom, and the filters are one row that scrolls sideways. |
 | **Deletes** | Removing a member or deleting a Group runs from the admin's browser in batches. If it's interrupted, run it again to finish. |
 | **To buy** | Opens inside a Group, so you need to be in one. Not part of **Export backup**. Whoever owns the Firebase project can see the lists in its console. |
 | **Surprise** | Enforced by the app, not the server: a family member with technical skills could read claims on their own wishes, including whether a gift was bought. Whoever owns the Firebase project can also see every claim in the console. |
 | **Images** | Filled in only where the Worker can read the store; otherwise paste an image address by hand. Images load through the Worker, which serves only the app's own pages. |
-| **Removed gifts** | If a wish you're gifting is deleted, you get a notice, but only in a browser that had already seen your claim. |
+| **Removed gifts** | If a wish you're giving is deleted, you get a notice, but only in a browser that had already seen your claim. |
 | **Backups** | Firebase's free plan has no automatic backups; use **Export backup**. |
 | **Count** | Rules cap each giver at the wish's count but can't add up givers. The app rechecks before saving, so only near-simultaneous claims can go over. If an owner lowers a count, existing claims stay and can still be marked Bought, but can't be raised past the new count. |
-| **Price** | US dollars only — the field takes a number and cards add the `$`. No sorting by price. |
+| **Price** | US dollars only — the field takes a number and the app adds the `$`. No sorting by price. |
 | **Link autofill** | Best effort. Works on Amazon, LEGO, and most Shopify-style shops; Walmart, Etsy, Best Buy, and REI block it, and then the name is guessed from the URL and the price is left blank. Prices are dollars only. Results are cached for 6 hours, so a price can lag a recent change. |
 
 ## Authors
