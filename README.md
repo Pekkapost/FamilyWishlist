@@ -84,6 +84,8 @@ Optionally, lock the API key to your sites: in [Google Cloud → APIs & Services
 3. **Firestore Database → Data → Start collection**. Collection ID `admins`, Document ID your UID, and add any field (e.g. `role` = `admin`). Save.
 4. Reload the app. The menu under your picture now has **Manage Groups**, or you see a *Create Group* form if you're in no Groups yet.
 
+Use a separate account for this, such as one made with *Create account*. Admins see **Delete** on everyone's wishes, so your everyday account is better off without it.
+
 Admins can only be added this way — the app itself can never write to `admins`.
 
 ### **6. Link autofill Worker (optional)**
