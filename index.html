@@ -198,6 +198,8 @@
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .who h2 { display: flex; align-items: center; gap: 8px; color: var(--deep); font-size: 26px; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
     .who p { color: var(--on-panel); }
+    /* As tall as its Move button, so the panel stays put while that is hidden. */
+    .who.mine { min-height: 44px; }
     .who .btn { margin-left: auto; flex: none; background: var(--card); }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
     .it { position: relative; }
@@ -364,6 +366,7 @@
       .grp { margin-bottom: 12px; padding-top: 0; overflow: clip; }
       /* Whose list you are in stays in sight, in their color, until the list ends. */
       .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
+      .who.mine { min-height: 60px; }
       .who .avatar { width: 32px; height: 32px; font-size: 15px; }
       .who:has(.btn) p { display: none; }
       #view-summary { padding: 0 20px 12px; }
@@ -467,7 +470,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.1.1</div>
+  <div class="version">v3.1.2</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -1705,7 +1708,8 @@
 
   function shownList() {
     const list = currentView === 'buy' ? getFilteredItems() : getFilteredWishes();
-    return selecting ? list.filter(canMove) : list;
+    // Moving is for your own. Those that can't move stay, without a tick, so your panel keeps its size.
+    return selecting && currentView === 'all' ? list.filter(x => x.ownerUid === user.uid) : list;
   }
 
   // One panel per person: yours first, then the family by name.
@@ -1736,7 +1740,7 @@
     const about = total ? total + ' in all' : list.length + (list.length === 1 ? ' thing' : ' things');
     const move = mine && !selecting && list.some(canMove) ? '<button class="btn" id="select-btn" onclick="toggleSelecting()">Move</button>' : '';
     return `<section class="grp ${half ? 'half' : ''}" id="grp-${uid}" data-c="${colorOf(uid)}">
-        <div class="who"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
+        <div class="who ${mine ? 'mine' : ''}"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
         <div class="grid">${list.map(renderTile).join('')}</div>
       </section>`;
   }
@@ -1800,11 +1804,11 @@
     const buying = currentView === 'buy';
     const giving = !buying && myClaimQty(x) > 0;
     const status = statusOf(x);
-    const tick = selecting ? ['Select ', selected.has(x.id), 'selectCard']
+    const tick = selecting ? canMove(x) && ['Select ', selected.has(x.id), 'selectCard']
       : buying ? ['Bought: ', x.bought, 'setItemBought']
       : giving && currentView === 'claimed' && !fullyReceived(x) ? ['Bought: ', myClaim(x).bought, 'setBought'] : null;
     return `<div class="it ${isOff(x) ? 'off' : ''}" id="card-${x.id}">
-          <button class="wish" id="open-${x.id}" onclick="openWish('${x.id}')" ${selecting ? 'tabindex="-1"' : ''}>
+          <button class="wish" id="open-${x.id}" onclick="openWish('${x.id}')" ${selecting && tick ? 'tabindex="-1"' : ''}>
             <span class="pic">${picHTML(x)}</span>
             <b>${esc(x.name)}</b>
             <span class="meta">${x.price ? `<span>${esc(displayPrice(x.price))}</span>` : ''}${heartsHTML(x.priority)}<span class="sr">${priorityName(x.priority)}</span></span>
