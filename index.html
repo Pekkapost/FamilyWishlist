@@ -365,7 +365,7 @@
       .who:has(.btn) p { display: none; }
       #view-summary { padding: 0 20px 12px; }
       .toast { bottom: 92px; }
-      .select-bar { position: fixed; inset: auto 12px 78px; width: auto; max-width: none; margin: 0; }
+      .select-bar { position: fixed; inset: auto 12px 80px; width: auto; max-width: none; margin: 0; }
       .select-bar span { flex: 1; }
       .selecting { padding-bottom: 80px !important; }
       body:has(.selecting) .toast { bottom: 164px; }
@@ -415,6 +415,16 @@
       @starting-style { dialog[open] { scale: .95; } }
       .toast { transition: opacity 160ms, transform 240ms var(--ease); transform: translateY(8px); }
       .toast.show { transform: none; }
+      .select-bar { transition: translate 240ms var(--ease), opacity 160ms; }
+      @starting-style { .select-bar { translate: 0 64px; opacity: 0; } }
+    }
+    /* On a phone a dialog comes up from the bottom, and a wish grows out of its picture (see growPicture). */
+    @media (max-width: 799px) and (prefers-reduced-motion: no-preference) {
+      dialog { transition: translate 180ms var(--ease), opacity 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete; }
+      dialog[open] { transition-duration: 240ms, 120ms, 240ms, 240ms; }
+      dialog:not([open]) { scale: 1; }
+      dialog:not([open], #wish-view) { translate: 0 100%; opacity: 1; }
+      @starting-style { dialog[open] { scale: 1; } dialog[open]:not(#wish-view) { translate: 0 100%; opacity: 1; } }
     }
     @media (prefers-reduced-motion: reduce) { button:active:not(:disabled) { opacity: .8; } }
   </style>
@@ -1803,7 +1813,24 @@
     openModal('wish-view');
     // It grows out of the wish that was pressed.
     view.style.transformOrigin = `${from.left + from.width / 2 - (innerWidth - view.offsetWidth) / 2}px ${from.top + from.height / 2 - (innerHeight - view.offsetHeight) / 2}px`;
+    growPicture();
   }
+
+  // On a phone an opened wish fills the screen, so its picture travels from the list and back.
+  const phone = matchMedia('(max-width: 799px)');
+  function growPicture(back) {
+    const photo = document.getElementById('view-photo');
+    photo.getAnimations().forEach(a => a.cancel());
+    const tile = document.querySelector(`#open-${CSS.escape(viewingId)} .pic`);
+    if (!tile || !phone.matches || motionOff.matches) return;
+    const a = tile.getBoundingClientRect(), b = photo.getBoundingClientRect();
+    if (!b.width || a.bottom < 0 || a.top > innerHeight) return;
+    const size = a.width / b.width;
+    const inList = { translate: `${a.left + a.width / 2 - b.left - b.width / 2}px ${a.top + a.height / 2 - b.top - b.height / 2}px`, scale: size, borderRadius: 14 / size + 'px' };
+    const open = { translate: '0px 0px', scale: 1, borderRadius: '0px' };
+    photo.animate(back ? [open, inList] : [inList, open], { ...MOTION, ...(back && { duration: 180 }) });
+  }
+  document.getElementById('wish-view').addEventListener('close', () => growPicture(true));
 
   // Keeps up while open: someone else may claim it, or its owner may take it down.
   function renderView(opening) {
