@@ -231,9 +231,10 @@
     .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--card); box-shadow: 0 8px 28px -6px var(--shadow), 0 1px 4px var(--shadow); }
     .gift-notice { display: flex; align-items: center; gap: 8px; margin: 0 clamp(8px, 2vw, 32px) 12px; padding: 4px 4px 4px 20px; border-radius: 28px; background: var(--picked); color: var(--picked-ink); }
     .gift-notice span { flex: 1; padding: 8px 0; overflow-wrap: anywhere; }
-    .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 12px; padding: 56px 20px; text-align: center; }
-    .empty-state h2 { font-size: 24px; }
-    .empty-state p { color: var(--ink-soft); }
+    .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border-radius: 28px; background: var(--pan); text-align: center; }
+    .empty-state .pic { width: 96px; }
+    .empty-state h2 { font-size: 24px; color: var(--deep); }
+    .empty-state p { color: var(--on-panel); }
     .loading-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px; color: var(--ink-soft); }
     .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .6s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -360,7 +361,9 @@
       #app { padding-bottom: 84px; }
       .filters { padding: 0 12px 12px; }
       #items-grid { padding: 0 8px; }
-      .grp { margin-bottom: 12px; }
+      .grp { margin-bottom: 12px; padding-top: 0; overflow: clip; }
+      /* Whose list you are in stays in sight, in their color, until the list ends. */
+      .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
       .who .avatar { width: 32px; height: 32px; font-size: 15px; }
       .who:has(.btn) p { display: none; }
       #view-summary { padding: 0 20px 12px; }
@@ -1707,7 +1710,7 @@
     const [title, hint, action] = list.length ? [] : emptyMessage();
     keepFocus(function() {
       grid.innerHTML = panels.map(renderPanel).join('')
-        || `<div class="empty-state"><h2>${title}</h2><p>${hint}</p>${action}</div>`;
+        || `<div class="empty-state" data-c="${colorOf(user.uid)}"><span class="pic">${picHTML({})}</span><h2>${title}</h2><p>${hint}</p>${action}</div>`;
     });
     grid.classList.toggle('selecting', selecting);
   }
