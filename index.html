@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Family Wishlist</title>
-  <meta name="theme-color" content="#FFFEFB" />
+  <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -14,962 +14,435 @@
       var savedTheme = localStorage.getItem('fw_theme') || 'light';
       if (savedTheme === 'system') savedTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = savedTheme;
-      if (savedTheme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#211D1A';
+      if (savedTheme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#171412';
       if (localStorage.getItem('fw_colorblind') === 'on') document.documentElement.dataset.colorblind = 'on';
     } catch (e) {}
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 
     :root {
-      --cream: #FAF7F2;
-      --warm-white: #FFFEFB;
-      --ink: #1C1917;
-      --ink-soft: #57534E;
-      --ink-muted: #A8A29E;
-      --border: #E7E4DF;
-      --border-strong: #C4BFB9;
-      --accent: #C2410C;
-      --accent-light: #FFF1EC;
-      --accent-mid: #EA580C;
-      --green: #166534;
-      --green-bg: #F0FDF4;
-      --card-bg: #FFFEFB;
-      --tag-bg: #F3EFE9;
-      --on-ink: #fff;
+      --bg: #fff;
+      --card: #fff;             /* menus and dialogs */
+      --field: #fff;
+      --ink: #161616;
+      --ink-soft: #5d5650;
+      --on-panel: #514a43;      /* small text on a person's color */
+      --border: #ddd3c9;
+      --field-border: #8f857b;
+      --hover: #f6efe8;
+      --accent: #b8432a;
       --on-accent: #fff;
-      --ink-hover: #292524;
-      --notice-border: #FED7AA;
-      --notice-ink: #9A3412;
-      --notice-code: rgba(194, 65, 12, 0.1);
-      --count-active: #FED7AA;
-      --green-border: #BBF7D0;
-      --delete-touch: #A8604A;
-      --menu-shadow: rgba(28, 25, 23, 0.12);
-      --priority-high: #DC2626;
-      --priority-medium: #EAB308;
-      --priority-low: #3B82F6;
+      --accent-text: #a33a23;
+      --picked: #fbe3d9;        /* the chosen tab, filter or level */
+      --picked-border: #d58a74;
+      --picked-ink: #6f2614;
+      --heart-off: #8a7a6c;
+      --empty: #fff;            /* where a picture would be */
+      --empty-ink: #8d857c;
+      --frame: rgba(60, 45, 30, .12);
+      --frame-hover: rgba(60, 45, 30, .35);
+      --shadow: rgba(60, 40, 20, .3);
+      --toast: #2c2520;
+      --on-toast: #fff;
+      --ease: cubic-bezier(.16, 1, .3, 1);
       color-scheme: light;
     }
     :root[data-theme="dark"] {
-      --cream: #171412;
-      --warm-white: #211D1A;
-      --ink: #F5F1EB;
-      --ink-soft: #C9C2BA;
-      --ink-muted: #968E86;
-      --border: #37312C;
-      --border-strong: #544C45;
-      --accent: #FB923C;
-      --accent-light: #3A2217;
-      --accent-mid: #FDBA74;
-      --green: #86EFAC;
-      --green-bg: #14291C;
-      --card-bg: #211D1A;
-      --tag-bg: #2E2925;
-      --on-ink: #1C1917;
-      --on-accent: #1C1917;
-      --ink-hover: #E7E2DB;
-      --notice-border: #7C3A18;
-      --notice-ink: #FDBA74;
-      --notice-code: rgba(251, 146, 60, 0.15);
-      --count-active: #7C3A18;
-      --green-border: #1F5132;
-      --delete-touch: #E09A7E;
-      --menu-shadow: rgba(0, 0, 0, 0.5);
-      --priority-high: #F87171;
-      --priority-medium: #FACC15;
-      --priority-low: #60A5FA;
+      --bg: #171412;
+      --card: #26211d;
+      --field: #1b1714;
+      --ink: #f5f1eb;
+      --ink-soft: #c9beb3;
+      --on-panel: #d6ccc2;
+      --border: #4a4139;
+      --field-border: #8d8177;
+      --hover: #362f29;
+      --accent: #ec8a68;
+      --on-accent: #1f0f08;
+      --accent-text: #f7a88b;
+      --picked: #4a2519;
+      --picked-border: #b86a4f;
+      --picked-ink: #ffd5c5;
+      --heart-off: #a39588;
+      --empty: #2b2521;
+      --empty-ink: #a39588;
+      --frame: rgba(255, 240, 225, .12);
+      --frame-hover: rgba(255, 240, 225, .4);
+      --shadow: rgba(0, 0, 0, .7);
+      --toast: #f5f1eb;
+      --on-toast: #1f1a16;
       color-scheme: dark;
     }
-    /* Vermillion, yellow and blue stay distinct across the common kinds of color blindness. */
-    :root[data-colorblind="on"] {
-      --priority-high: #D55E00;
-      --priority-medium: #F0E442;
-      --priority-low: #0072B2;
-    }
-    :root[data-colorblind="on"][data-theme="dark"] { --priority-low: #56B4E9; }
+    /* Everyone in a Group has a color: --t is the color, --deep is their name, --pan their panel. */
+    [data-c="0"] { --t: #ecc0ab; --deep: #7d3318; }
+    [data-c="1"] { --t: #c3d1ac; --deep: #3d5422; }
+    [data-c="2"] { --t: #b3cadc; --deep: #1f4c69; }
+    [data-c="3"] { --t: #f0d08d; --deep: #694800; }
+    [data-c="4"] { --t: #d9c3dc; --deep: #5e3566; }
+    [data-c="5"] { --t: #b2d6cc; --deep: #1d5548; }
+    [data-c] { --pan: color-mix(in srgb, var(--t) 55%, #fff); }
+    [data-theme="dark"] [data-c="0"] { --pan: #4a2b20; }
+    [data-theme="dark"] [data-c="1"] { --pan: #303c22; }
+    [data-theme="dark"] [data-c="2"] { --pan: #1f3748; }
+    [data-theme="dark"] [data-c="3"] { --pan: #473714; }
+    [data-theme="dark"] [data-c="4"] { --pan: #3e2d47; }
+    [data-theme="dark"] [data-c="5"] { --pan: #1f4039; }
+    [data-theme="dark"] [data-c] { --deep: color-mix(in srgb, var(--t), #fff 25%); }
 
-    html { font-size: 16px; }
     body {
-      font-family: 'DM Sans', sans-serif;
-      background: var(--cream);
+      font: 500 16px/1.5 Gabarito, sans-serif;
+      background: var(--bg);
       color: var(--ink);
       min-height: 100vh;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
     }
+    h1, h2, h3 { font-weight: 600; line-height: 1.15; text-wrap: balance; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { border: 0; background: none; cursor: pointer; text-align: left; }
+    button:disabled { cursor: default; opacity: .5; }
+    /* Buttons capitalize each word. Names people typed stay as typed. */
+    button, .shop, .levels label { text-transform: capitalize; }
+    .wish, .me, .group-name { text-transform: none; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    ::selection { background: var(--accent); color: var(--on-accent); }
+    svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
+    svg[hidden] { display: none; }
+    img { display: block; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-    /* ── Header ── */
-    header {
-      background: var(--warm-white);
-      border-bottom: 1px solid var(--border);
-      padding: 1.25rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .logo {
-      font-family: 'Lora', serif;
-      font-size: 1.5rem;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-    .logo span { color: var(--accent-mid); }
-    .header-actions { display: flex; align-items: center; gap: 0.75rem; }
-    .user-badge {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-soft);
-      background: var(--tag-bg);
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.75rem 0.25rem 0.3rem;
-      border-radius: 99px;
+    /* ── Buttons ── */
+    .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.45rem;
-      cursor: pointer;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 22px;
+      background: var(--hover);
+      font-weight: 500;
+      text-align: center;
     }
-    .user-badge:hover { border-color: var(--border-strong); color: var(--ink); }
-    .user-badge .caret { font-size: 0.65rem; color: var(--ink-muted); }
+    .btn-main { min-height: 48px; padding: 0 24px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+    .btn-line { min-height: 48px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 600; }
+    .btn-quiet { background: none; color: var(--ink-soft); }
+    .btn-danger { background: none; color: var(--accent-text); }
+    .wide { width: 100%; }
+    @media (hover: hover) {
+      .btn:not(.btn-main, .btn-line):hover { background: color-mix(in srgb, var(--hover), var(--ink) 8%); }
+      .btn-main:hover { background: color-mix(in srgb, var(--accent), var(--ink) 12%); }
+    }
+
+    /* ── Header and tabs ── */
+    #app { display: none; }
+    header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px); }
+    .brand { font-size: 18px; font-weight: 700; margin-right: 12px; }
+    nav { display: flex; }
+    nav button { position: relative; isolation: isolate; display: flex; align-items: center; color: var(--ink-soft); font-weight: 600; }
+    nav .active { color: var(--ink); }
+    #nav-highlight { position: absolute; inset: auto 0 0; height: 2px; background: var(--ink); border-radius: 1px; }
     .menu { position: relative; }
+    .me { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 4px; border-radius: 24px; font-weight: 500; }
+    .me svg { width: 18px; height: 18px; }
+    #header-user { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .menu-list {
-      display: none;
       position: absolute;
       right: 0;
-      top: calc(100% + 0.4rem);
-      min-width: 180px;
-      max-width: min(320px, calc(100vw - 2rem));
-      overflow: hidden;
-      background: var(--warm-white);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      box-shadow: 0 8px 24px var(--menu-shadow);
-      padding: 0.3rem;
-      z-index: 150;
-    }
-    .menu-list.open { display: block; }
-    .menu-list button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.85rem;
-      color: var(--ink);
-      background: none;
-      border: none;
-      border-radius: 7px;
-      padding: 0.5rem 0.7rem;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .menu-list button:hover { background: var(--tag-bg); }
-
-    /* ── Avatars ── initials underneath, the photo (if any) on top */
-    .avatar {
-      position: relative;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 600;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .profile-preview { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
-    .profile-preview p { font-size: 0.82rem; color: var(--ink-soft); line-height: 1.5; }
-    .profile-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .btn {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 0.45rem 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--warm-white);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, scale 0.12s ease-out;
-    }
-    .btn:hover { background: var(--tag-bg); }
-    .btn-primary {
-      background: var(--ink);
-      color: var(--on-ink);
-      border-color: var(--ink);
-    }
-    .btn-primary:hover { background: var(--ink-hover); }
-    .btn-accent {
-      background: var(--accent);
-      color: var(--on-accent);
-      border-color: var(--accent);
-    }
-    .btn-accent:hover { background: var(--accent-mid); border-color: var(--accent-mid); }
-    .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.78rem; }
-    .btn-ghost {
-      border: none;
-      background: transparent;
-      color: var(--ink-soft);
-      padding: 0.3rem 0.5rem;
-    }
-    .btn-ghost:hover { background: var(--tag-bg); color: var(--ink); }
-
-    /* ── Setup / Login Screen ── */
-    #setup-screen {
-      max-width: 480px;
-      margin: 5rem auto;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 2.5rem;
-      text-align: center;
-    }
-    #setup-screen h1 {
-      font-family: 'Lora', serif;
-      font-size: 1.9rem;
-      margin-bottom: 0.5rem;
-    }
-    #setup-screen p {
-      color: var(--ink-soft);
-      font-size: 0.9rem;
-      margin-bottom: 2rem;
-      line-height: 1.6;
-    }
-    .form-group { text-align: left; margin-bottom: 1rem; }
-    .form-group label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--ink-soft);
-      margin-bottom: 0.4rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .form-group input, .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 0.65rem 0.85rem;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      background: var(--warm-white);
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.15s;
-    }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-      border-color: var(--accent-mid);
-    }
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .price-input { position: relative; }
-    .price-input span {
-      position: absolute;
-      left: 0.85rem;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.9rem;
-      color: var(--ink-soft);
-      pointer-events: none;
-    }
-    .form-group .price-input input { padding-left: 1.7rem; }
-    .link-status {
-      display: none;
-      align-items: center;
-      gap: 0.45rem;
-      margin-top: 0.4rem;
-      font-size: 0.78rem;
-      color: var(--ink-soft);
-      line-height: 1.4;
-    }
-    .link-status.show { display: flex; }
-    .link-status.ok { color: var(--green); }
-    .link-status .spinner { width: 12px; height: 12px; flex-shrink: 0; }
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin: 1.5rem 0;
-      color: var(--ink-muted);
-      font-size: 0.8rem;
-    }
-    .divider::before, .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: var(--border);
-    }
-    .email-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-    .email-actions .btn { flex: 1; }
-    .link-btn {
-      border: none;
-      background: none;
-      padding: 0;
-      margin-top: 1rem;
-      font: inherit;
-      font-size: 0.8rem;
-      color: var(--ink-soft);
-      text-decoration: underline;
-      cursor: pointer;
-    }
-    .link-btn:hover { color: var(--accent); }
-    .config-note {
-      margin-top: 1.5rem;
-      padding: 1rem;
-      background: var(--accent-light);
-      border: 1px solid var(--notice-border);
-      border-radius: 8px;
-      font-size: 0.8rem;
-      color: var(--notice-ink);
-      text-align: left;
-      line-height: 1.6;
-    }
-    .config-note a { color: var(--accent); }
-    .config-note code {
-      background: var(--notice-code);
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-size: 0.75rem;
-    }
-
-    /* ── Main layout ── */
-    #app { display: none; }
-    .main-layout {
-      display: grid;
-      grid-template-columns: 240px 1fr;
-      min-height: calc(100vh - 58px);
-    }
-
-    /* ── Sidebar ── */
-    .sidebar {
-      background: var(--warm-white);
-      border-right: 1px solid var(--border);
-      padding: 1.5rem 1rem;
-    }
-    .sidebar-section-label {
-      font-size: 0.72rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      padding: 0 0.5rem;
-      margin-bottom: 0.5rem;
-    }
-    .sidebar-item {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      width: 100%;
-      padding: 0.55rem 0.75rem;
-      border: none;
-      border-radius: 8px;
-      background: none;
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: var(--ink-soft);
-      transition: background 0.12s, color 0.12s, scale 0.12s ease-out;
-      position: relative;
-      isolation: isolate;
-      margin-bottom: 2px;
-    }
-    .sidebar-item:hover { background: var(--tag-bg); color: var(--ink); }
-    /* One highlight, which glides to whichever list you open. */
-    #nav-highlight { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent-light); }
-    .sidebar-item.active {
-      color: var(--accent);
-      font-weight: 500;
-    }
-    .sidebar-item .count {
-      margin-left: auto;
-      font-size: 0.75rem;
-      background: var(--border);
-      color: var(--ink-soft);
-      padding: 0.1rem 0.45rem;
-      border-radius: 99px;
-    }
-    .sidebar-item.active .count {
-      background: var(--count-active);
-      color: var(--accent);
-    }
-    .sidebar-divider { height: 1px; background: var(--border); margin: 1rem 0; }
-
-    /* ── Content area ── */
-    .content { padding: 2rem; min-width: 0; overflow-x: clip; }
-    .content-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      margin-bottom: 1.75rem;
-    }
-    .content-header h2 {
-      font-family: 'Lora', serif;
-      font-size: 1.6rem;
-      font-weight: 400;
-    }
-    .content-header h2 em { font-style: italic; color: var(--accent-mid); }
-    .content-header p { color: var(--ink-soft); font-size: 0.85rem; margin-top: 0.2rem; }
-
-    /* ── Filter bar ── */
-    .filter-bar {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 1.5rem;
-      flex-wrap: wrap;
-    }
-    .filter-chip {
-      font-family: inherit;
-      font-size: 0.8rem;
-      padding: 0.3rem 0.85rem;
-      border-radius: 99px;
-      border: 1px solid var(--border);
-      background: var(--warm-white);
-      color: var(--ink-soft);
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-    .filter-chip:hover { border-color: var(--border-strong); color: var(--ink); }
-    .filter-chip.active {
-      background: var(--ink);
-      color: var(--on-ink);
-      border-color: var(--ink);
-    }
-
-    .header-buttons { display: flex; gap: 0.5rem; flex-shrink: 0; }
-
-    /* ── Moving several at once ── */
-    .select-bar {
-      position: sticky;
-      bottom: 0.75rem;
-      z-index: 5;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: 1rem;
-      padding: 0.75rem 1rem;
-      background: var(--warm-white);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      font-size: 0.85rem;
-    }
-    .wish-card.selected { outline: 2px solid var(--accent); }
-    .select-check { width: 100%; }
-    /* A tap anywhere on the card ticks it. */
-    .select-check::after { content: ''; position: absolute; inset: 0; cursor: pointer; }
-
-    /* ── Wishlist cards ── */
-    .items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
-      gap: 1rem;
-    }
-    .wish-head { display: flex; gap: 0.85rem; align-items: center; min-width: 0; }
-    .wish-head-text { flex: 1; min-width: 0; }
-    .wish-thumb {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      flex-shrink: 0;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tag-bg);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.4rem;
-    }
-    .wish-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
-    .wish-head .wish-thumb { width: 96px; height: 96px; }
-    .wish-thumb-empty { filter: grayscale(1); opacity: 0.35; }
-    .wish-thumb-zoom { position: absolute; inset: 0; padding: 0; border: none; background: none; cursor: zoom-in; }
-    .image-modal { max-width: 640px; padding: 1.25rem; text-align: center; }
-    .image-modal img { display: block; width: 100%; max-height: 75vh; object-fit: contain; margin-top: 2rem; background: #fff; border-radius: 8px; }
-    .wish-image-preview { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.6rem; }
-    #wish-refresh { margin-top: 0.5rem; }
-    .wish-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      transition: border-color 0.15s, box-shadow 0.15s;
-      position: relative;
-    }
-    .wish-card:hover { border-color: var(--border-strong); }
-    .wish-card.claimed, .wish-card.received, .wish-card.bought { opacity: 0.6; }
-    /* Priority shows as a strip on the card's left edge. */
-    .wish-card.priority-high { border-left: 4px solid var(--priority-high); }
-    .wish-card.priority-medium { border-left: 4px solid var(--priority-medium); }
-    .wish-card.priority-low { border-left: 4px solid var(--priority-low); }
-    /* Sits in the count's slot, which is empty once nothing is left. */
-    .wish-card.received::after { content: '✓ Received'; }
-    .wish-card.claimed::after { content: '✓ Claimed'; }
-    .wish-card.claimed::after, .wish-card.received::after {
-      position: absolute;
-      bottom: 1.5rem;
-      left: 1.25rem;
-      font-size: 0.72rem;
-      font-weight: 500;
-      background: var(--green-bg);
-      color: var(--green);
-      padding: 0.2rem 0.55rem;
-      border-radius: 99px;
-      border: 1px solid var(--green-border);
-    }
-    .wish-card-title {
-      font-family: 'Lora', serif;
-      font-size: 1.05rem;
-      font-weight: 600;
-      color: var(--ink);
-      line-height: 1.3;
-      /* Two lines, clear of the owner's icon; longer names end in "…" (full name on hover). */
-      padding-right: 2.5rem;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-    }
-    .wish-owner {
-      position: absolute;
-      top: 1.1rem;
-      right: 1.1rem;
-      display: inline-flex;
-      cursor: pointer;
-    }
-    .wish-card-meta {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      min-height: 1.4rem;  /* same height with or without a price */
-    }
-    .tag {
-      font-size: 0.72rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 99px;
-      background: var(--tag-bg);
-      color: var(--ink-soft);
-      border: 1px solid var(--border);
-    }
-    .price-tag {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    /* Priority in words, for color blind mode. */
-    .priority-label { display: none; font-size: 0.72rem; font-weight: 500; color: var(--ink-soft); }
-    :root[data-colorblind="on"] .priority-label { display: inline; }
-    .form-group .settings-check {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0;
-      font-size: 0.88rem;
-      font-weight: 400;
-      letter-spacing: normal;
-      text-transform: none;
-      color: var(--ink);
-      cursor: pointer;
-    }
-    .form-group .settings-check input { width: auto; flex-shrink: 0; }
-    .settings-hint { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.35rem; }
-    .received-label { font-size: 0.72rem; font-weight: 500; color: var(--green); }
-    .bought-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.8rem;
-      color: var(--ink-soft);
-      cursor: pointer;
-    }
-    /* The To buy list is ticked off in a shop, so its checkbox is thumb-sized. */
-    .buy-check { font-size: 0.88rem; padding: 0.35rem 0.5rem 0.35rem 0; }
-    .buy-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
-    .wish-card-note {
-      font-size: 0.82rem;
-      color: var(--ink-soft);
-      line-height: 1.5;
-      border-top: 1px solid var(--border);
-      padding-top: 0.6rem;
-    }
-    .wish-card-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      margin-top: auto;
-      height: 28px;  /* fixed, so nothing in the row shifts between claim states */
-    }
-    .wish-card-title a {
-      color: inherit;
-      text-decoration: underline;
-      text-decoration-color: var(--border-strong);
-      text-underline-offset: 3px;
-    }
-    .wish-card-title a:hover { color: var(--accent); text-decoration-color: currentColor; }
-    .qty-select {
-      width: 44px;
-      height: 28px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.78rem;
-      padding: 0.25rem 0.3rem;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--warm-white);
-      color: var(--ink);
-    }
-    /* Sits on the card's corner, partly outside it, on wishes you're gifting. */
-    .gift-ribbon {
-      position: absolute;
-      top: -0.85rem;
-      left: -0.7rem;
-      font-size: 1.7rem;
-      line-height: 1;
-      transform: rotate(-15deg);
-      z-index: 1;
-    }
-    .wish-card.gifting { opacity: 1; }
-    .gift-notice {
-      position: relative;
-      background: var(--accent-light);
-      border: 1px solid var(--notice-border);
-      border-radius: 10px;
-      color: var(--notice-ink);
-      font-size: 0.85rem;
-      padding: 0.7rem 3rem 0.7rem 1rem;
-      margin-bottom: 1rem;
-    }
-    .gift-notice .modal-close { top: 0.25rem; right: 0.4rem; color: var(--notice-ink); }
-    /* Fixed width with even digits, so the row doesn't shift as the count changes. */
-    .wish-card-actions .tag {
-      width: 4.75rem;
-      padding-left: 0;
-      padding-right: 0;
-      text-align: center;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .claim-btn { width: 7.5rem; height: 28px; line-height: 1; white-space: nowrap; padding: 0; }
-    .btn-delete:hover { background: var(--accent-light); color: var(--accent); }
-    /* No hover on touch screens, so Delete stays faintly red there. */
-    @media (hover: none) { .btn-delete { color: var(--delete-touch); } }
-
-    /* ── Empty state ── */
-    .empty-state {
-      text-align: center;
-      padding: 4rem 2rem;
-      color: var(--ink-muted);
-      grid-column: 1 / -1;
-    }
-    .empty-state h3 {
-      font-family: 'Lora', serif;
-      font-size: 1.2rem;
-      font-weight: 400;
-      color: var(--ink-soft);
-      margin-bottom: 0.5rem;
-    }
-    .empty-state p { font-size: 0.85rem; }
-    .empty-state .btn { margin-top: 1rem; }
-
-    /* ── Modal ── */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(28, 25, 23, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 200;
-      padding: 1rem;
-    }
-    .modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      width: 32px;
-      height: 32px;
-      border: none;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--ink-soft);
-      font-size: 1.4rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .modal-close:hover { background: var(--tag-bg); color: var(--ink); }
-    .modal {
-      position: relative;
-      background: var(--warm-white);
-      border-radius: 16px;
-      padding: 2rem;
-      width: 100%;
-      max-width: 500px;
-      max-height: 90vh;
+      top: calc(100% + 8px);
+      z-index: 30;
+      width: 264px;
+      max-height: calc(100dvh - 88px);
       overflow-y: auto;
-      border: 1px solid var(--border);
-    }
-    .modal h3 {
-      font-family: 'Lora', serif;
-      font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-    }
-    .modal-actions {
-      display: flex;
-      gap: 0.75rem;
-      justify-content: flex-end;
-      margin-top: 1.5rem;
-    }
-
-    /* ── Toast ── */
-    .toast {
-      position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
-      background: var(--ink);
-      color: var(--on-ink);
-      padding: 0.75rem 1.25rem;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      z-index: 300;
+      padding: 8px;
+      border-radius: 20px;
+      background: var(--card);
+      box-shadow: 0 12px 36px -8px var(--shadow), 0 1px 4px var(--shadow);
+      transform-origin: top right;
+      visibility: hidden;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
+      transition: scale 120ms var(--ease), opacity 120ms var(--ease), visibility 0s 120ms;
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
-    .toast button { margin: -0.75rem -0.75rem -0.75rem 0.25rem; min-height: 44px; padding: 0 0.75rem; border: none; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; pointer-events: auto; }
+    .menu-list.open { visibility: visible; opacity: 1; transition-duration: 160ms, 160ms, 0s; transition-delay: 0s; }
+    .menu-list h2 { font-size: 14px; font-weight: 500; color: var(--ink-soft); padding: 8px 12px 4px; }
+    .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 8px 12px; }
+    .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+    .menu-list svg { width: 20px; height: 20px; }
+    .menu-list .check { margin-left: auto; color: var(--accent-text); }
+    @media (hover: hover) { .me:hover, .menu-list button:hover { background: var(--hover); } }
+
+    /* ── Avatars ── the initial underneath, the photo (if any) on top */
+    .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--t), #8a4f1d 16%); color: #35251a; font-size: 16px; font-weight: 600; line-height: 1; overflow: hidden; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ── Filters ── */
+    .filters { display: flex; align-items: center; gap: 8px; padding: 4px clamp(20px, 3.4vw, 56px) 16px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 24px; }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
+    .chip .check { display: none; width: 16px; height: 16px; stroke-width: 2.6; }
+    .chip[aria-pressed="true"] { padding-left: 12px; background: var(--picked); border-color: var(--picked-border); color: var(--picked-ink); }
+    .chip[aria-pressed="true"] .check { display: block; }
+    .picker { position: relative; flex: none; }
+    .picker svg { position: absolute; right: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
+    #person-filter { appearance: none; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
+
+    /* One, two or three filled hearts, so priority reads without color. */
+    .hearts { display: inline-flex; gap: 2px; }
+    .hearts svg { width: 14px; height: 14px; stroke-width: 2; color: var(--heart-off); }
+    .hearts .on { fill: var(--accent); color: var(--accent); }
+
+    /* ── Everyone's panels ── */
+    .grp { background: var(--pan); border-radius: 28px; padding: 16px 12px 20px; }
+    .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .who h2 { display: flex; align-items: center; gap: 8px; color: var(--deep); font-size: 26px; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
+    .who p { color: var(--on-panel); }
+    .who .btn { margin-left: auto; flex: none; background: var(--card); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
+    .it { position: relative; }
+    .wish { display: flex; flex-direction: column; width: 100%; font-weight: 500; line-height: 1.25; }
+    .wish b { font-weight: 500; }
+    .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+    /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
+    .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 14px; background: var(--empty); color: var(--empty-ink); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
+    .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
+    .pic > svg { width: 36px; height: 36px; stroke-width: 1.5; }
+    @media (hover: hover) { .wish:hover .pic { box-shadow: 0 0 0 1px var(--frame-hover); } .wish:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 22px; color: var(--on-panel); line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .tagged { font-size: 14px; line-height: 20px; color: var(--on-panel); }
+    .off .pic img { opacity: .5; }
+    /* Priority in words, from Settings. */
+    :root[data-colorblind="on"] .meta .sr { position: static; width: auto; height: auto; clip-path: none; }
+    .g { position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--pan); }
+    .g svg { width: 16px; height: 16px; }
+    /* Ticks sit on the picture's corner, and are bigger to press than they look. */
+    .tick { position: absolute; right: -12px; top: -12px; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+    .tick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .tick span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--card); color: transparent; box-shadow: inset 0 0 0 2px var(--field-border), 0 0 0 3px var(--pan); }
+    .tick svg { width: 18px; height: 18px; stroke-width: 3; }
+    .tick :checked + span { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--pan); }
+    .tick :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 4px; }
+    /* While moving, a press anywhere on the wish ticks it. */
+    .selecting .tick { inset: 0 0 auto auto; width: 100%; height: 100%; place-items: start end; }
+    .selecting .tick span { margin: -5px -5px 0 0; }
+    #view-summary { color: var(--ink-soft); }
+
+    .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--card); box-shadow: 0 8px 28px -6px var(--shadow), 0 1px 4px var(--shadow); }
+    .gift-notice { display: flex; align-items: center; gap: 8px; margin: 0 clamp(8px, 2vw, 32px) 12px; padding: 4px 4px 4px 20px; border-radius: 28px; background: var(--picked); color: var(--picked-ink); }
+    .gift-notice span { flex: 1; padding: 8px 0; overflow-wrap: anywhere; }
+    .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 12px; padding: 56px 20px; text-align: center; }
+    .empty-state h2 { font-size: 24px; }
+    .empty-state p { color: var(--ink-soft); }
+    .loading-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px; color: var(--ink-soft); }
+    .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Dialogs ── */
+    dialog { width: min(500px, calc(100vw - 24px)); max-width: none; max-height: none; margin: auto; border: 0; background: none; color: inherit; opacity: 0; transition: opacity 120ms var(--ease), scale 120ms var(--ease), display 120ms allow-discrete, overlay 120ms allow-discrete; }
+    dialog[open] { opacity: 1; transition-duration: 200ms; }
+    dialog::backdrop { background: rgba(15, 15, 15, .5); opacity: 0; transition: opacity 120ms, display 120ms allow-discrete, overlay 120ms allow-discrete; }
+    dialog[open]::backdrop { opacity: 1; }
+    @starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
+    .modal { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; border-radius: 28px; background: var(--pan, var(--card)); }
+    .modal h2 { margin: 0 44px 20px 0; font-size: 26px; color: var(--deep, inherit); }
+    .modal-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
+    .modal-actions .btn:not(.btn-main) { min-height: 48px; border-radius: 24px; }
+    .modal[data-c] .btn:not(.btn-main, .btn-quiet, .btn-line) { background: var(--card); }
+    .modal p { overflow-wrap: anywhere; }
+    .hint { font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
+    .modal[data-c] .hint, .modal[data-c] .link-status { color: var(--on-panel); }
+
+    /* ── Forms ── */
+    .field { margin-bottom: 16px; text-align: left; }
+    .field > label, .levels legend { display: block; margin-bottom: 6px; font-weight: 600; }
+    .field input:not([type="checkbox"]), .field select, .field textarea { display: block; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--field-border); border-radius: 12px; background: var(--field); }
+    .field textarea { min-height: 88px; padding: 12px 14px; resize: vertical; }
+    ::placeholder { color: var(--ink-soft); opacity: .85; }
+    .field-row { display: grid; grid-template-columns: 1fr 96px; gap: 12px; }
+    .price-input { position: relative; }
+    .price-input span { position: absolute; left: 14px; top: 12px; color: var(--ink-soft); }
+    .field .price-input input { padding-left: 28px; }
+    .levels { border: 0; margin-bottom: 16px; }
+    .levels div { display: flex; flex-wrap: wrap; gap: 8px; }
+    .levels label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--field-border); border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; cursor: pointer; }
+    .levels input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .levels label:has(:checked) { background: var(--picked); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--picked-ink); }
+    .levels label:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+    .check-row { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 500; cursor: pointer; }
+    .check-row input { flex: none; width: 22px; height: 22px; accent-color: var(--accent); }
+    .link-status { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
+    .link-status.show { display: flex; }
+    .link-status.ok { color: var(--ink); }
+    .link-status .spinner { width: 14px; height: 14px; }
+    .image-preview { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+    .image-preview .pic { width: 72px; margin: 0; }
+    #wish-refresh { margin-top: 8px; }
+
+    /* ── A wish, opened ── */
+    #wish-view { width: min(840px, calc(100vw - 48px)); }
+    .sheet { display: grid; grid-template-columns: 1.15fr 1fr; height: min(500px, calc(100dvh - 48px)); border-radius: 28px; background: var(--pan); overflow: hidden; }
+    .sheet .photo { position: relative; }
+    .sheet .pic { height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; }
+    .sheet .pic > svg { width: 64px; height: 64px; }
+    .zoom { position: absolute; inset: 0; width: 100%; cursor: zoom-in; }
+    .zoom:focus-visible { outline-offset: -6px; }
+    .back { position: absolute; left: 12px; top: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); }
+    .info { display: flex; flex-direction: column; gap: 16px; padding: 32px; overflow-y: auto; }
+    .info h2 { font-size: 30px; font-weight: 700; color: var(--deep); overflow-wrap: anywhere; }
+    .info h2.long { font-size: 22px; line-height: 1.25; }
+    .info h2 + .meta { margin-top: 8px; }
+    .info .meta .sr { position: static; width: auto; height: auto; clip-path: none; }
+    .info .hearts svg { width: 18px; height: 18px; }
+    .info p { overflow-wrap: anywhere; white-space: pre-line; }
+    .info .price { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .info .note { font-weight: 600; }
+    .shop { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; color: inherit; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    .shop svg { width: 17px; height: 17px; }
+    .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+    .acts .btn { flex: 1 1 auto; }
+    .acts .btn-main, .acts .btn-line { flex-basis: 60%; }
+    .acts .btn:not(.btn-main, .btn-line, .btn-danger) { background: var(--card); }
+    .many { display: flex; align-items: center; gap: 12px; width: 100%; font-weight: 600; }
+    .many select { min-height: 44px; min-width: 72px; padding: 0 12px; border: 1.5px solid var(--field-border); border-radius: 12px; background: var(--field); }
+    #image-modal { width: min(640px, calc(100vw - 24px)); }
+    #image-modal img { width: 100%; max-height: 75dvh; margin-top: 40px; border-radius: 12px; background: #fff; object-fit: contain; }
+
+    /* ── Setup and sign in ── */
+    #setup-screen { position: relative; max-width: 460px; margin: 64px auto; padding: 32px; border-radius: 28px; background: var(--pan); text-align: center; }
+    #setup-screen .btn:not(.btn-main, .btn-quiet) { background: var(--card); }
+    #setup-screen img { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; }
+    #setup-screen h1 { font-size: 30px; font-weight: 700; color: var(--deep); }
+    #setup-subtitle { margin: 8px 0 24px; color: var(--on-panel); }
+    .version { position: absolute; top: 12px; right: 20px; font-size: 14px; color: var(--on-panel); }
+    #join-group-name { margin-bottom: 24px; font-size: 24px; font-weight: 600; overflow-wrap: anywhere; }
+    .divider { display: flex; align-items: center; gap: 16px; margin: 20px 0; color: var(--on-panel); }
+    .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid color-mix(in srgb, var(--deep), transparent 70%); }
+    .side-by-side { display: flex; gap: 8px; }
+    .side-by-side .btn { flex: 1; min-height: 48px; border-radius: 24px; }
+    .stack > .btn + .btn { margin-top: 8px; }
+    #config-note { padding: 16px; border-radius: 16px; background: var(--card); text-align: left; }
+
+    /* ── Profile and admin ── */
+    .profile-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .profile-row > span { flex: none; }
+    .profile-row .avatar { width: 72px; height: 72px; font-size: 30px; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .inline-form { display: flex; gap: 8px; }
+    .inline-form input { flex: 1; }
+    #admin-modal { width: min(640px, calc(100vw - 24px)); }
+    .admin-group { margin-top: 12px; padding: 16px; border: 1px solid var(--border); border-radius: 20px; }
+    .admin-group h3 { font-size: 20px; overflow-wrap: anywhere; }
+    .admin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .admin-label { width: 100%; font-size: 15px; color: var(--ink-soft); }
+    .invite-code { padding: 8px 12px; border-radius: 10px; background: var(--hover); font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; letter-spacing: .12em; }
+    .member-chip { display: inline-flex; align-items: center; min-height: 44px; padding-left: 16px; border-radius: 22px; background: var(--hover); overflow-wrap: anywhere; }
+    .member-chip button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+    .member-chip svg { width: 18px; height: 18px; }
+
+    /* ── Toast ── a popover, so it also shows above an open dialog */
+    .toast { position: fixed; inset: auto auto 24px 50%; margin: 0; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); padding: 11px 20px; border: 0; border-radius: 22px; background: var(--toast); color: var(--on-toast); opacity: 0; pointer-events: none; z-index: 40; transition: opacity 160ms; }
+    .toast.show { opacity: 1; }
+    .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
+
+    @media (max-width: 799px) {
+      header { gap: 8px; padding: 12px 12px 12px 20px; }
+      .brand, #header-user, .me svg { display: none; }
+      header h1 { flex: 1; font-size: 26px; white-space: nowrap; }
+      .me { padding: 4px; min-width: 44px; min-height: 44px; }
+      #add-btn { width: 44px; min-height: 44px; padding: 0; }
+      #add-btn span { display: none; }
+      nav { position: fixed; z-index: 20; inset: auto 0 0; padding: 4px 8px max(6px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--border); }
+      nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; font-size: 13px; }
+      #nav-highlight { inset: 2px calc(50% - 28px) auto; height: 30px; border-radius: 15px; background: var(--picked); z-index: -1; }
+      #app { padding-bottom: 84px; }
+      .filters { padding: 0 12px 12px; }
+      #items-grid { padding: 0 8px; }
+      .grp { margin-bottom: 12px; }
+      .who .avatar { width: 32px; height: 32px; font-size: 15px; }
+      .who:has(.btn) p { display: none; }
+      #view-summary { padding: 0 20px 12px; }
+      .select-bar, .toast { bottom: 92px; }
+      #wish-view { width: 100%; height: 100%; margin: 0; }
+      .sheet { display: flex; flex-direction: column; height: 100%; border-radius: 0; overflow-y: auto; }
+      .sheet .photo { flex: none; height: min(100vw, 48dvh); }
+      .info { flex: 1; padding: 20px 20px 24px; overflow: visible; }
+      .modal { padding: 24px 20px; }
+      #setup-screen { margin: 24px 12px; padding: 32px 20px; }
+    }
+    @media (min-width: 800px) {
+      header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      nav { gap: 24px; margin-right: auto; }
+      nav button { min-height: 44px; }
+      nav svg { display: none; }
+      #items-grid { padding: 0 clamp(12px, 2vw, 32px) 24px; }
+      .grp { padding: 20px 24px 24px; margin-bottom: 16px; }
+      .who { gap: 12px; margin-bottom: 16px; }
+      .who h2 { font-size: 30px; }
+      .who .avatar { width: 40px; height: 40px; }
+      .grid { grid-template-columns: repeat(auto-fill, 144px); gap: 24px; }
+      #view-summary { padding: 0 clamp(20px, 3.4vw, 56px) 16px; }
+    }
+    @media (min-width: 1200px) {
+      /* Two short lists in a row share it. */
+      #items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .grp { margin: 0; grid-column: 1 / -1; }
+      .grp.half { grid-column: auto; }
+    }
 
     /* ── Motion ── */
     @media (prefers-reduced-motion: no-preference) {
-      button { transition: scale 0.12s ease-out; }
-      button:active:not(:disabled) { scale: 0.97; }
+      button { transition: scale 120ms var(--ease); }
+      button:active:not(:disabled) { scale: .97; }
+      .chip { transition: scale 120ms var(--ease), background-color 120ms, border-color 120ms; }
+      .me svg { transition: rotate 180ms var(--ease); }
+      .me[aria-expanded="true"] svg { rotate: 180deg; }
+      .menu-list:not(.open) { scale: .95; }
+      dialog:not([open]) { scale: .95; }
+      @starting-style { dialog[open] { scale: .95; } }
+      .toast { transition: opacity 160ms, transform 240ms var(--ease); transform: translateY(8px); }
+      .toast.show { transform: none; }
     }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-
-    /* ── Loading ── */
-    .spinner {
-      width: 18px; height: 18px;
-      border: 2px solid var(--border);
-      border-top-color: var(--accent-mid);
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      display: inline-block;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .loading-row {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      color: var(--ink-muted);
-      font-size: 0.85rem;
-      padding: 2rem;
-      grid-column: 1 / -1;
-    }
-
-    /* ── Groups ── */
-    .group-btn {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 500;
-      padding: 0.4rem 0.7rem;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      background: var(--warm-white);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      max-width: 240px;
-      cursor: pointer;
-    }
-    .group-btn:hover { background: var(--tag-bg); }
-    .group-btn #group-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .group-btn .caret { font-size: 0.65rem; color: var(--ink-muted); }
-    .menu-list .check { display: inline-block; width: 1.1rem; color: var(--accent-mid); }
-    .menu-divider { height: 1px; background: var(--border); margin: 0.3rem 0.2rem; }
-    .join-group-name {
-      font-family: 'Lora', serif;
-      font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 1.5rem;
-    }
-    .invite-code {
-      font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-      font-size: 0.85rem;
-      letter-spacing: 0.12em;
-      background: var(--tag-bg);
-      border: 1px solid var(--border);
-      padding: 0.25rem 0.55rem;
-      border-radius: 6px;
-    }
-    .modal-wide { max-width: 640px; }
-    .inline-form { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
-    .inline-form input {
-      flex: 1;
-      padding: 0.55rem 0.85rem;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.9rem;
-      background: var(--warm-white);
-      color: var(--ink);
-      outline: none;
-    }
-    .inline-form input:focus { border-color: var(--accent-mid); }
-    .admin-group {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem;
-      margin-bottom: 0.75rem;
-    }
-    .admin-group-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-    .admin-group-head strong { font-family: 'Lora', serif; font-size: 1.05rem; }
-    .admin-row {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.75rem;
-    }
-    .admin-label {
-      font-size: 0.72rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      width: 100%;
-    }
-    .member-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      font-size: 0.78rem;
-      padding: 0.15rem 0.25rem 0.15rem 0.6rem;
-      border-radius: 99px;
-      background: var(--tag-bg);
-      border: 1px solid var(--border);
-      color: var(--ink-soft);
-    }
-    .member-chip button {
-      border: none;
-      background: transparent;
-      color: var(--ink-muted);
-      cursor: pointer;
-      font-size: 0.9rem;
-      line-height: 1;
-      padding: 0 0.3rem;
-      border-radius: 99px;
-    }
-    .member-chip button:hover { color: var(--accent); background: var(--accent-light); }
-
-    @media (min-width: 681px) {
-      .card-more { display: none; }
-      .card-menu, .card-menu .menu-list { display: contents; }
-      .card-menu .menu-list button { width: auto; padding: 0.3rem 0.5rem; font-size: 0.78rem; font-weight: 500; color: var(--ink-soft); }
-      .card-menu .menu-list button:hover { color: var(--ink); }
-      .card-menu .menu-list .btn-delete:hover { background: var(--accent-light); color: var(--accent); }
-    }
-
-    @media (max-width: 680px) {
-      /* Everything to tap is at least 44px tall. */
-      .btn, .group-btn, .user-badge, .menu-list button, .link-btn, .modal-close, .filter-chip, .sidebar-item,
-      .qty-select, .form-group input, .form-group select, .inline-form input, .bought-check { min-height: 44px; }
-      .user-badge, .modal-close, .card-more, .qty-select { min-width: 44px; }
-      .user-badge { justify-content: center; }
-      .form-group .settings-check { min-height: 44px; }
-      .form-group .settings-check input { min-height: 0; }
-      .wish-card-actions { height: 44px; }
-      .menu-list .btn-delete { color: var(--delete-touch); }
-      .card-more { font-size: 1.2rem; line-height: 1; }
-      .card-menu .menu-list { top: auto; bottom: calc(100% + 0.2rem); min-width: 8.5rem; }
-      /* Everything above the cards stays compact, so wishes show sooner. */
-      header { padding: 0.5rem 0.75rem; gap: 0.5rem; }
-      .logo { font-size: 1.05rem; gap: 0.3rem; white-space: nowrap; }
-      .header-actions { gap: 0.4rem; min-width: 0; }
-      #group-current { display: block; max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #header-user, .user-badge .caret { display: none; }
-      .user-badge { padding: 0.2rem; }
-      .main-layout { grid-template-columns: 1fr; min-height: 0; }
-      /* The sidebar becomes one row of chips that scrolls sideways. */
-      .sidebar {
-        display: flex;
-        gap: 0.4rem;
-        overflow-x: auto;
-        padding: 0.4rem 0.75rem;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        scrollbar-width: none;
-      }
-      .sidebar::-webkit-scrollbar { display: none; }
-      .sidebar-section-label, .sidebar-divider { display: none; }
-      #family-nav { display: contents; }
-      .sidebar-item {
-        flex-shrink: 0;
-        width: auto;
-        margin: 0;
-        padding: 0.25rem 0.65rem;
-        border: 1px solid var(--border);
-        border-radius: 99px;
-        white-space: nowrap;
-        font-size: 0.78rem;
-      }
-      .content { padding: 0.6rem 0.75rem 1rem; }
-      .content-header { align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
-      .content-header > div { min-width: 0; }
-      .content-header h2 { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .content-header p:not(.keep-on-phone) { display: none; }
-      .content-header .btn { flex-shrink: 0; padding: 0.3rem 0.75rem; font-size: 0.78rem; }
-      /* The filters stay on one row and scroll sideways if they don't fit. */
-      .filter-bar { flex-wrap: nowrap; gap: 0.3rem; margin-bottom: 0.6rem; overflow-x: auto; scrollbar-width: none; }
-      .filter-bar::-webkit-scrollbar { display: none; }
-      .filter-chip { flex-shrink: 0; white-space: nowrap; font-size: 0.75rem; padding: 0.2rem 0.6rem; }
-      .items-grid { gap: 0.6rem; }
-      .wish-card { padding: 0.65rem 0.75rem; gap: 0.45rem; }
-      .wish-card-note { padding-top: 0.4rem; }
-      .wish-owner { top: 0.6rem; right: 0.6rem; }
-      .wish-card.claimed::after, .wish-card.received::after { bottom: 1.25rem; left: 0.75rem; }
-      .claim-btn { width: 6rem; }
-      .wish-head .wish-thumb { width: 72px; height: 72px; }
-      #setup-screen { margin: 2rem 1rem; padding: 2rem 1.5rem; }
-    }
+    @media (prefers-reduced-motion: reduce) { button:active:not(:disabled) { opacity: .8; } }
   </style>
 </head>
 <body>
 
+<!-- Icons: Lucide (ISC license) -->
+<svg hidden>
+  <symbol id="i-shopping-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1" /> <circle cx="19" cy="21" r="1" /> <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1" /> <path d="M12 8v13" /> <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" /> <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" /></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /></symbol>
+  <symbol id="i-door-open" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14" /> <path d="M2 20h3" /> <path d="M13 20h9" /> <path d="M10 12v.01" /> <path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z" /></symbol>
+  <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> <polyline points="16 17 21 12 16 7" /> <line x1="21" x2="9" y1="12" y2="12" /></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+  <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M15 3h6v6" /> <path d="M10 14 21 3" /> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
+</svg>
+
 <!-- Setup Screen -->
-<div id="setup-screen" style="position:relative;">
-  <div style="position:absolute;top:1rem;right:1.25rem;font-size:0.72rem;color:var(--ink-muted);">v2.3.0</div>
-  <div style="font-size:2.5rem;margin-bottom:0.75rem;">🎁</div>
-  <h1>Family <span style="color:var(--accent-mid);font-style:italic;">Wishlist</span></h1>
-  <p id="setup-subtitle">A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.</p>
+<main id="setup-screen" data-c="3">
+  <div class="version">v3.0.0</div>
+  <img src="icons/icon-192.png" alt="">
+  <h1>Family Wishlist</h1>
+  <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
 
   <!-- Mode: LOADING -->
   <div id="mode-loading">
-    <div class="loading-row" style="justify-content:center;padding:0;"><span class="spinner"></span> Loading...</div>
+    <div class="loading-row" style="padding:0;"><span class="spinner"></span> Loading...</div>
   </div>
 
   <!-- Mode: CONFIG — config.js still has placeholders, or the app failed to start -->
   <div id="mode-config" style="display:none;">
-    <div class="config-note" id="config-note">
+    <div id="config-note">
       <strong>Connect Firebase:</strong><br/>
       Open <code>config.js</code> and paste your Firebase web app config.
       The README's Setup section walks through it.
@@ -977,280 +450,252 @@
   </div>
 
   <!-- Mode: SIGN IN -->
-  <div id="mode-signin" style="display:none;">
-    <button class="btn btn-primary" style="width:100%;" onclick="signIn()">Sign in with Google →</button>
+  <div id="mode-signin" class="stack" style="display:none;">
+    <button class="btn btn-main wide" onclick="signIn()">Sign in with Google</button>
     <div class="divider">or use email</div>
     <form id="email-form" onsubmit="event.preventDefault(); emailSignIn()">
-      <div class="form-group">
+      <div class="field">
         <label for="email-input">Email</label>
         <input type="email" id="email-input" autocomplete="username" maxlength="200" required />
       </div>
-      <div class="form-group">
+      <div class="field">
         <label for="password-input">Password</label>
         <input type="password" id="password-input" autocomplete="current-password" minlength="6" maxlength="200" required />
       </div>
-      <div class="email-actions">
-        <button type="submit" class="btn btn-primary">Sign in</button>
+      <div class="side-by-side">
+        <button type="submit" class="btn">Sign in</button>
         <button type="button" class="btn" onclick="emailCreateAccount()">Create account</button>
       </div>
     </form>
-    <button type="button" class="link-btn" onclick="emailResetPassword()">Forgot password?</button>
+    <button type="button" class="btn btn-quiet" style="margin-top:8px;" onclick="emailResetPassword()">Forgot password?</button>
   </div>
 
   <!-- Mode: JOIN — holding a valid invite code -->
-  <div id="mode-join" style="display:none;">
-    <div class="join-group-name" id="join-group-name"></div>
-    <div class="form-group">
-      <label>Your name</label>
-      <input type="text" id="join-name-input" maxlength="40" placeholder="e.g. Grandma, Dad, Sofia..." />
+  <div id="mode-join" class="stack" style="display:none;">
+    <div id="join-group-name"></div>
+    <div class="field">
+      <label for="join-name-input">Your name</label>
+      <input type="text" id="join-name-input" maxlength="40" placeholder="Grandma, Dad, Sofia..." />
     </div>
-    <button class="btn btn-primary" id="join-btn" style="width:100%;margin-top:0.5rem;" onclick="handleJoin()">
-      Join Group →
-    </button>
-    <button class="btn btn-ghost" style="width:100%;margin-top:0.5rem;" onclick="cancelJoin()">Not now</button>
+    <button class="btn btn-main wide" id="join-btn" onclick="handleJoin()">Join group</button>
+    <button class="btn btn-quiet wide" onclick="cancelJoin()">Not now</button>
   </div>
 
   <!-- Mode: NO GROUP — signed in but not in any Group yet -->
-  <div id="mode-nogroup" style="display:none;">
-    <div class="form-group">
-      <label>Invite code</label>
-      <input type="text" id="nogroup-code-input" maxlength="32" placeholder="e.g. K7QM4XPA" />
+  <div id="mode-nogroup" class="stack" style="display:none;">
+    <div class="field">
+      <label for="nogroup-code-input">Invite code</label>
+      <input type="text" id="nogroup-code-input" maxlength="32" placeholder="K7QM4XPA" />
     </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:0.5rem;" onclick="joinWithCode('nogroup-code-input')">
-      Continue →
-    </button>
+    <button class="btn btn-main wide" onclick="joinWithCode('nogroup-code-input')">Continue</button>
     <div id="nogroup-create" style="display:none;">
-      <div class="divider">admin</div>
-      <div class="form-group">
-        <label>New Group name</label>
-        <input type="text" id="nogroup-group-name" maxlength="60" placeholder="e.g. Smith family" />
+      <div class="divider">or start one</div>
+      <div class="field">
+        <label for="nogroup-group-name">New group name</label>
+        <input type="text" id="nogroup-group-name" maxlength="60" placeholder="Smith family" />
       </div>
-      <button class="btn btn-accent" style="width:100%;" onclick="createGroup('nogroup-group-name')">Create Group</button>
+      <button class="btn wide" onclick="createGroup('nogroup-group-name')">Create group</button>
     </div>
-    <button class="btn btn-ghost" style="width:100%;margin-top:1rem;" onclick="signOutUser()">Sign out</button>
+    <button class="btn btn-quiet wide" style="margin-top:8px;" onclick="signOutUser()">Sign out</button>
   </div>
-</div>
+</main>
 
 <!-- Main App -->
 <div id="app">
   <header>
-    <div class="logo">🎁 Family <span>Wishlist</span></div>
-    <div class="header-actions">
-      <div class="menu">
-        <button class="group-btn" id="group-menu-btn" onclick="toggleMenu(event)" aria-haspopup="menu" aria-expanded="false" title="Switch Group">
-          <span id="group-current"></span>
-          <span class="caret">▾</span>
-        </button>
-        <div class="menu-list" id="group-menu-list" role="menu"></div>
-      </div>
-      <div class="menu">
-        <button class="user-badge" id="user-menu-btn" onclick="toggleMenu(event)" aria-haspopup="menu" aria-expanded="false">
-          <span id="header-avatar"></span>
-          <span id="header-user"></span>
-          <span class="caret">▾</span>
-        </button>
-        <div class="menu-list" id="user-menu-list" role="menu">
-          <button role="menuitem" onclick="closeMenus(); openProfile()">👤 Profile</button>
-          <button role="menuitem" onclick="closeMenus(); openSettings()">⚙ Settings</button>
-          <button role="menuitem" onclick="closeMenus(); signOutUser()">⎋ Sign out</button>
-        </div>
+    <span class="brand">Family Wishlist</span>
+    <h1 id="view-title"></h1>
+    <nav aria-label="Lists">
+      <button id="nav-buy" onclick="setView('buy')"><svg aria-hidden="true"><use href="#i-shopping-cart"/></svg>To buy</button>
+      <button id="nav-all" onclick="setView('all')"><svg aria-hidden="true"><use href="#i-house"/></svg>Wishes</button>
+      <button id="nav-claimed" onclick="setView('claimed')"><svg aria-hidden="true"><use href="#i-gift"/></svg>Giving</button>
+    </nav>
+    <button class="btn btn-main" id="add-btn" onclick="showAddModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
+    <div class="menu">
+      <button class="me" id="user-menu-btn" onclick="toggleMenu(event)" aria-expanded="false">
+        <span id="header-avatar"></span>
+        <span id="header-user"></span>
+        <span class="sr">, groups, profile and settings</span>
+        <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
+      </button>
+      <div class="menu-list" role="region" aria-label="Groups, profile and settings">
+        <h2>Your groups</h2>
+        <div id="group-menu-list"></div>
+        <button onclick="closeMenus(); showJoinModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg>Join with a code</button>
+        <button id="manage-groups" onclick="closeMenus(); openAdmin()"><svg aria-hidden="true"><use href="#i-wrench"/></svg>Manage groups</button>
+        <hr>
+        <button onclick="closeMenus(); openProfile()"><svg aria-hidden="true"><use href="#i-user"/></svg>Profile</button>
+        <button onclick="closeMenus(); openSettings()"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</button>
+        <hr>
+        <button onclick="closeMenus(); leaveGroup()"><svg aria-hidden="true"><use href="#i-door-open"/></svg>Leave this group</button>
+        <button onclick="closeMenus(); signOutUser()"><svg aria-hidden="true"><use href="#i-log-out"/></svg>Sign out</button>
       </div>
     </div>
   </header>
 
-  <div class="main-layout">
-    <aside class="sidebar">
-      <div class="sidebar-section-label">Just for me</div>
-      <button class="sidebar-item" id="nav-buy" onclick="setView('buy')">
-        <span>🛒</span> To buy <span class="count" id="count-buy">0</span>
-      </button>
-      <div class="sidebar-divider"></div>
-      <div class="sidebar-section-label">Browse</div>
-      <button class="sidebar-item active" id="nav-all" onclick="setView('all')">
-        <span>🏠</span> Everyone's list <span class="count" id="count-all">0</span>
-      </button>
-      <button class="sidebar-item" id="nav-mine" onclick="setView('mine')">
-        <span>⭐</span> My wishlist <span class="count" id="count-mine">0</span>
-      </button>
-      <button class="sidebar-item" id="nav-claimed" onclick="setView('claimed')">
-        <span>🎀</span> I'm gifting <span class="count" id="count-claimed">0</span>
-      </button>
-      <div class="sidebar-divider"></div>
-      <div class="sidebar-section-label">Family</div>
-      <div id="family-nav"></div>
-      <div class="sidebar-divider"></div>
-      <button class="sidebar-item" onclick="leaveGroup()">
-        <span>🚪</span> Leave this Group
-      </button>
-    </aside>
-
-    <main class="content">
-      <div class="content-header">
-        <div>
-          <h2 id="view-title">Everyone's <em>wishlist</em></h2>
-          <p id="view-subtitle">Items added by the whole family</p>
-        </div>
-        <div class="header-buttons">
-          <button class="btn" id="select-btn" style="display:none;" onclick="toggleSelecting()">Move…</button>
-          <button class="btn btn-accent" id="add-btn" onclick="showAddModal()">+ Add a wish</button>
-        </div>
-      </div>
-
-      <div class="filter-bar">
-        <button class="filter-chip active" data-filter="unclaimed" onclick="setFilter('unclaimed')" aria-pressed="true">Unclaimed</button>
-        <button class="filter-chip" data-filter="high" onclick="setFilter('high')" aria-pressed="false">🔴 High</button>
-        <button class="filter-chip" data-filter="medium" onclick="setFilter('medium')" aria-pressed="false">🟡 Medium</button>
-        <button class="filter-chip" data-filter="low" onclick="setFilter('low')" aria-pressed="false">🔵 Low</button>
-        <button class="filter-chip" data-filter="received" onclick="setFilter('received')" aria-pressed="false">Received</button>
-        <button class="filter-chip" data-filter="all" onclick="setFilter('all')" aria-pressed="false">All</button>
-      </div>
-
-      <div id="gift-notices"></div>
-
-      <div class="items-grid" id="items-grid">
-        <div class="loading-row"><span class="spinner"></span> Loading wishes...</div>
-      </div>
-
-      <div class="select-bar" id="select-bar" style="display:none;">
-        <span id="select-count" style="flex:1" aria-live="polite"></span>
-        <button class="btn btn-sm btn-ghost" onclick="toggleSelecting()">Cancel</button>
-        <button class="btn btn-sm btn-accent" id="move-btn" onclick="moveSelected()"></button>
-      </div>
-    </main>
+  <div class="filters" role="search" aria-label="Filters">
+    <span class="picker" id="person-picker"><select id="person-filter" aria-label="Whose wishes" onchange="setPerson(this.value)"></select><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+    <button class="chip" data-filter="unclaimed" onclick="setFilter('unclaimed')" aria-pressed="true"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
+    <button class="chip" data-filter="high" onclick="setFilter('high')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>High<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg></span></button>
+    <button class="chip" data-filter="medium" onclick="setFilter('medium')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Medium<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
+    <button class="chip" data-filter="low" onclick="setFilter('low')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Low<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
+    <button class="chip" data-filter="received" onclick="setFilter('received')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
+    <button class="chip" data-filter="all" onclick="setFilter('all')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>All</button>
   </div>
+  <p class="sr" id="found" role="status"></p>
+
+  <main>
+    <div id="gift-notices"></div>
+    <p id="view-summary"></p>
+    <div id="items-grid"></div>
+    <div class="select-bar" id="select-bar" style="display:none;">
+      <span id="select-count" aria-live="polite"></span>
+      <button class="btn btn-quiet" onclick="toggleSelecting()">Cancel</button>
+      <button class="btn btn-main" id="move-btn" onclick="moveSelected()"></button>
+    </div>
+  </main>
 </div>
 
-<!-- Add / Edit Modal -->
-<div class="modal-overlay" id="wish-modal" style="display:none;">
-  <div class="modal">
-    <button class="modal-close" aria-label="Close" title="Close" onclick="closeModal('wish-modal')">×</button>
-    <h3 id="modal-title">Add a wish</h3>
-    <div class="form-group">
-      <label>Link (optional)</label>
+<!-- A wish, opened -->
+<dialog id="wish-view" aria-labelledby="view-name" onclick="closeModalIfOutside(event, 'wish-view')">
+  <div class="sheet" id="view-sheet">
+    <div class="photo">
+      <button class="back" aria-label="Back" onclick="closeModal('wish-view')"><svg aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+      <div class="pic" id="view-photo"></div>
+    </div>
+    <div class="info" id="view-info"></div>
+  </div>
+</dialog>
+
+<!-- Add / Edit -->
+<dialog id="wish-modal" aria-labelledby="modal-title">
+  <div class="modal" id="wish-form">
+    <button class="modal-close" aria-label="Close" onclick="closeModal('wish-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="modal-title">Add a wish</h2>
+    <div class="field">
+      <label for="wish-link">Link (optional)</label>
       <input type="url" id="wish-link" maxlength="2000" placeholder="Paste a link to fill in the details"
              onpaste="onLinkPaste()" onchange="onLinkChange()" />
-      <div class="link-status" id="link-status"></div>
-      <div class="wish-image-preview" id="wish-image-preview" style="display:none;">
-        <span class="wish-thumb"><img id="wish-image-img" alt="" onerror="this.style.display='none'"></span>
-        <button class="btn btn-sm btn-ghost" onclick="setFormImage('')">Remove image</button>
+      <div class="link-status" id="link-status" role="status"></div>
+      <div class="image-preview" id="wish-image-preview" style="display:none;">
+        <span class="pic"><img id="wish-image-img" alt="" onerror="this.style.display='none'"></span>
+        <button class="btn btn-quiet" onclick="setFormImage('')">Remove picture</button>
       </div>
-      <button class="btn btn-sm" id="wish-refresh" style="display:none;" onclick="refreshFromLink()">Refresh image and price</button>
+      <button class="btn" id="wish-refresh" style="display:none;" onclick="refreshFromLink()">Refresh picture and price</button>
     </div>
-    <div class="form-group">
-      <label>Image address (optional)</label>
-      <input type="url" id="wish-image-url" maxlength="2000" placeholder="Paste an image's address" oninput="onImageInput()" />
+    <div class="field">
+      <label for="wish-name">What is it?</label>
+      <input type="text" id="wish-name" maxlength="200" placeholder="Cozy knit blanket" />
     </div>
-    <div class="form-group">
-      <label>Item name *</label>
-      <input type="text" id="wish-name" maxlength="200" placeholder="e.g. Cozy knit blanket, Kindle Paperwhite..." />
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 72px 1fr;gap:0.75rem;">
-      <div class="form-group">
-        <label>Price (approx.)</label>
+    <div class="field-row">
+      <div class="field">
+        <label for="wish-price">Price, roughly</label>
         <div class="price-input">
           <span>$</span>
-          <input type="number" id="wish-price" min="0" max="9999999" step="0.01" inputmode="decimal" placeholder="50" />
+          <input type="number" id="wish-price" min="0" max="9999999" step="0.01" inputmode="decimal" />
         </div>
       </div>
-      <div class="form-group">
-        <label>Count</label>
+      <div class="field">
+        <label for="wish-count">How many</label>
         <input type="number" id="wish-count" min="1" max="99" step="1" inputmode="numeric" value="1" />
       </div>
-      <div class="form-group">
-        <label>Priority</label>
-        <select id="wish-priority">
-          <option value="high">🔴 High</option>
-          <option value="medium" selected>🟡 Medium</option>
-          <option value="low">🔵 Low</option>
-        </select>
+    </div>
+    <fieldset class="levels">
+      <legend>How much do you want it?</legend>
+      <div>
+        <label><input type="radio" name="wish-priority" value="high">High<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg></span></label>
+        <label><input type="radio" name="wish-priority" value="medium" checked>Medium<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></label>
+        <label><input type="radio" name="wish-priority" value="low">Low<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></label>
       </div>
+    </fieldset>
+    <div class="field">
+      <label for="wish-notes">Notes</label>
+      <textarea id="wish-notes" maxlength="1000" placeholder="Size, color, which edition"></textarea>
     </div>
-    <div class="form-group">
-      <label>Notes</label>
-      <textarea id="wish-notes" maxlength="1000" placeholder="Size, color, specific edition..."></textarea>
+    <div class="field">
+      <label for="wish-image-url">Picture address (optional)</label>
+      <input type="url" id="wish-image-url" maxlength="2000" placeholder="Paste a picture's address" oninput="onImageInput()" />
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('wish-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="saveWish()">Save</button>
+      <button class="btn btn-quiet" onclick="closeModal('wish-modal')">Cancel</button>
+      <button class="btn btn-main" id="wish-save" onclick="saveWish()">Save</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<!-- Join With Code Modal -->
-<div class="modal-overlay" id="join-modal" style="display:none;" onclick="closeModalIfOutside(event, 'join-modal')">
+<!-- Join With Code -->
+<dialog id="join-modal" aria-labelledby="join-title" onclick="closeModalIfOutside(event, 'join-modal')">
   <div class="modal">
-    <h3>Join a Group</h3>
-    <div class="form-group">
-      <label>Invite code</label>
-      <input type="text" id="join-modal-code" maxlength="32" placeholder="e.g. K7QM4XPA" />
+    <h2 id="join-title">Join a group</h2>
+    <div class="field">
+      <label for="join-modal-code">Invite code</label>
+      <input type="text" id="join-modal-code" maxlength="32" placeholder="K7QM4XPA" />
     </div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('join-modal')">Cancel</button>
-      <button class="btn btn-primary" onclick="joinWithCode('join-modal-code')">Continue →</button>
+      <button class="btn btn-quiet" onclick="closeModal('join-modal')">Cancel</button>
+      <button class="btn btn-main" onclick="joinWithCode('join-modal-code')">Continue</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<!-- Admin: Manage Groups Modal -->
-<div class="modal-overlay" id="admin-modal" style="display:none;" onclick="closeModalIfOutside(event, 'admin-modal')">
-  <div class="modal modal-wide">
-    <h3>Manage Groups</h3>
-    <div class="inline-form">
-      <input type="text" id="admin-group-name" maxlength="60" placeholder="New Group name, e.g. Smith family" />
-      <button class="btn btn-accent" onclick="createGroup('admin-group-name')">Create</button>
+<!-- Admin: Manage Groups -->
+<dialog id="admin-modal" aria-labelledby="admin-title" onclick="closeModalIfOutside(event, 'admin-modal')">
+  <div class="modal">
+    <button class="modal-close" aria-label="Close" onclick="closeModal('admin-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="admin-title">Manage groups</h2>
+    <div class="field">
+      <label for="admin-group-name">New group name</label>
+      <div class="inline-form">
+        <input type="text" id="admin-group-name" maxlength="60" placeholder="Smith family" />
+        <button class="btn btn-main" onclick="createGroup('admin-group-name')">Create</button>
+      </div>
     </div>
     <div id="admin-groups"></div>
     <div class="modal-actions">
-      <button class="btn" style="margin-right:auto;" onclick="exportBackup()">Export backup</button>
-      <button class="btn" onclick="closeModal('admin-modal')">Close</button>
+      <button class="btn" onclick="exportBackup()">Export backup</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<!-- Profile Modal -->
-<div class="modal-overlay" id="profile-modal" style="display:none;" onclick="closeModalIfOutside(event, 'profile-modal')">
+<!-- Profile -->
+<dialog id="profile-modal" aria-labelledby="profile-title" onclick="closeModalIfOutside(event, 'profile-modal')">
   <div class="modal">
-    <h3>Profile</h3>
-    <div class="profile-preview">
+    <button class="modal-close" aria-label="Close" onclick="closeModal('profile-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="profile-title">Your profile</h2>
+    <div class="profile-row">
       <span id="profile-avatar"></span>
-      <div>
-        <strong id="profile-name"></strong>
-        <p>Your picture and name show the same in every Group you're in.</p>
-      </div>
+      <p class="hint">Your picture and name are the same in every group you're in.</p>
     </div>
     <div class="profile-actions">
-      <button class="btn btn-sm btn-primary" onclick="document.getElementById('profile-file').click()">Upload picture</button>
-      <button class="btn btn-sm" id="profile-google-btn" onclick="saveProfilePhoto('google')">Use Google photo</button>
-      <button class="btn btn-sm btn-ghost" onclick="saveProfilePhoto(null)">Remove picture</button>
+      <button class="btn" onclick="document.getElementById('profile-file').click()">Upload picture</button>
+      <button class="btn" id="profile-google-btn" onclick="saveProfilePhoto('google')">Use Google photo</button>
+      <button class="btn btn-quiet" id="profile-remove-btn" onclick="saveProfilePhoto(null)">Remove picture</button>
       <input type="file" id="profile-file" accept="image/*" style="display:none;" onchange="onProfileFile(this)" />
     </div>
-    <div class="form-group" style="margin-top:1.5rem;">
-      <label>Name shown to family</label>
-      <div class="inline-form" style="margin-bottom:0;">
-        <input type="text" id="profile-name-input" maxlength="40" placeholder="e.g. Grandma, Dad, Sofia..." />
-        <button class="btn btn-primary" onclick="saveProfileName()">Save</button>
+    <div class="field">
+      <label for="profile-name-input">Name shown to family</label>
+      <div class="inline-form">
+        <input type="text" id="profile-name-input" maxlength="40" />
+        <button class="btn btn-main" onclick="saveProfileName()">Save</button>
       </div>
     </div>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeModal('profile-modal')">Done</button>
-    </div>
   </div>
-</div>
+</dialog>
 
-<!-- Image Viewer -->
-<div class="modal-overlay" id="image-modal" style="display:none;" onclick="closeModalIfOutside(event, 'image-modal')">
-  <div class="modal image-modal">
-    <button class="modal-close" aria-label="Close" title="Close" onclick="closeModal('image-modal')">×</button>
+<!-- Whole picture -->
+<dialog id="image-modal" aria-label="Whole picture" onclick="closeModalIfOutside(event, 'image-modal')">
+  <div class="modal">
+    <button class="modal-close" aria-label="Close" onclick="closeModal('image-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     <img id="image-modal-img" alt="">
   </div>
-</div>
+</dialog>
 
-<!-- Settings Dialog -->
-<div class="modal-overlay" id="settings-modal" style="display:none;" onclick="closeModalIfOutside(event, 'settings-modal')">
-  <div class="modal" style="max-width:420px;">
-    <button class="modal-close" aria-label="Close" title="Close" onclick="closeModal('settings-modal')">×</button>
-    <h3>Settings</h3>
-    <div class="form-group">
+<!-- Settings -->
+<dialog id="settings-modal" aria-labelledby="settings-title" onclick="closeModalIfOutside(event, 'settings-modal')">
+  <div class="modal">
+    <button class="modal-close" aria-label="Close" onclick="closeModal('settings-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 id="settings-title">Settings</h2>
+    <div class="field">
       <label for="settings-theme">Appearance</label>
       <select id="settings-theme" onchange="setTheme(this.value)">
         <option value="light">Light</option>
@@ -1258,41 +703,38 @@
         <option value="system">Match this device</option>
       </select>
     </div>
-    <div class="form-group">
-      <label class="settings-check"><input type="checkbox" id="settings-colorblind" onchange="setColorBlind(this.checked)"> Color blind mode</label>
-      <p class="settings-hint">Uses easier-to-tell priority colors and writes the priority on each card.</p>
-    </div>
-    <p class="settings-hint">Saved on this device only.</p>
+    <label class="check-row"><input type="checkbox" id="settings-colorblind" onchange="setColorBlind(this.checked)">Show priority in words</label>
+    <p class="hint">Adds High, Medium or Low next to the hearts.</p>
+    <p class="hint" style="margin-top:16px;">These are saved on this device only.</p>
   </div>
-</div>
+</dialog>
 
-<!-- Received Dialog -->
-<div class="modal-overlay" id="received-modal" style="display:none;" onclick="closeModalIfOutside(event, 'received-modal')">
-  <div class="modal" style="max-width:420px;">
-    <button class="modal-close" aria-label="Close" title="Close" onclick="closeModal('received-modal')">×</button>
-    <h3>How many have you received?</h3>
-    <p id="received-name" style="font-size:0.88rem;color:var(--ink-soft);margin-bottom:0.75rem;"></p>
-    <div class="form-group"><select id="received-qty" aria-label="How many received"></select></div>
+<!-- Received -->
+<dialog id="received-modal" aria-labelledby="received-title" onclick="closeModalIfOutside(event, 'received-modal')">
+  <div class="modal">
+    <h2 id="received-title">How many have you received?</h2>
+    <p id="received-name" style="margin-bottom:12px;"></p>
+    <div class="field"><select id="received-qty" aria-label="How many received"></select></div>
     <div class="modal-actions">
-      <button class="btn" onclick="closeModal('received-modal')">Cancel</button>
-      <button class="btn btn-accent" onclick="saveReceivedQty()">Save</button>
+      <button class="btn btn-quiet" onclick="closeModal('received-modal')">Cancel</button>
+      <button class="btn btn-main" onclick="saveReceivedQty()">Save</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<!-- Confirm Dialog -->
-<div class="modal-overlay" id="confirm-modal" style="display:none;z-index:250;">
-  <div class="modal" style="max-width:420px;">
-    <p id="confirm-message" style="font-size:0.92rem;line-height:1.5;"></p>
+<!-- Confirm -->
+<dialog id="confirm-modal" aria-labelledby="confirm-message">
+  <div class="modal">
+    <p id="confirm-message"></p>
     <div class="modal-actions">
-      <button class="btn" id="confirm-cancel">Cancel</button>
-      <button class="btn btn-accent" id="confirm-ok">Confirm</button>
+      <button class="btn btn-quiet" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-main" id="confirm-ok"></button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Toast -->
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <script>
   // ── Startup watchdog ── modules don't load from file:// and a missing config.js stops the
@@ -1336,13 +778,14 @@
   let wishes = [];
   let claims = {};            // wishId -> [{ uid, qty }] (never loaded for own wishes)
   let items = [];             // your private To buy list, the same in every Group
-  let currentView = 'all';    // 'all' | 'mine' | 'claimed' | 'person' | 'buy'
+  let currentView = 'all';    // 'buy' | 'all' | 'claimed', in the order of the tabs
   let unclaimedOnly = true;
   let currentPriority = null; // 'high' | 'medium' | 'low' | null
   let showReceived = false;   // on its own: replaces the other filters while on
-  let filterPersonUid = null;
-  let selecting = false;      // choosing cards to move between My wishlist and To buy
+  let filterPersonUid = null; // only this person's wishes
+  let selecting = false;      // choosing which to move between your wishes and To buy
   let selected = new Set();   // their ids
+  let viewingId = null;       // the wish or item last opened
   let editingId = null;
   let formIsItem = false;     // the add/edit form is for the To buy list, not a wish
   let pendingInvite = null;   // { code, groupId, groupName }
@@ -1393,14 +836,14 @@
     });
     const subtitles = {
       loading: 'Loading your wishlists...',
-      config: "Almost there — this copy of the app isn't connected to Firebase yet.",
+      config: "Almost there. This copy of the app isn't connected to Firebase yet.",
       signin: sessionRecall('fw_invite')
-        ? "You've been invited to a Group! Sign in to join."
-        : "A shared space for your family to manage wishlists — gifts are a surprise, but picking them doesn't have to be.",
+        ? "You've been invited to a group! Sign in to join."
+        : "A shared place for your family's wishes, where the gifts stay a surprise.",
       join: "You've been invited to join",
       nogroup: isAdmin
-        ? "You're not in a Group yet. Create one, or enter an invite code."
-        : "You're not in a Group yet. Ask for an invite link, or enter your invite code below."
+        ? "You're not in a group yet. Enter an invite code, or start one."
+        : "You're not in a group yet. Ask for an invite link, or enter your invite code."
     };
     if (subtitles[mode]) document.getElementById('setup-subtitle').textContent = subtitles[mode];
   }
@@ -1484,6 +927,7 @@
   function handleSignedOut() {
     stopAllListeners();
     user = null; isAdmin = false;
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
     groups = []; groupsLoaded = false;
     currentGroupId = null; members = {}; wishes = []; claims = {}; items = [];
     pendingInvite = null; awaitingGroupId = null;
@@ -1525,7 +969,7 @@
         awaitingGroupId = null; pendingInvite = null;
         selectGroup(gid);
         showScreen('app');
-        resetBtn('join-btn', 'Join Group →');
+        resetBtn('join-btn', 'Join group');
         return;
       }
       if (!groupsLoaded) {
@@ -1536,7 +980,7 @@
       }
     }, function(e) {
       console.error('Groups listener failed:', e);
-      showToast('Could not load your Groups.');
+      showToast('Could not load your groups.');
     });
   }
 
@@ -1570,11 +1014,13 @@
   function selectGroup(gid) {
     stopGroupListeners();
     currentGroupId = gid;
+    filterPersonUid = null;
     members = {}; wishes = []; claims = {};
     document.getElementById('gift-notices').innerHTML = '';
     if (!gid) return;
     store('fw_group', gid);
     renderGroupSelect();
+    closeModal('wish-view');
     setView('all');
     document.getElementById('items-grid').innerHTML =
       '<div class="loading-row"><span class="spinner"></span> Loading wishes...</div>';
@@ -1682,7 +1128,7 @@
 
   function showJoinModal() {
     document.getElementById('join-modal-code').value = '';
-    document.getElementById('join-modal').style.display = 'flex';
+    openModal('join-modal');
     document.getElementById('join-modal-code').focus();
   }
 
@@ -1716,7 +1162,7 @@
       console.error('Join failed:', e);
       awaitingGroupId = null;
       showToast('Could not join. The invite code may have been replaced.');
-      resetBtn('join-btn', 'Join Group →');
+      resetBtn('join-btn', 'Join group');
     }
   }
 
@@ -1729,7 +1175,7 @@
   async function leaveGroup() {
     const g = currentGroup();
     if (!g) return;
-    if (!await askConfirm('Leave "' + g.name + '"? Your wishes in this Group will be deleted, and you will need a new invite to rejoin.')) return;
+    if (!await askConfirm('Leave "' + g.name + '"? Your wishes in this group will be deleted, and you will need a new invite to rejoin.', 'Leave')) return;
     const gid = g.id;
     const ops = [];
     wishes.filter(w => w.ownerUid === user.uid).forEach(function(w) {
@@ -1749,7 +1195,7 @@
       showToast('You left ' + g.name);
     } catch (e) {
       console.error('Leave failed:', e);
-      showToast('Could not leave the Group. Try again.');
+      showToast('Could not leave the group. Try again.');
     }
   }
 
@@ -1758,7 +1204,7 @@
     if (!isAdmin) return;
     const input = document.getElementById(inputId);
     const name = input.value.trim().slice(0, 60);
-    if (!name) { showToast('Please enter a Group name'); return; }
+    if (!name) { showToast('Please enter a group name'); return; }
     const ref = doc(collection(fb.db, 'groups'));
     const code = newInviteCode();
     try {
@@ -1778,19 +1224,19 @@
       if (isOpen('admin-modal')) refreshAdmin();
     } catch (e) {
       console.error('Create Group failed:', e);
-      showToast('Could not create the Group.');
+      showToast('Could not create the group.');
     }
   }
 
   function openAdmin() {
     if (!isAdmin) return;
-    document.getElementById('admin-modal').style.display = 'flex';
+    openModal('admin-modal');
     refreshAdmin();
   }
 
   async function refreshAdmin() {
     const box = document.getElementById('admin-groups');
-    box.innerHTML = '<div class="loading-row" style="padding:1rem 0;"><span class="spinner"></span> Loading Groups...</div>';
+    box.innerHTML = '<div class="loading-row" style="padding:16px 0;"><span class="spinner"></span> Loading groups...</div>';
     try {
       const [groupSnap, inviteSnap] = await Promise.all([
         getDocs(collection(fb.db, 'groups')),
@@ -1811,40 +1257,38 @@
       renderAdmin();
     } catch (e) {
       console.error('Load Groups failed:', e);
-      box.innerHTML = '<div class="empty-state" style="padding:1rem;"><p>Could not load Groups.</p></div>';
+      box.innerHTML = '<div class="empty-state" style="padding:16px;"><p>Could not load groups.</p></div>';
     }
   }
 
   function renderAdmin() {
     const box = document.getElementById('admin-groups');
     if (!adminGroups.length) {
-      box.innerHTML = '<div class="empty-state" style="padding:1rem;"><h3>No Groups yet</h3><p>Create your first one above.</p></div>';
+      box.innerHTML = '<div class="empty-state" style="padding:16px;"><h2>No groups yet</h2><p>Create your first one above.</p></div>';
       return;
     }
     box.innerHTML = adminGroups.map(g => `
       <div class="admin-group">
-        <div class="admin-group-head">
-          <strong>${esc(g.name)}</strong>
-          <span>
-            <button class="btn btn-sm btn-ghost" onclick="clearClaims('${g.id}')">Clear claims</button>
-            <button class="btn btn-sm btn-ghost" style="color:var(--accent)" onclick="deleteGroup('${g.id}')">Delete Group</button>
-          </span>
-        </div>
+        <h3>${esc(g.name)}</h3>
         <div class="admin-row">
-          <span class="admin-label">Invite</span>
+          <span class="admin-label">Invite code</span>
           ${g.code
             ? `<code class="invite-code">${esc(g.code)}</code>
-               <button class="btn btn-sm" onclick="copyInvite('${g.code}', true)">🔗 Copy link</button>
-               <button class="btn btn-sm" onclick="copyInvite('${g.code}', false)">Copy code</button>`
-            : `<span class="own-item-badge">No active code</span>`}
-          <button class="btn btn-sm btn-ghost" onclick="rotateInvite('${g.id}')">${g.code ? 'New code' : 'Make code'}</button>
+               <button class="btn" onclick="copyInvite('${g.code}', true)">Copy link</button>
+               <button class="btn" onclick="copyInvite('${g.code}', false)">Copy code</button>`
+            : '<span>None</span>'}
+          <button class="btn btn-quiet" onclick="rotateInvite('${g.id}')">${g.code ? 'New code' : 'Make code'}</button>
         </div>
         <div class="admin-row">
           <span class="admin-label">Members (${g.members.length})</span>
           ${g.members.map(m => `
             <span class="member-chip">${esc(m.name)}${m.uid === user.uid ? ' (you)' : ''}
-              <button title="Remove from Group" onclick="removeMember('${g.id}', '${m.uid}')">×</button>
-            </span>`).join('') || '<span class="own-item-badge">Nobody yet</span>'}
+              <button aria-label="Remove ${esc(m.name)}" title="Remove from group" onclick="removeMember('${g.id}', '${m.uid}')">${icon('x')}</button>
+            </span>`).join('') || '<span>Nobody yet</span>'}
+        </div>
+        <div class="admin-row">
+          <button class="btn btn-quiet" onclick="clearClaims('${g.id}')">Clear claims</button>
+          <button class="btn btn-danger" onclick="deleteGroup('${g.id}')">Delete group</button>
         </div>
       </div>`).join('');
   }
@@ -1859,7 +1303,7 @@
   async function rotateInvite(gid) {
     const g = adminGroups.find(x => x.id === gid);
     if (!g) return;
-    if (g.code && !await askConfirm('Replace the invite code for "' + g.name + '"? The old code and link stop working. People already in the Group stay.')) return;
+    if (g.code && !await askConfirm('Replace the invite code for "' + g.name + '"? The old code and link stop working. People already in the group stay.', 'Replace code')) return;
     try {
       const batch = writeBatch(fb.db);
       const code = replaceInvite(batch, g);
@@ -1876,7 +1320,7 @@
     const g = adminGroups.find(x => x.id === gid);
     const m = g && g.members.find(x => x.uid === uid);
     if (!g || !m) return;
-    if (!await askConfirm('Remove ' + m.name + ' from "' + g.name + '"? Their wishes in this Group will be deleted, and the invite code will be replaced so they can\'t rejoin.')) return;
+    if (!await askConfirm('Remove ' + m.name + ' from "' + g.name + '"? Their wishes in this group will be deleted, and the invite code will be replaced so they can\'t rejoin.', 'Remove')) return;
     try {
       const theirWishes = await getDocs(query(wishesCol(gid), where('ownerUid', '==', uid)));
       const ops = [];
@@ -1901,7 +1345,7 @@
   async function deleteGroup(gid) {
     const g = adminGroups.find(x => x.id === gid);
     if (!g) return;
-    if (!await askConfirm('Delete "' + g.name + '" and every wish in it? This cannot be undone.')) return;
+    if (!await askConfirm('Delete "' + g.name + '" and every wish in it? This cannot be undone.', 'Delete group')) return;
     try {
       const [wishSnap, memberSnap] = await Promise.all([getDocs(wishesCol(gid)), getDocs(membersCol(gid))]);
       const ops = [];
@@ -1917,7 +1361,7 @@
       refreshAdmin();
     } catch (e) {
       console.error('Delete Group failed:', e);
-      showToast('Could not finish deleting the Group. Try again.');
+      showToast('Could not finish deleting the group. Try again.');
     }
   }
 
@@ -1925,7 +1369,7 @@
   async function clearClaims(gid) {
     const g = adminGroups.find(x => x.id === gid);
     if (!g) return;
-    if (!await askConfirm('Clear every claim in "' + g.name + '"? Wishes stay, but all gifts become unclaimed. This cannot be undone.')) return;
+    if (!await askConfirm('Clear every claim in "' + g.name + '"? Wishes stay, but all gifts become unclaimed. This cannot be undone.', 'Clear claims')) return;
     try {
       const wishSnap = await getDocs(wishesCol(gid));
       const ops = [];
@@ -1941,7 +1385,7 @@
   // Saves Groups, member names, and wishes to a file. Claims are left out, so the file
   // can't spoil anyone's surprise.
   async function exportBackup() {
-    if (!adminGroups.length) { showToast('No Groups loaded yet. Try again in a moment.'); return; }
+    if (!adminGroups.length) { showToast('No groups loaded yet. Try again in a moment.'); return; }
     try {
       const data = await Promise.all(adminGroups.map(async function(g) {
         const wishSnap = await getDocs(wishesCol(g.id));
@@ -1991,19 +1435,27 @@
   // ── Motion ── shows what moved after a redraw. It never delays one, and a new one takes over
   // from wherever things are on screen.
   const motionOff = matchMedia('(prefers-reduced-motion: reduce)');
-  const MOTION = { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const MOTION = { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' };
 
   // Runs change(), then moves each element (matched by id) from its old place to its new one.
   function glide(getEls, change, { resize = false } = {}) {
     const first = new Map([...getEls()].map(el => [el.id, el.getBoundingClientRect()]).filter(([, box]) => box.width));
     change();
-    if (motionOff.matches || !first.size) return;   // nothing was showing, as when the page loads
+    if (!first.size) return;   // nothing was showing, as when the page loads
     const seen = box => box.bottom > 0 && box.top < innerHeight;
-    [...getEls()].map(el => [el, first.get(el.id), el.getBoundingClientRect()]).forEach(function([el, a, b]) {
-      if (!seen(b) && !(a && seen(a))) return;
-      if (!a) { el.animate({ opacity: [0, getComputedStyle(el).opacity] }, MOTION); return; }
-      const x = a.left + a.width / 2 - b.left - b.width / 2;
-      const y = a.top + a.height / 2 - b.top - b.height / 2;
+    const boxes = new Map([...getEls()].map(el => [el, el.getBoundingClientRect()]));
+    boxes.forEach(function(b, el) {
+      const a = first.get(el.id);
+      if (!b.width || !seen(b) && !(a && seen(a))) return;
+      const pop = el.matches('.g') && !motionOff.matches;
+      if (!a) { el.animate({ opacity: [0, 1], ...(pop && { scale: [.8, 1] }) }, MOTION); return; }
+      if (motionOff.matches) return;
+      // A panel keeps its top edge, and a wish inside it travels only the part the panel doesn't.
+      const isPanel = el.matches('.grp');
+      const panel = !isPanel && el.closest('.grp');
+      const p = panel && first.get(panel.id), q = p && boxes.get(panel);
+      const x = a.left + a.width / 2 - b.left - b.width / 2 - (p ? p.left + p.width / 2 - q.left - q.width / 2 : 0);
+      const y = (isPanel ? a.top - b.top : a.top + a.height / 2 - b.top - b.height / 2) - (p ? p.top - q.top : 0);
       const scaled = resize && (a.width !== b.width || a.height !== b.height);
       if (!x && !y && !scaled) return;
       const frames = { translate: [`${x}px ${y}px`, '0px 0px'] };
@@ -2012,12 +1464,11 @@
     });
   }
 
-  // direction: 1 when heading down the side menu, -1 when heading up.
+  // direction: 1 when heading to a tab on the right, -1 to the left.
   function slide(panel, direction, change) {
     change();
     panel.getAnimations().forEach(a => a.cancel());
-    if (motionOff.matches) return;
-    panel.animate({ translate: [`${direction * 24}px 0`, '0px 0'], opacity: [0, 1] }, MOTION);
+    panel.animate({ opacity: [0, 1], ...(!motionOff.matches && { translate: [`${direction * 24}px 0`, '0px 0'] }) }, MOTION);
   }
 
   // ── Rendering ──
@@ -2072,9 +1523,8 @@
     let list = showReceived ? shownWishes().filter(w => receivedQty(w) > 0)
       : showAll ? [...activeWishes(), ...shownWishes().filter(fullyReceived)]
       : activeWishes();
-    if (currentView === 'mine') list = list.filter(w => w.ownerUid === user.uid);
     if (currentView === 'claimed') list = list.filter(w => myClaimQty(w) > 0);
-    if (currentView === 'person' && filterPersonUid) list = list.filter(w => w.ownerUid === filterPersonUid);
+    if (filterPersonUid) list = list.filter(w => w.ownerUid === filterPersonUid);
     if (showReceived) return list;
     if (currentPriority) list = list.filter(w => w.priority === currentPriority);
     // Unclaimed also keeps anything you're gifting, even once none are left.
@@ -2115,8 +1565,8 @@
     Object.keys(gifts).forEach(function(wid) {
       if (wishes.some(w => w.id === wid)) return;
       box.insertAdjacentHTML('beforeend', `<div class="gift-notice">
-        <span>"${esc(gifts[wid])}", which you were gifting, was removed from the list.</span>
-        <button class="modal-close" aria-label="Dismiss" title="Dismiss" onclick="this.parentElement.remove()">×</button>
+        <span>"${esc(gifts[wid])}", which you were giving, was removed from the list.</span>
+        <button class="btn btn-quiet" onclick="this.parentElement.remove()">Dismiss</button>
       </div>`);
       delete gifts[wid];
     });
@@ -2133,99 +1583,152 @@
 
   function renderAll() {
     if (!currentGroupId) return;
+    // Someone who left can't stay chosen, and you are never in your own Giving list.
+    if (filterPersonUid && (!members[filterPersonUid] || currentView === 'claimed' && filterPersonUid === user.uid)) filterPersonUid = null;
     const buying = currentView === 'buy';
-    document.getElementById('add-btn').textContent = buying ? '+ Add an item' : '+ Add a wish';
-    document.querySelector('[data-filter="unclaimed"]').textContent = buying ? 'To buy' : 'Unclaimed';
-    document.querySelector('[data-filter="received"]').textContent = buying ? 'Bought' : 'Received';
+    const add = document.getElementById('add-btn');
+    add.lastElementChild.textContent = buying ? 'Add an item' : 'Add a wish';
+    add.setAttribute('aria-label', add.textContent.trim());
+    document.querySelector('[data-filter="unclaimed"] span').textContent = { buy: 'To buy', all: 'Available', claimed: 'To give' }[currentView];
+    document.querySelector('[data-filter="received"] span').textContent = buying ? 'Bought' : 'Received';
     rememberGifts();
-    renderSidebar();
+    renderTabs();
+    renderPeople();
     renderGrid();
-    renderCounts();
-    const myName = members[user.uid] ? members[user.uid].name : (user.displayName || user.email || '');
-    document.getElementById('header-user').textContent = myName;
-    document.getElementById('header-avatar').innerHTML = avatarHTML(myName, myPhoto(), 24);
+    renderView();
+    const name = myName();
+    document.getElementById('header-user').textContent = name;
+    setHTML('header-avatar', avatarHTML(name, myPhoto(), colorOf(user.uid)));
     if (isOpen('profile-modal')) renderProfile();
   }
 
-  // The Group menu: your Groups (✓ on the current one), then joining, then admin tools.
+  // Leaves the page alone when nothing changed, so a menu being used or a picture isn't redrawn.
+  const drawn = {};
+  function setHTML(id, html) {
+    if (drawn[id] === html) return;
+    drawn[id] = html;
+    keepFocus(() => { document.getElementById(id).innerHTML = html; });
+  }
+
+  // Redrawing drops the keyboard's place, so put it back.
+  function keepFocus(change) {
+    const id = document.activeElement.id;
+    change();
+    if (id && document.activeElement === document.body) document.getElementById(id)?.focus({ preventScroll: true });
+  }
+
+  function icon(name, className = '') {
+    return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
   function renderGroupSelect() {
-    const current = currentGroup();
-    document.getElementById('group-current').textContent = current ? current.name : 'Groups';
-    document.getElementById('group-menu-list').innerHTML =
-      groups.map(g => `<button role="menuitemradio" aria-checked="${g.id === currentGroupId}" onclick="pickGroup('${g.id}')">`
-        + `<span class="check">${g.id === currentGroupId ? '✓' : ''}</span>${esc(g.name)}</button>`).join('')
-      + '<div class="menu-divider"></div>'
-      + '<button role="menuitem" onclick="closeMenus(); showJoinModal()"><span class="check"></span>+ Join with code…</button>'
-      + (isAdmin ? '<button role="menuitem" onclick="closeMenus(); openAdmin()"><span class="check"></span>⚙ Manage Groups</button>' : '');
+    document.getElementById('group-menu-list').innerHTML = groups.map(g =>
+      `<button class="group-name" ${g.id === currentGroupId ? 'aria-current="true"' : ''} onclick="pickGroup('${g.id}')">${esc(g.name)}${g.id === currentGroupId ? icon('check', 'check') : ''}</button>`).join('');
+    document.getElementById('manage-groups').style.display = isAdmin ? '' : 'none';
   }
 
   function emptyMessage() {
+    const add = label => `<button class="btn btn-main" onclick="showAddModal()">${label}</button>`;
+    const all = `<button class="btn" onclick="showEverything()">Show everything</button>`;
     if (currentView === 'buy') {
-      if (showReceived) return ['Nothing bought yet', 'Tick Bought on something and it moves here.'];
-      if (items.some(i => !i.bought)) return ['Nothing matches', 'Try a different filter, or choose All.'];
-      return ['Nothing to buy', 'Only you can see this list.', '<button class="btn btn-accent" onclick="showAddModal()">+ Add an item</button>'];
+      if (showReceived) return ['Nothing bought yet', 'Tick something off and it moves here.', all];
+      if (items.some(i => !i.bought)) return ['Nothing matches', 'Try another filter, or show everything.', all];
+      return ['Nothing to buy', 'Only you can see this list.', add('Add an item')];
     }
     const active = activeWishes();
-    const addBtn = `<button class="btn btn-accent" onclick="showAddModal()">+ Add a wish</button>`;
-    if (showReceived) return ['Nothing received yet', 'Mark your wish Received when it arrives, and it moves here.'];
-    if (currentView === 'mine' && !active.some(w => w.ownerUid === user.uid)) return ["You haven't added any wishes yet", 'Add your first one to get started.', addBtn];
-    if (currentView === 'claimed' && !active.some(w => myClaimQty(w) > 0)) return ["You're not gifting anything yet", "Pick something from Everyone's list.",
-      `<button class="btn" onclick="setView('all')">Browse Everyone's list</button>`];
-    if (!active.length) return ['Nothing here yet', 'Add the first wish to get started.', addBtn];
-    if (currentView === 'person' && !active.some(w => w.ownerUid === filterPersonUid)) return ['No wishes here yet', "This person hasn't added anything."];
-    if (unclaimedOnly && !currentPriority) return ["Everything's been claimed", 'Choose All to see every wish.'];
-    return ['No wishes match', 'Try a different filter, or choose All.'];
+    if (showReceived) return ['Nothing received yet', 'Wishes that have arrived show up here.', all];
+    if (currentView === 'claimed' && !active.some(w => myClaimQty(w) > 0)) return ["You're not giving anything yet", 'Pick something from Wishes.',
+      `<button class="btn btn-main" onclick="setView('all')">See wishes</button>`];
+    if (!active.length) return ['No wishes yet', 'Add the first one to get started.', add('Add a wish')];
+    if (filterPersonUid && !active.some(w => w.ownerUid === filterPersonUid)) return filterPersonUid === user.uid
+      ? ["You haven't added any wishes yet", 'Add your first one to get started.', add('Add a wish')]
+      : ['No wishes here yet', esc(memberName(filterPersonUid)) + " hasn't added anything.", all];
+    if (unclaimedOnly && !currentPriority) return ['Everything is taken', 'Someone is already giving each of these.', all];
+    return ['Nothing matches', 'Try another filter, or show everything.', all];
   }
 
   // Another list slides in; the same list with something added, gone or reordered glides.
   let shown = {};
   function renderGrid() {
     renderSelectBar();
+    renderSummary();
     const grid = document.getElementById('items-grid');
     const before = shown;
     shown = {
       gid: currentGroupId,
-      list: currentView + filterPersonUid,
-      place: [...document.querySelectorAll('.sidebar-item')].findIndex(el => el.classList.contains('active')),
-      // Claims arrive one by one as a Group opens, and the cards shouldn't shuffle meanwhile.
+      view: currentView,
+      place: TABS.indexOf(currentView),
+      // Claims arrive one by one as a Group opens, and the wishes shouldn't shuffle meanwhile.
       settled: wishes.every(w => w.ownerUid === user.uid || claims[w.id])
     };
-    if (before.gid === shown.gid && before.list !== shown.list) slide(grid, shown.place > before.place ? 1 : -1, drawGrid);
-    else if (before.settled && shown.settled) glide(() => grid.querySelectorAll('.wish-card'), drawGrid);
+    if (before.gid === shown.gid && before.view !== shown.view) slide(grid, shown.place > before.place ? 1 : -1, drawGrid);
+    else if (before.settled && shown.settled) glide(() => grid.querySelectorAll('.grp, .it, .g'), drawGrid);
     else drawGrid();
   }
 
-  function drawGrid() {
-    const grid = document.getElementById('items-grid');
+  function shownList() {
     const list = currentView === 'buy' ? getFilteredItems() : getFilteredWishes();
-    if (!list.length) {
-      const [title, hint, action] = emptyMessage();
-      grid.innerHTML = `<div class="empty-state"><h3>${title}</h3><p>${hint}</p>${action || ''}</div>`;
-      return;
-    }
-    grid.innerHTML = list.map(currentView === 'buy' ? renderItem : renderCard).join('');
+    return selecting ? list.filter(canMove) : list;
   }
 
-  function priorityColor(p) {
-    return p === 'high' ? 'priority-high' : p === 'medium' ? 'priority-medium' : 'priority-low';
+  // One panel per person: yours first, then the family by name.
+  function drawGrid() {
+    const list = shownList();
+    const grid = document.getElementById('items-grid');
+    const owner = x => currentView === 'buy' ? user.uid : x.ownerUid;
+    const people = [...new Set(list.map(owner))]
+      .sort((a, b) => (b === user.uid) - (a === user.uid) || memberName(a).localeCompare(memberName(b)));
+    const panels = people.map(uid => ({ uid, list: list.filter(x => owner(x) === uid) }));
+    // On a wide screen, two short lists in a row share it.
+    const short = p => p && p.uid !== user.uid && p.list.length < 5;
+    for (let i = 0; i < panels.length; i++) if (short(panels[i]) && short(panels[i + 1])) { panels[i].half = panels[++i].half = true; }
+    const [title, hint, action] = list.length ? [] : emptyMessage();
+    keepFocus(function() {
+      grid.innerHTML = panels.map(renderPanel).join('')
+        || `<div class="empty-state"><h2>${title}</h2><p>${hint}</p>${action}</div>`;
+    });
+    grid.classList.toggle('selecting', selecting);
+  }
+
+  function renderPanel({ uid, list, half }) {
+    const mine = uid === user.uid;
+    const name = memberName(uid);
+    const buying = currentView === 'buy';
+    const title = buying ? 'Your list' : mine ? 'Your wishes' : esc(name) + "'s wishes";
+    const total = currentView === 'claimed' ? spend(list, myClaimQty) : '';
+    const about = total ? total + ' in all' : list.length + (list.length === 1 ? ' thing' : ' things');
+    const move = mine && !selecting && list.some(canMove) ? '<button class="btn" id="select-btn" onclick="toggleSelecting()">Move</button>' : '';
+    return `<section class="grp ${half ? 'half' : ''}" id="grp-${uid}" data-c="${colorOf(uid)}">
+        <div class="who"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
+        <div class="grid">${list.map(renderTile).join('')}</div>
+      </section>`;
+  }
+
+  // What these cost together, or '' if none has a price.
+  function spend(list, qty) {
+    const priced = list.filter(x => !isNaN(priceAmount(x.price)));
+    const total = priced.reduce((sum, x) => sum + priceAmount(x.price) * qty(x), 0);
+    return priced.length ? displayPrice(String(Math.round(total * 100) / 100)) : '';
+  }
+
+  // Each person's color comes from the order they joined, so it stays theirs and is the same for everyone.
+  function colorOf(uid) {
+    const order = Object.keys(members).sort((a, b) => millis(members[a].joinedAt) - millis(members[b].joinedAt) || (a < b ? -1 : 1));
+    return Math.max(0, order.indexOf(uid)) % 6;
   }
 
   function priorityName(p) { return p === 'high' ? 'High' : p === 'medium' ? 'Medium' : 'Low'; }
 
-  function avatarColor(name) {
-    const colors = ['#FDA4AF','#86EFAC','#7DD3FC','#FDE68A','#C4B5FD','#FDBA74','#6EE7B7'];
-    let h = 0; for (let c of name) h = (h * 31 + c.charCodeAt(0)) % colors.length;
-    return colors[h];
+  function heartsHTML(priority) {
+    const n = 3 - PRIORITY_RANK[priority];
+    return `<span class="hearts" aria-hidden="true">${[1, 2, 3].map(i => icon('heart', i <= n ? 'on' : '')).join('')}</span>`;
   }
-  function initials(name) { return name.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2); }
 
-  // Initials in the person's colour, with their picture (if any) laid over the top. If the
-  // picture fails to load it hides itself and the initials show through.
-  function avatarHTML(name, photo, size) {
-    const col = avatarColor(name);
+  // The initial in the person's color, with their picture (if any) laid over the top. If the
+  // picture fails to load it removes itself and the initial shows through.
+  function avatarHTML(name, photo, color) {
     const src = safePhoto(photo);
-    return `<span class="avatar" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.32)}px;background:${col}20;color:${col};">`
-      + esc(initials(name))
+    return `<span class="avatar" data-c="${color}" aria-hidden="true">${esc([...name.trim()][0] || '?').toUpperCase()}`
       + (src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : '')
       + '</span>';
   }
@@ -2234,129 +1737,136 @@
     return /^https?:\/\//i.test(url || '') ? url : '';
   }
 
-  function thumbHTML(w, placeholder) {
-    return `<span class="wish-thumb"><span class="wish-thumb-empty">${placeholder}</span>${w.image ? `<button class="wish-thumb-zoom" aria-label="View larger image" title="View larger image" onclick="showImage('${w.id}')"><img src="${esc(imageSrc(w.image))}" alt="" loading="lazy" onerror="this.parentElement.remove()"></button>` : ''}</span>`;
+  function picHTML(x) {
+    return icon(currentView === 'buy' ? 'shopping-cart' : 'gift')
+      + (x.image ? `<img src="${esc(imageSrc(x.image))}" alt="" loading="lazy" onerror="this.remove()">` : '');
   }
 
-  function titleHTML(w) {
-    const link = safeLink(w.link);
-    return `<div class="wish-card-title" title="${esc(w.name)}">${link
-      ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(w.name)}</a>`
-      : esc(w.name)}</div>`;
+  // The line under a wish: where it stands, or how many are wanted. Your own wishes never say
+  // that someone is giving them.
+  function statusOf(x) {
+    const count = wishCount(x);
+    if (currentView === 'buy') return x.bought ? 'Bought' : count > 1 ? '× ' + count : '';
+    if (fullyReceived(x)) return 'Received';
+    if (x.ownerUid === user.uid) return receivedQty(x) ? receivedQty(x) + ' of ' + count + ' received' : count > 1 ? 'Wants ' + count : '';
+    if (x.moved) return 'Off their list now';
+    if (myClaimQty(x)) return count > 1 ? 'Giving ' + myClaimQty(x) + ' of ' + count : '';
+    if (!remainingQty(x)) return "Someone's giving this";
+    return count > 1 ? remainingQty(x) + ' left' : '';
   }
 
-  function selectClass(x) {
-    return selecting && canMove(x) && selected.has(x.id) ? 'selected' : '';
-  }
-  function selectHTML(x) {
-    return `<label class="bought-check buy-check select-check"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${selected.has(x.id) ? 'checked' : ''} onchange="selectCard('${x.id}', this.checked)"> Select</label>`;
+  function isOff(x) {
+    return currentView === 'buy' ? x.bought : fullyReceived(x) || x.ownerUid !== user.uid && !myClaimQty(x) && !remainingQty(x);
   }
 
-  // Edit and Delete: side by side on a computer, behind ⋯ on a phone.
-  function cardMenuHTML(name, buttons) {
-    return buttons && `<div class="menu card-menu">
-            <button class="btn btn-ghost card-more" aria-label="More for ${esc(name)}" aria-expanded="false" onclick="toggleMenu(event)">⋯</button>
-            <div class="menu-list">${buttons}</div>
-          </div>`;
+  function renderTile(x) {
+    const buying = currentView === 'buy';
+    const giving = !buying && myClaimQty(x) > 0;
+    const status = statusOf(x);
+    const tick = selecting ? ['Select ', selected.has(x.id), 'selectCard']
+      : buying ? ['Bought: ', x.bought, 'setItemBought']
+      : giving && currentView === 'claimed' && !fullyReceived(x) ? ['Bought: ', myClaim(x).bought, 'setBought'] : null;
+    return `<div class="it ${isOff(x) ? 'off' : ''}" id="card-${x.id}">
+          <button class="wish" id="open-${x.id}" onclick="openWish('${x.id}')" ${selecting ? 'tabindex="-1"' : ''}>
+            <span class="pic">${picHTML(x)}</span>
+            <b>${esc(x.name)}</b>
+            <span class="meta">${x.price ? `<span>${esc(displayPrice(x.price))}</span>` : ''}${heartsHTML(x.priority)}<span class="sr">${priorityName(x.priority)}</span></span>
+            ${status ? `<span class="tagged">${status}</span>` : ''}
+          </button>
+          ${tick ? `<label class="tick"><input type="checkbox" id="tick-${x.id}" aria-label="${tick[0]}${esc(x.name)}" ${tick[1] ? 'checked' : ''} onchange="${tick[2]}('${x.id}', this.checked)"><span>${icon('check')}</span></label>`
+            : giving ? `<span class="g" id="g-${x.id}" role="img" aria-label="You're giving this" title="You're giving this">${icon('gift')}</span>` : ''}
+        </div>`;
   }
 
-  function renderItem(i) {
-    return `
-      <div class="wish-card ${priorityColor(i.priority)} ${i.bought ? 'bought' : ''} ${selectClass(i)}" id="card-${i.id}">
-        <div class="wish-head">
-          ${thumbHTML(i, '🛒')}
-          <div class="wish-head-text">
-            ${titleHTML(i)}
-            <div class="wish-card-meta" style="margin-top:0.4rem;">
-              <span class="price-tag">${i.price ? esc(displayPrice(i.price)) : '???'}</span>
-              ${wishCount(i) > 1 ? `<span class="tag">× ${wishCount(i)}</span>` : ''}
-              <span class="priority-label">${priorityName(i.priority)}</span>
-            </div>
-          </div>
-        </div>
-        ${i.notes ? `<div class="wish-card-note">${esc(i.notes)}</div>` : ''}
-        <div class="wish-card-actions">
-          ${selecting && canMove(i) ? selectHTML(i) : `<label class="bought-check buy-check"><input type="checkbox" ${i.bought ? 'checked' : ''} onchange="setItemBought('${i.id}', this.checked)"> Bought</label>
-          <span style="flex:1"></span>
-          ${cardMenuHTML(i.name, `<button class="btn-ghost" onclick="closeMenus(); editItem('${i.id}')">Edit</button><button class="btn-ghost btn-delete" onclick="closeMenus(); deleteItem('${i.id}')">Delete</button>`)}`}
-        </div>
-      </div>`;
+  // ── A wish, opened ──
+  // Only from the open list: a moved item keeps its wish's id, which someone could reuse.
+  function findShown(id) { return (currentView === 'buy' ? items : shownWishes()).find(x => x.id === id); }
+
+  function openWish(id) {
+    viewingId = id;
+    const from = document.getElementById('card-' + id).getBoundingClientRect();
+    const view = document.getElementById('wish-view');
+    renderView(true);
+    document.getElementById('view-info').scrollTop = document.getElementById('view-sheet').scrollTop = 0;
+    openModal('wish-view');
+    // It grows out of the wish that was pressed.
+    view.style.transformOrigin = `${from.left + from.width / 2 - (innerWidth - view.offsetWidth) / 2}px ${from.top + from.height / 2 - (innerHeight - view.offsetHeight) / 2}px`;
   }
 
-  function renderCard(w) {
+  // Keeps up while open: someone else may claim it, or its owner may take it down.
+  function renderView(opening) {
+    if (!opening && !isOpen('wish-view')) return;
+    const x = findShown(viewingId);
+    if (!x) { closeModal('wish-view'); return; }
+    document.getElementById('view-sheet').dataset.c = colorOf(x.ownerUid || user.uid);
+    setHTML('view-photo', picHTML(x).replace('loading="lazy"', '')
+      + (x.image ? `<button class="zoom" id="view-zoom" aria-label="See the whole picture" onclick="showImage('${x.id}')"></button>` : ''));
+    setHTML('view-info', x.ownerUid ? wishInfo(x) : itemInfo(x));
+  }
+
+  function infoHTML(x, where, rest, buttons) {
+    const link = safeLink(x.link);
+    return `<div><h2 id="view-name" class="${x.name.length > 45 ? 'long' : ''}">${esc(x.name)}</h2>
+        <p class="meta">${where}${heartsHTML(x.priority)}<span>${priorityName(x.priority)} priority</span></p></div>
+      ${x.price ? `<p class="price">${esc(displayPrice(x.price))}</p>` : ''}
+      ${x.notes ? `<p>${esc(x.notes)}</p>` : ''}
+      ${link ? `<a class="shop" id="view-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">See it in the shop ${icon('external-link')}</a>` : ''}
+      ${rest}
+      <div class="acts">${buttons}</div>`;
+  }
+
+  // The buttons that open something else, or take the wish away, close this first.
+  const leaving = (id, call, label, className = '') =>
+    `<button class="btn ${className}" id="${id}" onclick="closeModal('wish-view'); ${call}">${label}</button>`;
+  const boughtRow = (call, on) =>
+    `<label class="check-row"><input type="checkbox" id="view-bought" ${on ? 'checked' : ''} onchange="${call}">Bought</label>`;
+
+  function itemInfo(i) {
+    const count = wishCount(i);
+    return infoHTML(i, 'On your To buy list',
+      (count > 1 ? `<p>${count} to buy.</p>` : '') + boughtRow(`setItemBought('${i.id}', this.checked)`, i.bought),
+      leaving('view-edit', `editItem('${i.id}')`, 'Edit') + leaving('view-delete', `deleteItem('${i.id}')`, 'Delete', 'btn-danger'));
+  }
+
+  function wishInfo(w) {
     const isOwner = w.ownerUid === user.uid;
+    const owner = esc(memberName(w.ownerUid));
     const count = wishCount(w);
+    const got = receivedQty(w);
+    const received = fullyReceived(w);
     const mine = myClaimQty(w);
     const remaining = remainingQty(w);
-    const qtyOptions = (max, selected) => Array.from({ length: max }, (_, i) =>
-      `<option value="${i + 1}" ${i + 1 === selected ? 'selected' : ''}>${i + 1}</option>`).join('');
+    const max = mine + remaining;
+    const note = text => `<p class="note">${text}</p>`;
+    let rest = '', buttons = '';
 
-    // The selector and button always keep their slots: the selector is greyed out when only
-    // one can be chosen, and both are hidden (still taking up space) when nothing is left.
-    const maxQty = mine + remaining;
-    const qtySelect = `<select class="qty-select" id="qty-${w.id}" aria-label="How many to gift"
-        ${maxQty < 2 ? 'disabled' : ''} ${maxQty ? '' : 'style="visibility:hidden"'}
-        ${mine ? `onchange="claimWish('${w.id}', this.value)"` : ''}>${qtyOptions(Math.max(maxQty, 1), mine || 1)}</select>`;
-    const received = fullyReceived(w);
-    const gotQty = receivedQty(w);
-    const claimBtn = isOwner || received
-      ? ''
-      : mine
-        ? `${qtySelect}<button class="btn btn-sm claim-btn" onclick="unclaimWish('${w.id}')">Unclaim</button>`
-        : `${qtySelect}<button class="btn btn-sm claim-btn" ${remaining ? '' : 'style="visibility:hidden"'} onclick="claimFromSelect('${w.id}')">🎁 I'll gift this</button>`;
+    if (count > 1) rest += `<p>${isOwner ? 'Wants' : owner + ' wants'} ${count}${got && !received ? `, ${got} received` : ''}${!isOwner && !received ? `, ${remaining} left` : ''}.</p>`;
+    if (received) rest += note(count > 1 ? 'All received.' : 'Received.');
+    if (w.moved) rest += `<p>${owner} took this off their wishlist and may buy it themselves.</p>`;
 
-    const editBtn = isOwner && !received
-      ? `<button class="btn-ghost" onclick="closeMenus(); editWish('${w.id}')">Edit</button>`
-      : '';
-    const receivedBtn = isOwner
-      ? `<button class="btn btn-sm btn-ghost" onclick="markReceived('${w.id}')">${received && count === 1 ? 'Not received' : 'Received'}</button>`
-      : '';
-    const deleteBtn = (isOwner || isAdmin)
-      ? `<button class="btn-ghost btn-delete" onclick="closeMenus(); deleteWish('${w.id}')">Delete</button>`
-      : '';
-    // Single wishes need no count; the slot stays so the selector never moves.
-    const countLabel = isOwner ? 'Wants ' + (count - gotQty) : remaining + ' left';
-    const showCount = !received && count > 1 && (isOwner || remaining > 0);
-
-    return `
-      <div class="wish-card ${priorityColor(w.priority)} ${received ? 'received' : !isOwner && !remaining ? 'claimed' : ''} ${mine ? 'gifting' : ''} ${selectClass(w)}" id="card-${w.id}">
-        ${mine ? `<span class="gift-ribbon" title="You're gifting this" aria-label="You're gifting this">🎀</span>` : ''}
-        <span class="wish-owner" title="${esc(memberName(w.ownerUid))}" onclick="showOwnerName('${w.ownerUid}')">${avatarHTML(memberName(w.ownerUid), (members[w.ownerUid] || {}).photoURL, 28)}</span>
-        <div class="wish-head">
-          ${thumbHTML(w, '🎁')}
-          <div class="wish-head-text">
-            ${titleHTML(w)}
-            <div class="wish-card-meta" style="margin-top:0.4rem;">
-              <span class="price-tag">${w.price ? esc(displayPrice(w.price)) : '???'}</span>
-              <span class="priority-label">${priorityName(w.priority)}</span>
-              ${gotQty > 0 && !received ? `<span class="received-label">${gotQty} received</span>` : ''}
-            </div>
-          </div>
-        </div>
-        ${w.notes ? `<div class="wish-card-note">${esc(w.notes)}</div>` : ''}
-        ${w.moved ? `<div class="wish-card-note">${esc(memberName(w.ownerUid))} took this off their wishlist and may buy it themselves.</div>` : ''}
-        ${mine && !received ? `<label class="bought-check"><input type="checkbox" ${myClaim(w).bought ? 'checked' : ''} onchange="setBought('${w.id}', this.checked)"> Bought</label>` : ''}
-        <div class="wish-card-actions">
-          ${selecting && canMove(w) ? selectHTML(w) : `<span class="tag" ${showCount ? '' : 'style="visibility:hidden"'}>${countLabel}</span>
-          ${claimBtn}
-          <span style="flex:1"></span>
-          ${receivedBtn}
-          ${cardMenuHTML(w.name, editBtn + deleteBtn)}`}
-        </div>
-      </div>`;
+    if (isOwner) {
+      if (!received) buttons += leaving('view-edit', `editWish('${w.id}')`, 'Edit');
+      buttons += count > 1 ? leaving('view-received', `markReceived('${w.id}')`, 'Received')
+        : `<button class="btn" id="view-received" onclick="markReceived('${w.id}')">${received ? 'Not received' : 'Received'}</button>`;
+    } else if (!received) {
+      if (mine) rest += note(`You're giving this. ${owner} can't see that.`) + boughtRow(`setBought('${w.id}', this.checked)`, myClaim(w).bought);
+      else if (!remaining) rest += note("Someone's giving this.");
+      if (max > 1) buttons += `<label class="many">How many <select id="qty-${w.id}" ${mine ? `onchange="claimWish('${w.id}', this.value)"` : ''}>${Array.from({ length: max }, (_, i) =>
+        `<option ${i + 1 === (mine || 1) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>`;
+      if (mine) buttons += `<button class="btn btn-line" id="view-give" onclick="unclaimWish('${w.id}')">Changed my mind</button>`;
+      else if (remaining) buttons += `<button class="btn btn-main" id="view-give" onclick="claimFromSelect('${w.id}')">${icon('gift')}I'll give this</button>`;
+    }
+    if (isOwner || isAdmin) buttons += leaving('view-delete', `deleteWish('${w.id}')`, 'Delete', 'btn-danger');
+    return infoHTML(w, isOwner ? 'On your wishlist' : owner + ' would love this', rest, buttons);
   }
 
   function showImage(id) {
-    const w = wishes.concat(items).find(x => x.id === id);
+    const w = findShown(id);
     if (!w || !w.image) return;
     const img = document.getElementById('image-modal-img');
     img.src = imageSrc(w.image);
     img.alt = w.name;
-    document.getElementById('image-modal').style.display = 'flex';
-  }
-
-  function showOwnerName(uid) {
-    showToast(memberName(uid) + "'s Wish");
+    openModal('image-modal');
   }
 
   function claimFromSelect(id) {
@@ -2364,109 +1874,73 @@
     claimWish(id, select ? select.value : 1);
   }
 
-  function renderSidebar() {
-    const nav = document.getElementById('family-nav');
-    const focused = document.activeElement.id;
-    const people = Object.entries(members)
-      .sort((a, b) => a[1].name.localeCompare(b[1].name))
-      .map(function([uid, m]) {
-        const count = activeWishes().filter(w => w.ownerUid === uid).length;
-        return `<button class="sidebar-item ${currentView === 'person' && filterPersonUid === uid ? 'active' : ''}"
-                     id="nav-person-${uid}" onclick="setPersonView('${uid}')">
-          ${avatarHTML(m.name, m.photoURL, 22)}
-          ${esc(m.name)} <span class="count">${count}</span>
-        </button>`;
-      }).join('');
+  const TABS = ['buy', 'all', 'claimed'];
+  function renderTabs() {
     glide(() => document.querySelectorAll('#nav-highlight'), function() {
-      nav.innerHTML = people;
       document.getElementById('nav-highlight')?.remove();
-      document.querySelector('.sidebar-item.active')?.insertAdjacentHTML('afterbegin', '<span id="nav-highlight"></span>');
+      TABS.forEach(function(view) {
+        const tab = document.getElementById('nav-' + view);
+        tab.classList.toggle('active', view === currentView);
+        if (view === currentView) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+      });
+      document.getElementById('nav-' + currentView).insertAdjacentHTML('afterbegin', '<span id="nav-highlight"></span>');
     }, { resize: true });
-    // Redrawing drops the keyboard's place in the list, so put it back.
-    if (focused.startsWith('nav-person-')) document.getElementById(focused)?.focus({ preventScroll: true });
-    document.querySelectorAll('.sidebar-item').forEach(el => el.setAttribute('aria-current', el.classList.contains('active')));
   }
 
-  // "3 gifts · about $120 · 1 to buy", noting any gifts that have no price.
-  function giftSummary() {
-    const mine = activeWishes().filter(w => myClaimQty(w) > 0);
-    if (!mine.length) return "Items you've claimed to gift";
-    const gifts = mine.reduce((sum, w) => sum + myClaimQty(w), 0);
-    const priced = mine.filter(w => !isNaN(priceAmount(w.price)));
-    const total = priced.reduce((sum, w) => sum + priceAmount(w.price) * myClaimQty(w), 0);
-    const unpriced = mine.length - priced.length;
-    const toBuy = mine.filter(w => !myClaim(w).bought).reduce((sum, w) => sum + myClaimQty(w), 0);
-    return gifts + (gifts === 1 ? ' gift' : ' gifts')
-      + (priced.length ? ' · about ' + displayPrice(String(Math.round(total * 100) / 100)) : '')
-      + ' · ' + (toBuy ? toBuy + ' to buy' : 'all bought')
-      + (unpriced ? ' · ' + unpriced + (unpriced === 1 ? ' wish' : ' wishes') + ' with no price' : '');
+  // Who to show: everyone, just you, or one person.
+  function renderPeople() {
+    document.getElementById('person-picker').style.display = currentView === 'buy' ? 'none' : '';
+    const others = Object.keys(members).filter(uid => uid !== user.uid).sort((a, b) => memberName(a).localeCompare(memberName(b)));
+    setHTML('person-filter', '<option value="">Everyone</option>'
+      + (currentView === 'all' ? `<option value="${user.uid}">Just Mine</option>` : '')
+      + others.map(uid => `<option value="${uid}">${esc(memberName(uid))}</option>`).join(''));
+    document.getElementById('person-filter').value = filterPersonUid || '';
   }
 
-  // "3 to buy · about $120", noting anything that has no price.
-  function buySummary() {
-    const toBuy = items.filter(i => !i.bought);
-    if (!toBuy.length) return 'Only you can see this list';
-    const priced = toBuy.filter(i => !isNaN(priceAmount(i.price)));
-    const total = priced.reduce((sum, i) => sum + priceAmount(i.price) * wishCount(i), 0);
-    const unpriced = toBuy.length - priced.length;
-    return toBuy.length + ' to buy'
-      + (priced.length ? ' · about ' + displayPrice(String(Math.round(total * 100) / 100)) : '')
-      + (unpriced ? ' · ' + unpriced + ' with no price' : '');
-  }
-
-  function renderCounts() {
-    const active = activeWishes();
-    document.getElementById('count-all').textContent = active.length;
-    document.getElementById('count-mine').textContent = active.filter(w => w.ownerUid === user.uid).length;
-    document.getElementById('count-claimed').textContent = active.filter(w => myClaimQty(w) > 0).length;
-    document.getElementById('count-buy').textContent = items.filter(i => !i.bought).length;
-    const subtitle = document.getElementById('view-subtitle');
-    if (currentView === 'claimed') subtitle.textContent = giftSummary();
-    if (currentView === 'buy') subtitle.textContent = buySummary();
-    subtitle.classList.toggle('keep-on-phone', currentView === 'claimed' || currentView === 'buy');
+  // "3 gifts, $120 in all, 1 still to buy", noting anything that has no price.
+  function renderSummary() {
+    let text = '';
+    const list = currentView === 'buy' ? items.filter(i => !i.bought) : currentView === 'claimed' ? activeWishes().filter(w => myClaimQty(w) > 0) : [];
+    if (list.length) {
+      const qty = currentView === 'buy' ? wishCount : myClaimQty;
+      const sum = l => l.reduce((n, x) => n + qty(x), 0);
+      const total = spend(list, qty);
+      const unpriced = list.filter(x => isNaN(priceAmount(x.price))).length;
+      const left = currentView === 'buy' ? 0 : sum(list.filter(w => !myClaim(w).bought));
+      text = [
+        currentView === 'buy' ? list.length + ' to buy' : sum(list) + (sum(list) === 1 ? ' gift' : ' gifts'),
+        total && total + ' in all',
+        currentView === 'claimed' && (left ? left + ' still to buy' : 'all bought'),
+        unpriced && unpriced + ' with no price'
+      ].filter(Boolean).join(', ') + (currentView === 'buy' ? '. Only you can see this list.' : '');
+    }
+    document.getElementById('view-summary').textContent = text;
+    document.getElementById('view-summary').style.display = text ? '' : 'none';
   }
 
   // ── Navigation ──
   function setView(view) {
     currentView = view;
-    filterPersonUid = null;
     selecting = false;
     selected.clear();
-    const g = currentGroup();
-    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-    if (view === 'all') {
-      document.getElementById('nav-all').classList.add('active');
-      document.getElementById('view-title').innerHTML = 'Everyone\'s <em>wishlist</em>';
-      document.getElementById('view-subtitle').textContent = g ? 'Items added by everyone in ' + g.name : 'Items added by the whole family';
-    } else if (view === 'mine') {
-      document.getElementById('nav-mine').classList.add('active');
-      document.getElementById('view-title').innerHTML = 'My <em>wishlist</em>';
-      document.getElementById('view-subtitle').textContent = 'Wishes you\'ve added for yourself';
-    } else if (view === 'claimed') {
-      document.getElementById('nav-claimed').classList.add('active');
-      document.getElementById('view-title').innerHTML = 'Gifts I\'m <em>giving</em>';
-      document.getElementById('view-subtitle').textContent = 'Items you\'ve claimed to gift';
-    } else if (view === 'buy') {
-      document.getElementById('nav-buy').classList.add('active');
-      document.getElementById('view-title').innerHTML = 'Things to <em>buy</em>';
-    }
+    document.getElementById('view-title').textContent = { buy: 'To buy', all: 'Family Wishlist', claimed: 'Giving' }[view];
+    // Received belongs to one list at a time, so another tab starts with what's still open.
+    if (showReceived) { showReceived = false; markFilters(); }
     renderAll();
+    scrollTo(0, 0);
   }
 
-  function setPersonView(uid) {
-    currentView = 'person';
-    filterPersonUid = uid;
+  function setPerson(uid) {
+    filterPersonUid = uid || null;
     selecting = false;
     selected.clear();
-    const name = memberName(uid);
-    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
-    document.getElementById('view-title').innerHTML = `${esc(name)}'s <em>wishlist</em>`;
-    document.getElementById('view-subtitle').textContent = `${name}'s wishes`;
-    renderAll();
+    renderGrid();
   }
 
   // Unclaimed and a priority can be on together; clicking one again turns it off.
   function setFilter(f) {
+    selecting = false;
+    selected.clear();
     if (f === 'received') showReceived = !showReceived;
     else if (f === 'all') { showReceived = false; unclaimedOnly = false; currentPriority = null; }
     else if (showReceived) {
@@ -2476,33 +1950,48 @@
     }
     else if (f === 'unclaimed') unclaimedOnly = !unclaimedOnly;
     else currentPriority = currentPriority === f ? null : f;
-    document.querySelectorAll('.filter-chip').forEach(function(c) {
+    markFilters();
+    renderGrid();
+    document.querySelector(`[data-filter="${f}"]`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    document.getElementById('found').textContent = shownList().length + ' shown';
+  }
+
+  function markFilters() {
+    document.querySelectorAll('.chip').forEach(function(c) {
       const name = c.dataset.filter;
-      const on = c.classList.toggle('active', name === 'received' ? showReceived
+      c.setAttribute('aria-pressed', name === 'received' ? showReceived
         : showReceived ? false
         : name === 'all' ? !unclaimedOnly && !currentPriority
         : name === 'unclaimed' ? unclaimedOnly : name === currentPriority);
-      c.setAttribute('aria-pressed', on);
     });
-    renderGrid();
+  }
+
+  function showEverything() {
+    filterPersonUid = null;
+    renderPeople();
+    setFilter('all');
   }
 
   // ── Wish CRUD ──
+  function setPriority(p) { document.querySelector(`[name="wish-priority"][value="${p}"]`).checked = true; }
+
   function showAddModal() {
     if (!currentGroupId) return;
     editingId = null;
     formIsItem = currentView === 'buy';
-    document.getElementById('modal-title').textContent = formIsItem ? 'Add something to buy' : 'Add a wish';
+    document.getElementById('modal-title').textContent = formIsItem ? 'Add an item' : 'Add a wish';
     document.getElementById('wish-name').value = '';
     document.getElementById('wish-price').value = '';
     document.getElementById('wish-count').value = '1';
-    document.getElementById('wish-priority').value = 'medium';
+    setPriority('medium');
     document.getElementById('wish-link').value = '';
     document.getElementById('wish-notes').value = '';
     setFormImage('');
     resetLinkLookup('');
     document.getElementById('wish-refresh').style.display = 'none';
-    document.getElementById('wish-modal').style.display = 'flex';
+    document.getElementById('wish-save').textContent = formIsItem ? 'Add to my list' : 'Add to my wishes';
+    document.getElementById('wish-form').dataset.c = colorOf(user.uid);
+    openModal('wish-modal');
     document.getElementById('wish-link').focus();
   }
 
@@ -2524,13 +2013,15 @@
     const amount = priceAmount(w.price);
     document.getElementById('wish-price').value = isNaN(amount) ? '' : String(amount);
     document.getElementById('wish-count').value = String(wishCount(w));
-    document.getElementById('wish-priority').value = w.priority;
+    setPriority(w.priority);
     document.getElementById('wish-link').value = w.link || '';
     document.getElementById('wish-notes').value = w.notes || '';
     setFormImage(w.image || '');
     resetLinkLookup(w.link || '');
     document.getElementById('wish-refresh').style.display = '';
-    document.getElementById('wish-modal').style.display = 'flex';
+    document.getElementById('wish-save').textContent = 'Save';
+    document.getElementById('wish-form').dataset.c = colorOf(user.uid);
+    openModal('wish-modal');
   }
 
   // ── Link autofill ── best effort. A name is read from the URL itself straight away, then
@@ -2644,10 +2135,10 @@
     if (!newPrice && !newImage) { setLinkStatus('info', 'Nothing new on ' + host + '.'); return; }
 
     const changes = [
-      newPrice && 'price ' + (priceInput.value ? displayPrice(priceInput.value) : '???') + ' → ' + displayPrice(newPrice),
-      newImage && 'a new image'
+      newPrice && 'price ' + (priceInput.value ? displayPrice(priceInput.value) : 'none') + ' to ' + displayPrice(newPrice),
+      newImage && 'a new picture'
     ].filter(Boolean).join(' and ');
-    if (!await askConfirm('Use ' + changes + ' from ' + host + '?')) { setLinkStatus('', ''); return; }
+    if (!await askConfirm('Use ' + changes + ' from ' + host + '?', 'Update')) { setLinkStatus('', ''); return; }
     if (newPrice) priceInput.value = newPrice;
     if (newImage) setFormImage(newImage);
     lastLookupUrl = url;
@@ -2770,7 +2261,7 @@
       return;
     }
     const imageAddress = document.getElementById('wish-image-url').value.trim();
-    if (imageAddress && !safeLink(imageAddress)) { showToast('Image addresses must start with http:// or https://'); return; }
+    if (imageAddress && !safeLink(imageAddress)) { showToast('Picture addresses must start with http:// or https://'); return; }
     const count = Number(document.getElementById('wish-count').value);
     if (!Number.isInteger(count) || count < 1 || count > 99) {
       showToast('Count must be a whole number from 1 to 99');
@@ -2781,7 +2272,7 @@
       name: name.slice(0, 200),
       price: isNaN(price) ? '' : String(Math.round(price * 100) / 100),
       count,
-      priority: document.getElementById('wish-priority').value,
+      priority: document.querySelector('[name="wish-priority"]:checked').value,
       link: link.slice(0, 2000),
       notes: document.getElementById('wish-notes').value.trim().slice(0, 1000),
       image: formImage.length <= 2000 ? formImage : ''
@@ -2795,12 +2286,12 @@
       if (isItem) {
         if (id) await updateDoc(itemRef(id), fields);
         else await addDoc(itemsCol(), { ...fields, bought: false, createdAt: serverTimestamp() });
-        showToast(id ? 'Item updated!' : 'Added to your list');
+        showToast(id ? 'Saved' : 'Added to your list');
         return;
       }
       if (id) await updateDoc(wishRef(gid, id), fields);
       else await addDoc(wishesCol(gid), { ...fields, ownerUid: user.uid, createdAt: serverTimestamp() });
-      showToast(id ? 'Wish updated!' : 'Wish added!');
+      showToast(id ? 'Saved' : 'Added to your wishes');
     } catch (e) {
       console.error('Save failed:', e);
       showToast('Failed to save. Try again.');
@@ -2810,6 +2301,7 @@
   async function setItemBought(id, bought) {
     try {
       await updateDoc(itemRef(id), { bought });
+      if (bought) showToast('Bought', () => setItemBought(id, false));
     } catch (e) {
       console.error('Bought failed:', e);
       showToast('Failed to save. Try again.');
@@ -2853,13 +2345,13 @@
       const claimSnap = await getDocsFromServer(claimsCol(gid, id));
       const givers = claimSnap.docs.map(d => d.id).filter(uid => currentGroup().memberUids.includes(uid));
       const canUndo = w.ownerUid === user.uid && !givers.length;
-      if (!canUndo && !await askConfirm('Delete "' + w.name + '"?')) return;
+      if (!canUndo && !await askConfirm('Delete "' + w.name + '"?', 'Delete')) return;
       // Once it's been received, nobody needs warning that it was claimed.
       if (givers.length && !fullyReceived(w)) {
         const who = w.ownerUid === user.uid
           ? 'Someone'
           : givers.map(uid => uid === user.uid ? 'You' : memberName(uid)).join(', ');
-        if (!await askConfirm(who + ' claimed this gift. Are you sure you want to delete it?')) return;
+        if (!await askConfirm(who + ' claimed this gift. Are you sure you want to delete it?', 'Delete')) return;
       }
       const batch = writeBatch(fb.db);
       deleteClaimOps(gid, id, currentGroup().memberUids).forEach(op => op(batch));
@@ -2872,15 +2364,15 @@
     }
   }
 
-  // ── Moving between My wishlist and To buy ──
+  // ── Moving between your wishes and To buy ──
   // Anything received or bought stays put as a record.
   function canMove(x) {
-    return currentView === 'buy' ? !x.bought : currentView === 'mine' && !fullyReceived(x);
+    return currentView === 'buy' ? !x.bought : currentView === 'all' && x.ownerUid === user.uid && !fullyReceived(x);
   }
   function movable() {
-    return (currentView === 'buy' ? getFilteredItems() : getFilteredWishes()).filter(canMove);
+    return shownList().filter(canMove);
   }
-  // The chosen cards, or every card showing if none are chosen.
+  // The chosen ones, or every one showing if none are chosen.
   function toMove() {
     const chosen = movable().filter(x => selected.has(x.id));
     return chosen.length ? chosen : movable();
@@ -2894,19 +2386,17 @@
 
   function selectCard(id, on) {
     if (on) selected.add(id); else selected.delete(id);
-    document.getElementById('card-' + id).classList.toggle('selected', on);
     renderSelectBar();
   }
 
   function renderSelectBar() {
     const list = movable();
     const chosen = list.filter(x => selected.has(x.id)).length;
-    document.getElementById('select-btn').style.display = list.length && !selecting ? '' : 'none';
     document.getElementById('select-bar').style.display = selecting ? '' : 'none';
     document.getElementById('select-count').textContent = chosen ? chosen + ' selected' : 'Tap the ones to move';
     const button = document.getElementById('move-btn');
     button.disabled = !list.length;
-    button.textContent = 'Move ' + (chosen || 'all ' + list.length) + (currentView === 'buy' ? ' to wishlist' : ' to To buy');
+    button.textContent = 'Move ' + (chosen || 'all ' + list.length) + (currentView === 'buy' ? ' to wishes' : ' to buy list');
   }
 
   // What a wish and a To buy item share, tidied so older wishes pass the rules too.
@@ -2927,9 +2417,9 @@
     const buying = currentView === 'buy';
     const what = list.length === 1 ? '"' + list[0].name + '"' : list.length + (buying ? ' items' : ' wishes');
     if (!await askConfirm(buying
-      ? 'Move ' + what + ' to your wishlist? Everyone in ' + group.name + ' will see ' + (list.length === 1 ? 'it.' : 'them.')
+      ? 'Move ' + what + ' to your wishes? Everyone in ' + group.name + ' will see ' + (list.length === 1 ? 'it.' : 'them.')
       : 'Move ' + what + ' to your private To buy list? Your family will no longer see ' + (list.length === 1 ? 'it' : 'them')
-        + ', except anyone who had already picked one as a gift.')) return;
+        + ', except anyone who had already picked one as a gift.', 'Move')) return;
     try {
       const ops = await Promise.all(list.map(x => buying ? toWishOp(gid, x) : toItemOp(gid, group, x)));
       // Each move is one op, so an entry is never left in both lists or in neither.
@@ -2937,7 +2427,7 @@
       selecting = false;
       selected.clear();
       renderGrid();
-      showToast('Moved ' + list.length + (buying ? ' to your wishlist' : ' to To buy'));
+      showToast('Moved ' + list.length + (buying ? ' to your wishes' : ' to your To buy list'));
     } catch (e) {
       console.error('Move failed:', e);
       showToast('Some could not be moved. Try again.');
@@ -2979,7 +2469,7 @@
         .reduce((sum, d) => sum + d.data().qty, 0);
       const available = wishCount(w) - Math.max(others, receivedQty(w));
       if (qty > available) {
-        showToast(available > 0 ? 'Only ' + available + ' left to gift.' : 'Someone else just claimed this.');
+        showToast(available > 0 ? 'Only ' + available + ' left to give.' : 'Someone else just picked this.');
         renderGrid();
         return;
       }
@@ -2987,10 +2477,10 @@
       const claim = { qty, claimedAt: serverTimestamp() };
       if (before && qty > before.data().qty) claim.bought = false;   // the extra ones still need buying
       await setDoc(claimRef(gid, id, user.uid), claim, { merge: true });
-      showToast('🎁 You\'re gifting ' + (wishCount(w) > 1 ? qty + ' of this.' : 'this.'));
+      showToast('You\'re giving ' + (wishCount(w) > 1 ? qty + ' of these' : 'this'));
     } catch (e) {
       console.error('Claim failed:', e);
-      showToast('Failed to claim. Try again.');
+      showToast('Could not save that. Try again.');
     }
   }
 
@@ -3017,7 +2507,7 @@
     document.getElementById('received-name').textContent = w.name + ' (wanted ' + count + ')';
     document.getElementById('received-qty').innerHTML = Array.from({ length: count + 1 }, (_, i) =>
       `<option value="${i}" ${i === current ? 'selected' : ''}>${i}</option>`).join('');
-    document.getElementById('received-modal').style.display = 'flex';
+    openModal('received-modal');
   }
 
   function saveReceivedQty() {
@@ -3028,7 +2518,7 @@
   async function setReceivedQty(id, qty) {
     try {
       await updateDoc(wishRef(currentGroupId, id), { receivedQty: qty });
-      showToast(qty ? qty + ' marked received' : 'Back on your wishlist');
+      showToast(!qty ? 'Back on your wishes' : qty > 1 ? qty + ' marked received' : 'Marked received');
     } catch (e) {
       console.error('Received failed:', e);
       showToast('Failed to save. Try again.');
@@ -3038,10 +2528,10 @@
   async function unclaimWish(id) {
     try {
       await deleteDoc(claimRef(currentGroupId, id, user.uid));
-      showToast('Unclaimed');
+      showToast('You\'re no longer giving this');
     } catch (e) {
       console.error('Unclaim failed:', e);
-      showToast('Failed to unclaim. Try again.');
+      showToast('Could not save that. Try again.');
     }
   }
 
@@ -3052,14 +2542,14 @@
     document.documentElement.dataset.theme = theme === 'system' ? (systemDark.matches ? 'dark' : 'light') : theme;
     // The installed app's status bar and title bar match the header.
     document.querySelector('meta[name="theme-color"]').content =
-      getComputedStyle(document.documentElement).getPropertyValue('--warm-white').trim();
+      getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   }
   systemDark.addEventListener('change', applyTheme);
 
   function openSettings() {
     document.getElementById('settings-theme').value = recall('fw_theme') || 'light';
     document.getElementById('settings-colorblind').checked = recall('fw_colorblind') === 'on';
-    document.getElementById('settings-modal').style.display = 'flex';
+    openModal('settings-modal');
   }
 
   function setTheme(theme) {
@@ -3109,19 +2599,23 @@
   }
 
   document.addEventListener('click', e => { if (!e.target.closest('.menu')) closeMenus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelector('.menu-list.open')?.previousElementSibling.focus(); closeMenus(); closeModal('image-modal'); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { document.querySelector('.menu-list.open')?.previousElementSibling.focus(); closeMenus(); } });
 
   function openProfile() {
     renderProfile();
-    document.getElementById('profile-name-input').value = document.getElementById('header-user').textContent;
-    document.getElementById('profile-modal').style.display = 'flex';
+    document.getElementById('profile-name-input').value = myName();
+    openModal('profile-modal');
   }
 
   function renderProfile() {
-    const name = document.getElementById('header-user').textContent;
-    document.getElementById('profile-name').textContent = name;
-    document.getElementById('profile-avatar').innerHTML = avatarHTML(name, myPhoto(), 72);
+    const photo = myPhoto();
+    setHTML('profile-avatar', avatarHTML(myName(), photo, colorOf(user.uid)));
     document.getElementById('profile-google-btn').style.display = safePhoto(user.photoURL) ? '' : 'none';
+    document.getElementById('profile-remove-btn').style.display = photo ? '' : 'none';
+  }
+
+  function myName() {
+    return members[user.uid] ? members[user.uid].name : (user.displayName || user.email || '');
   }
 
   async function onProfileFile(input) {
@@ -3162,7 +2656,7 @@
   async function saveProfileName() {
     const name = document.getElementById('profile-name-input').value.trim().slice(0, 40);
     if (!name) { showToast('Please enter your name'); return; }
-    if (!groups.length) { showToast('Join a Group first'); return; }
+    if (!groups.length) { showToast('Join a group first'); return; }
     try {
       const batch = writeBatch(fb.db);
       groups.forEach(g => batch.update(memberRef(g.id, user.uid), { name }));
@@ -3176,7 +2670,7 @@
 
   async function saveProfilePhoto(choice) {
     const photo = choice === 'google' ? safePhoto(user.photoURL) : choice;
-    if (!groups.length) { showToast('Join a Group first'); return; }
+    if (!groups.length) { showToast('Join a group first'); return; }
     try {
       const batch = writeBatch(fb.db);
       groups.forEach(g => batch.update(memberRef(g.id, user.uid), { photoURL: photo }));
@@ -3191,23 +2685,29 @@
   // ── Modals ──
   // Used instead of the browser's confirm(), which some browsers block without showing
   // anything, so the action would silently do nothing.
-  function askConfirm(message) {
+  function askConfirm(message, action) {
     return new Promise(function(resolve) {
       const modal = document.getElementById('confirm-modal');
+      let answer = false;
       document.getElementById('confirm-message').textContent = message;
-      modal.style.display = 'flex';
-      const finish = function(answer) {
-        modal.style.display = 'none';
-        resolve(answer);
-      };
-      document.getElementById('confirm-ok').onclick = () => finish(true);
-      document.getElementById('confirm-cancel').onclick = () => finish(false);
+      document.getElementById('confirm-ok').textContent = action;
+      document.getElementById('confirm-ok').onclick = () => { answer = true; modal.close(); };
+      document.getElementById('confirm-cancel').onclick = () => modal.close();
+      modal.onclose = () => resolve(answer);
+      modal.showModal();
     });
   }
 
-  function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+  function openModal(id) { if (!isOpen(id)) document.getElementById(id).showModal(); }
+  function closeModal(id) { document.getElementById(id).close(); }
   function closeModalIfOutside(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
-  function isOpen(id) { return document.getElementById(id).style.display === 'flex'; }
+  function isOpen(id) { return document.getElementById(id).open; }
+  // Redrawing replaces the button that opened a dialog, so hand the keyboard to its new copy.
+  document.addEventListener('close', function() {
+    const at = document.activeElement;
+    if (at !== document.body && !at.closest('dialog:not([open])') || document.querySelector('dialog[open]')) return;
+    (document.getElementById('open-' + viewingId) || document.getElementById('add-btn')).focus({ preventScroll: true });
+  }, true);
 
   // ── Utils ──
   function esc(s) {
@@ -3239,6 +2739,8 @@
   let toastTimer;
   function showToast(msg, undo) {
     const el = document.getElementById('toast');
+    // Shown afresh each time, so it is above any dialog opened since.
+    if (el.showPopover) { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); }
     el.textContent = msg;
     if (undo) {
       const button = document.createElement('button');
@@ -3260,10 +2762,10 @@
   Object.assign(window, {
     signIn, emailSignIn, emailCreateAccount, emailResetPassword, signOutUser, handleJoin, cancelJoin, joinWithCode, showJoinModal, pickGroup, leaveGroup,
     createGroup, openAdmin, rotateInvite, removeMember, deleteGroup, copyInvite,
-    setView, setPersonView, setFilter,
+    setView, setPerson, setFilter, showEverything,
     toggleSelecting, selectCard, moveSelected,
-    showAddModal, editItem, deleteItem, setItemBought, editWish, saveWish, deleteWish, claimWish, unclaimWish, claimFromSelect, onLinkPaste, onLinkChange,
-    closeModal, closeModalIfOutside, toggleMenu, closeMenus, setFormImage, onImageInput, refreshFromLink, setBought, markReceived, saveReceivedQty, showImage, showOwnerName, clearClaims, exportBackup, openSettings, setTheme, setColorBlind, openProfile, onProfileFile, saveProfilePhoto, saveProfileName
+    showAddModal, editItem, deleteItem, setItemBought, editWish, saveWish, deleteWish, openWish, claimWish, unclaimWish, claimFromSelect, onLinkPaste, onLinkChange,
+    closeModal, closeModalIfOutside, toggleMenu, closeMenus, setFormImage, onImageInput, refreshFromLink, setBought, markReceived, saveReceivedQty, showImage, clearClaims, exportBackup, openSettings, setTheme, setColorBlind, openProfile, onProfileFile, saveProfilePhoto, saveProfileName
   });
 
   // ── Boot ──
