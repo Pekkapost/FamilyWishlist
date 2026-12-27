@@ -143,7 +143,7 @@ const person = uid => people.find(p => p.uid === uid) || { name: 'Former member'
 
 // Text is escaped here, once, so everything below can put it straight into the page.
 const wish = (id, w, more) => ({
-  id: esc(id), n: esc(w.name), a: esc([...String(w.name)][0]), by: w.ownerUid, pr: RANK[w.priority] || 1, count: w.count || 1, note: esc(w.notes),
+  id: esc(id), n: esc(w.name), a: esc([...String(w.name)][0]), by: w.ownerUid, pr: RANK[w.priority] || 1, count: Number(w.count) || 1, note: esc(w.notes),
   p: isNaN(amount(w.price)) ? esc(w.price) : dollars(amount(w.price)), sum: amount(w.price) || 0,
   pic: web(w.image) && esc(IMAGE + encodeURIComponent(w.image)), link: esc(web(w.link)), at: w.createdAt?.toMillis?.() ?? 0, ...more
 });
