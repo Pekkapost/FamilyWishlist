@@ -12,7 +12,7 @@ FamilyWishlist/
 ├── manifest.webmanifest # Makes the site installable as an app
 ├── sw.js               # Keeps a copy of the page so the app opens without a signal
 ├── icons/              # App icons
-├── tests/              # Tests for the security rules
+├── tests/              # Tests for the security rules and sign-in
 └── worker/
     └── lookup.js       # Cloudflare Worker that reads a pasted link's name and price
 ```
@@ -197,6 +197,17 @@ Needs Node.js and Java. Runs on a local copy of Firestore and never touches the 
 cd tests
 npm install
 npm test
+```
+
+## Testing sign-in
+
+Opens the page in a browser and tries canceled, failed and offline sign-ins. Google's servers are pretend, so no real account is used:
+
+```bash
+cd tests
+npm install
+npx playwright install chromium
+npm run test:signin
 ```
 
 ## Limitations
