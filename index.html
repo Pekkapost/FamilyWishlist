@@ -201,9 +201,12 @@
     /* As tall as its Move button, so the panel stays put while that is hidden. */
     .who.mine { min-height: 44px; }
     .who .btn { margin-left: auto; flex: none; background: var(--card); }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 12px; }
-    .it { position: relative; }
-    .wish { display: flex; flex-direction: column; width: 100%; border-radius: 14px; font-weight: 500; line-height: 1.25; }
+    /* Wishes in a row share their picture, name, price and status lines, so a name on two lines moves all of
+       them. The space between rows is a margin, since a gap would also part those lines. */
+    .grid { --below: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; margin-bottom: calc(-1 * var(--below)); }
+    .it, .wish { display: grid; grid-row: span 4; grid-template: subgrid / minmax(0, 1fr); }
+    .it { position: relative; margin-bottom: var(--below); }
+    .wish { width: 100%; border-radius: 14px; font-weight: 500; line-height: 1.25; }
     .wish b { font-weight: 500; }
     .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
@@ -211,7 +214,9 @@
     .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
     .pic > svg { width: 36px; height: 36px; stroke-width: 1.5; }
     @media (hover: hover) { .wish:hover .pic { box-shadow: 0 0 0 1px var(--frame-hover); } .wish:hover b { text-decoration: underline; text-underline-offset: 3px; } }
-    .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 22px; color: var(--on-panel); line-height: 1.4; font-variant-numeric: tabular-nums; }
+    .meta { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 0 8px; color: var(--on-panel); line-height: 1.4; font-variant-numeric: tabular-nums; }
+    /* As tall as a price, so hearts stay level when a wish has none. */
+    .meta .hearts { align-items: center; height: 1.4em; }
     .tagged { font-size: 14px; line-height: 20px; color: var(--on-panel); }
     .off .pic img { opacity: .5; }
     /* Priority in words, from Settings. */
@@ -392,7 +397,7 @@
     }
     /* Three across still fits a long word, or the price with its hearts, when the phone shows things larger. */
     @media (max-width: 379px) {
-      .grid { gap: 20px 8px; }
+      .grid { column-gap: 8px; }
       .wish { font-size: 15px; }
       .meta { gap: 0 4px; }
       .wish .hearts { gap: 1px; }
@@ -411,7 +416,7 @@
       .who { gap: 12px; margin-bottom: 16px; }
       .who h2 { font-size: 30px; }
       .who .avatar { width: 40px; height: 40px; }
-      .grid { grid-template-columns: repeat(auto-fill, 144px); gap: 24px; }
+      .grid { grid-template-columns: repeat(auto-fill, 144px); --below: 24px; column-gap: 24px; }
       #view-summary { padding: 0 clamp(20px, 3.4vw, 56px) 16px; }
     }
     @media (min-width: 1200px) {
@@ -470,7 +475,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.1.2</div>
+  <div class="version">v3.1.3</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
