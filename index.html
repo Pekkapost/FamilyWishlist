@@ -336,6 +336,8 @@
     .side-by-side { display: flex; gap: 8px; }
     .side-by-side .btn { flex: 1; min-height: 48px; border-radius: 24px; }
     .stack > .btn + .btn { margin-top: 8px; }
+    #signin-note { margin: 12px 0; color: var(--on-panel); font-weight: 600; }
+    #signin-note:empty { display: none; }
     #config-note { padding: 16px; border-radius: 16px; background: var(--card); text-align: left; }
 
     /* ── Profile and admin ── */
@@ -485,7 +487,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.2.0</div>
+  <div class="version">v3.2.1</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -506,7 +508,8 @@
 
   <!-- Mode: SIGN IN -->
   <div id="mode-signin" class="stack" style="display:none;">
-    <button class="btn btn-main wide" onclick="signIn()">Sign in with Google</button>
+    <button class="btn btn-main wide" id="google-btn" onclick="signIn()">Sign in with Google</button>
+    <p id="signin-note" role="status"></p>
     <div class="divider">or use email</div>
     <form id="email-form" onsubmit="event.preventDefault(); emailSignIn()">
       <div class="field">
@@ -517,7 +520,7 @@
         <label for="password-input">Password</label>
         <input type="password" id="password-input" autocomplete="current-password" minlength="6" maxlength="200" required />
       </div>
-      <div class="side-by-side">
+      <div class="side-by-side" id="email-btns">
         <button type="submit" class="btn">Sign in</button>
         <button type="button" class="btn" onclick="emailCreateAccount()">Create account</button>
       </div>
@@ -828,6 +831,7 @@
   let screen = 'loading';
   let groups = [];            // Groups the user belongs to
   let groupsLoaded = false;
+  let groupsAnswered = false; // by the server, not only by this browser's copy
   let currentGroupId = null;
   let members = {};           // uid -> { name, photoURL }
   let wishes = [];
@@ -896,7 +900,9 @@
         ? "You've been invited to a group! Sign in to join."
         : "A shared place for your family's wishes, where the gifts stay a surprise.",
       join: "You've been invited to join",
-      nogroup: isAdmin
+      nogroup: !groupsAnswered
+        ? "Couldn't load your groups. Check your internet, and they'll show up here once it's back."
+        : isAdmin
         ? "You're not in a group yet. Enter an invite code, or start one."
         : "You're not in a group yet. Ask for an invite link, or enter your invite code."
     };
@@ -904,14 +910,30 @@
   }
 
   // ── Auth ──
+  const OFFLINE = "Couldn't reach the sign-in service. Check your internet and try again.";
+  let signInTry = 0;          // only the newest try may change the note
+
+  // Says how the sign-in is going, under the button that was pressed. Stays until the next try.
+  function signInNote(text, underId) {
+    const note = document.getElementById('signin-note');
+    if (underId) document.getElementById(underId).after(note);
+    note.textContent = text;
+  }
+
   async function signIn() {
+    const mine = ++signInTry;
+    signInNote('Waiting for Google...', 'google-btn');
     try {
       await signInWithPopup(fb.auth, new GoogleAuthProvider());
     } catch (e) {
-      if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-      console.error('Sign-in failed:', e);
-      showToast(e.code === 'auth/popup-blocked'
-        ? 'Your browser blocked the sign-in popup. Allow popups and try again.'
+      if (mine !== signInTry) return;
+      const closed = e.code === 'auth/popup-closed-by-user' || e.code === 'auth/user-cancelled' || e.code === 'auth/cancelled-popup-request';
+      if (!closed) console.error('Sign-in failed:', e);
+      // Without internet, Google's code doesn't load (no window.gapi), or its window only shows an error page to close.
+      const offline = e.code === 'auth/network-request-failed' || !navigator.onLine || !window.gapi;
+      signInNote(offline ? OFFLINE
+        : closed ? 'Not signed in.'
+        : e.code === 'auth/popup-blocked' ? 'Your browser blocked the sign-in popup. Allow popups and try again.'
         : 'Sign-in failed. Try again.');
     }
   }
@@ -920,13 +942,14 @@
   function emailFields() {
     const email = document.getElementById('email-input').value.trim();
     const password = document.getElementById('password-input').value;
-    if (!email || !password) { showToast('Enter your email and password'); return null; }
+    if (!email || !password) { signInNote('Enter your email and password.', 'email-btns'); return null; }
     return { email, password };
   }
 
   // Firebase hides whether an email has an account, so wrong email and wrong password read the same.
   function emailError(e) {
     const messages = {
+      'auth/network-request-failed': OFFLINE,
       'auth/invalid-credential': "That email and password don't match. Try again, or reset your password.",
       'auth/wrong-password': "That email and password don't match. Try again, or reset your password.",
       'auth/user-not-found': "That email and password don't match. Try again, or reset your password.",
@@ -937,41 +960,45 @@
       'auth/operation-not-allowed': "Email sign-in isn't turned on for this app yet."
     };
     if (!messages[e.code]) console.error('Email sign-in failed:', e);
-    showToast(messages[e.code] || 'Sign-in failed. Try again.');
+    signInNote(messages[e.code] || 'Sign-in failed. Try again.', 'email-btns');
+  }
+
+  async function emailTry(waiting, send) {
+    const mine = ++signInTry;
+    signInNote(waiting, 'email-btns');
+    try {
+      await send();
+    } catch (e) {
+      if (mine === signInTry) emailError(e);
+    }
   }
 
   async function emailSignIn() {
     const f = emailFields();
-    if (!f) return;
-    try {
-      await signInWithEmailAndPassword(fb.auth, f.email, f.password);
-    } catch (e) {
-      emailError(e);
-    }
+    if (f) await emailTry('Signing in...', () => signInWithEmailAndPassword(fb.auth, f.email, f.password));
   }
 
   async function emailCreateAccount() {
     const f = emailFields();
     if (!f) return;
-    if (f.password.length < 6) { showToast('Passwords need at least 6 characters.'); return; }
-    try {
-      await createUserWithEmailAndPassword(fb.auth, f.email, f.password);
-    } catch (e) {
-      emailError(e);
-    }
+    if (f.password.length < 6) { signInNote('Passwords need at least 6 characters.', 'email-btns'); return; }
+    await emailTry('Creating your account...', () => createUserWithEmailAndPassword(fb.auth, f.email, f.password));
   }
 
   async function emailResetPassword() {
     const email = document.getElementById('email-input').value.trim();
-    if (!email) { showToast('Enter your email first'); return; }
+    if (!email) { signInNote('Enter your email first.', 'email-btns'); return; }
+    const mine = ++signInTry;
+    signInNote('Asking for a reset link...', 'email-btns');
     try {
       await sendPasswordResetEmail(fb.auth, email);
     } catch (e) {
-      if (e.code === 'auth/invalid-email') { emailError(e); return; }
+      if (mine !== signInTry) return;
+      if (e.code === 'auth/invalid-email' || e.code === 'auth/network-request-failed') { emailError(e); return; }
       console.warn('Password reset failed:', e);
     }
     // Same answer either way, so this can't be used to check who has an account.
-    showToast('If that email has an account, a reset link is on its way.');
+    if (mine === signInTry) signInNote('If that email has an account, a reset link is on its way.');
   }
 
   function signOutUser() {
@@ -986,6 +1013,7 @@
     groups = []; groupsLoaded = false;
     currentGroupId = null; members = {}; wishes = []; claims = {}; items = [];
     pendingInvite = null; awaitingGroupId = null;
+    signInNote('');
     showScreen('signin');
   }
 
@@ -1016,7 +1044,8 @@
   // ── Groups ──
   function subscribeGroups() {
     const q = query(collection(fb.db, 'groups'), where('memberUids', 'array-contains', user.uid));
-    unsub.groups = onSnapshot(q, function(snap) {
+    unsub.groups = onSnapshot(q, { includeMetadataChanges: true }, function(snap) {
+      groupsAnswered = !snap.metadata.fromCache;
       groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort(byName);
       renderGroupSelect();
       if (awaitingGroupId && groups.some(g => g.id === awaitingGroupId)) {
@@ -1163,6 +1192,7 @@
       snap = await getDoc(inviteRef(code));
     } catch (e) {
       console.error('Invite lookup failed:', e);
+      document.getElementById('nogroup-code-input').value = code;   // an invite link's code isn't on screen otherwise
       showToast('Could not check that invite code. Try again.');
       return false;
     }
