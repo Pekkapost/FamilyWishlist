@@ -198,8 +198,8 @@
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .who h2 { display: flex; align-items: center; gap: 8px; color: var(--deep); font-size: 26px; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
     .who p { color: var(--on-panel); }
-    /* As tall as its Move button, so the panel stays put while that is hidden. */
-    .who.mine { min-height: 44px; }
+    /* As tall as the Move button, with or without one, so every list starts at the same height. */
+    .who { min-height: 44px; }
     .who .btn { margin-left: auto; flex: none; background: var(--card); }
     /* Wishes in a row share the height of their picture, name and price, so a name on two lines moves every price
        down. The space between rows is a margin, since a gap would also part those three. */
@@ -240,6 +240,8 @@
     .selecting .tick { inset: 0 0 auto auto; width: 100%; height: 100%; place-items: start end; }
     .selecting .tick span { margin: -5px -5px 0 0; }
     #view-summary { color: var(--ink-soft); }
+    /* A list sliding in from the side must not widen the page: phones then zoom out and the bottom bar drops. */
+    main { overflow-x: clip; }
 
     .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--card); box-shadow: 0 8px 28px -6px var(--shadow), 0 1px 4px var(--shadow); }
     .gift-notice { display: flex; align-items: center; gap: 8px; margin: 0 clamp(8px, 2vw, 32px) 12px; padding: 4px 4px 4px 20px; border-radius: 28px; background: var(--picked); color: var(--picked-ink); }
@@ -377,7 +379,7 @@
       .grp { margin-bottom: 12px; padding-top: 0; overflow: clip; }
       /* Whose list you are in stays in sight, in their color, until the list ends. */
       .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
-      .who.mine { min-height: 60px; }
+      .who { min-height: 60px; }
       .who .avatar { width: 32px; height: 32px; font-size: 15px; }
       .who:has(.btn) p { display: none; }
       #view-summary { padding: 0 20px 12px; }
@@ -485,7 +487,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.2.0</div>
+  <div class="version">v3.2.1</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -601,8 +603,9 @@
 
   <main>
     <div id="gift-notices"></div>
-    <p id="view-summary"></p>
     <div id="items-grid"></div>
+    <!-- Below the list: only some tabs have it, and above it would push their list down. -->
+    <p id="view-summary"></p>
     <div class="select-bar" id="select-bar" style="display:none;">
       <span id="select-count" aria-live="polite"></span>
       <button class="btn btn-quiet" onclick="toggleSelecting()">Cancel</button>
@@ -1755,7 +1758,7 @@
     const about = total ? total + ' in all' : list.length + (list.length === 1 ? ' thing' : ' things');
     const move = mine && !selecting && list.some(canMove) ? '<button class="btn" id="select-btn" onclick="toggleSelecting()">Move</button>' : '';
     return `<section class="grp ${half ? 'half' : ''}" id="grp-${uid}" data-c="${colorOf(uid)}">
-        <div class="who ${mine ? 'mine' : ''}"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
+        <div class="who"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
         <div class="grid">${list.map(renderTile).join('')}</div>
       </section>`;
   }
