@@ -67,6 +67,7 @@ export default {
 // <img> requests carry no Origin header, so the Referer is what limits this to the app.
 // Only real images come back, never pages or SVGs, so it can't be used as an open proxy.
 async function serveImage(request, ctx) {
+  if (request.method !== 'GET') return new Response('Not allowed', { status: 405 });
   const referer = request.headers.get('Referer') || '';
   if (!ALLOWED_ORIGINS.some(origin => referer === origin || referer.startsWith(origin + '/'))) {
     return new Response('Forbidden', { status: 403 });
@@ -91,8 +92,9 @@ async function serveImage(request, ctx) {
   }
   const type = (res.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase();
   if (!res.ok || !type.startsWith('image/') || type.includes('svg')) return new Response('Not an image', { status: 415 });
-  const bytes = await res.arrayBuffer();
-  if (bytes.byteLength > IMAGE_MAX_BYTES) return new Response('Image too large', { status: 413 });
+  let bytes;
+  try { bytes = await readUpTo(res, IMAGE_MAX_BYTES); } catch (e) { return new Response('Could not fetch image', { status: 502 }); }
+  if (!bytes) return new Response('Image too large', { status: 413 });
 
   const out = new Response(bytes, {
     headers: {
@@ -103,6 +105,18 @@ async function serveImage(request, ctx) {
   });
   ctx.waitUntil(cache.put(cacheKey, out.clone()));
   return out;
+}
+
+// The whole body, or null as soon as it passes the limit, so a huge file is never downloaded.
+async function readUpTo(res, max) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of res.body || []) {
+    size += chunk.byteLength;
+    if (size > max) return null;   // leaving the loop cancels the download
+    chunks.push(chunk);
+  }
+  return new Blob(chunks).arrayBuffer();
 }
 
 function json(body, status, headers = {}) {
@@ -117,7 +131,7 @@ function parseTarget(raw) {
   let url;
   try { url = new URL(raw); } catch (e) { return null; }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
-  const host = url.hostname;
+  const host = url.hostname.replace(/\.$/, '');
   if (!host.includes('.') || /^[\d.]+$/.test(host) || host.startsWith('[') || /(^|\.)localhost$/.test(host)) return null;
   return url;
 }
@@ -148,7 +162,7 @@ async function lookup(url) {
     data: {
       title,
       price: offer ? String(offer.price).trim() : null,
-      currency: offer ? (offer.currency || '').toUpperCase() : null,
+      currency: offer ? String(offer.currency || '').toUpperCase() : null,
       image: absoluteUrl(page.amazonImage || page.ogImage, res.url)
     }
   };
@@ -243,10 +257,12 @@ function amazonOffer(text) {
   return match ? { price: match[1].replace(/,/g, ''), currency: 'USD' } : null;
 }
 
+const character = code => code <= 0x10FFFF ? String.fromCodePoint(code) : '';
+
 function decodeEntities(s) {
   return (s || '')
-    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (m, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (m, hex) => character(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (m, dec) => character(parseInt(dec, 10)))
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 }
