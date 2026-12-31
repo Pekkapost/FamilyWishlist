@@ -12,6 +12,7 @@ FamilyWishlist/
 ├── manifest.webmanifest # Makes the site installable as an app
 ├── sw.js               # Keeps a copy of the page so the app opens without a signal
 ├── icons/              # App icons
+├── .github/            # Publishes the rules when they change on main
 ├── tests/              # Tests for the security rules
 └── worker/
     └── lookup.js       # Cloudflare Worker that reads a pasted link's name and price
@@ -199,6 +200,12 @@ cd tests
 npm install
 npm test
 ```
+
+## Publishing the rules
+
+Merging a change to [`firestore.rules`](firestore.rules) into `main` publishes it: [a workflow](.github/workflows/publish-rules.yml) runs the tests above, then uploads the rules. **Actions → Publish Firestore rules → Run workflow** publishes them again. A page change that needs new rules should be merged after them.
+
+No key is stored. In the Google Cloud project, the Workload Identity pool `github` trusts only that workflow on this repository's `main`, and the role `Firestore Rules Publisher` can only read and publish rules. Deleting the pool turns this off. In a copy of this repository, set up your own or publish by hand (Setup step 2).
 
 ## Limitations
 

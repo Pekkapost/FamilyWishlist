@@ -1,0 +1,42 @@
+name: Publish Firestore rules
+
+# Publishes firestore.rules to the live database. No key is stored: Google accepts only this
+# workflow, on main, in this repository, and only for the rules (set up in Google Cloud, see README).
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, .github/workflows/publish-rules.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: publish-rules
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - run: npm install && npm test
+        working-directory: tests
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Only this job can ask Google for access, and it runs no installed packages.
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: projects/familywishlist-78fa3
+      PROVIDER: //iam.googleapis.com/projects/306491913546/locations/global/workloadIdentityPools/github/providers/familywishlist
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Publish
+        run: .github/publish-rules.sh
