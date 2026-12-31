@@ -2,12 +2,12 @@
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
+import { serverTimestamp, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, setDoc, setLogLevel, updateDoc, writeBatch } from 'firebase/firestore';
 
 const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const MEMBERS = ['admin', 'bob', 'cat'];
 const wish = (ownerUid, count = 1) => ({ name: 'Wish', price: '', count, priority: 'low', link: '', notes: '', ownerUid });
-const member = (name, inviteCode) => ({ name, photoURL: null, inviteCode, joinedAt: null });
+const member = name => ({ name, photoURL: null, joinedAt: null });
 let env;
 const as = uid => env.authenticatedContext(uid).firestore();
 
@@ -26,23 +26,41 @@ beforeEach(async () => {
     await setDoc(doc(db, 'admins/admin'), { role: 'admin' });
     await setDoc(doc(db, 'groups/g'), { name: 'G', createdBy: 'admin', memberUids: MEMBERS });
     await setDoc(doc(db, 'invites/OLD'), { groupId: 'g', groupName: 'G' });
-    for (const uid of MEMBERS) await setDoc(doc(db, 'groups/g/members', uid), member(uid, 'OLD'));
+    for (const uid of MEMBERS) await setDoc(doc(db, 'groups/g/members', uid), member(uid));
     await setDoc(doc(db, 'groups/g/wishes/w'), wish('bob', 5));
   });
 });
 const seed = fn => env.withSecurityRulesDisabled(c => fn(c.firestore()));
 
-function join(uid, code) {
+function join(uid, code, { memberUids = arrayUnion(uid), ...extra } = {}) {
   const db = as(uid);
   const batch = writeBatch(db);
-  batch.set(doc(db, 'groups/g/members', uid), member(uid, code));
-  batch.update(doc(db, 'groups/g'), { memberUids: arrayUnion(uid) });
+  batch.set(doc(db, 'groups/g/members', uid), { ...member(uid), ...extra });
+  batch.set(doc(db, 'users', uid), { groupId: 'g', inviteCode: code });
+  batch.update(doc(db, 'groups/g'), { memberUids });
   return batch.commit();
 }
 
 test('joining needs a valid invite code', async () => {
   await assertFails(join('dan', 'WRONG'));
   await assertSucceeds(join('dan', 'OLD'));
+});
+
+test('joining cannot show the code to others, pad the member list, or carry a broken date', async () => {
+  await assertFails(join('dan', 'OLD', { inviteCode: 'OLD' }));
+  await assertFails(join('dan', 'OLD', { memberUids: [...MEMBERS, 'dan', 'dan'] }));
+  await assertFails(join('dan', 'OLD', { joinedAt: { toMillis: 1 } }));
+  await assertSucceeds(join('dan', 'OLD'));
+  await assertFails(getDoc(doc(as('bob'), 'users/dan')));
+});
+
+test('dates must be dates', async () => {
+  const add = createdAt => setDoc(doc(as('bob'), 'groups/g/wishes/d1'), { ...wish('bob'), createdAt });
+  await assertFails(add({ toMillis: 1 }));
+  await assertFails(add('x'.repeat(10000)));
+  await assertSucceeds(add(serverTimestamp()));
+  await assertFails(setDoc(doc(as('cat'), 'groups/g/wishes/w/claims/cat'), { qty: 1, claimedAt: 'x' }));
+  await assertSucceeds(setDoc(doc(as('cat'), 'groups/g/wishes/w/claims/cat'), { qty: 1, claimedAt: serverTimestamp() }));
 });
 
 test('someone removed cannot rejoin once the code is replaced with them', async () => {
@@ -57,7 +75,7 @@ test('someone removed cannot rejoin once the code is replaced with them', async 
 });
 
 test('a member doc cannot be added or removed on its own', async () => {
-  await assertFails(setDoc(doc(as('dan'), 'groups/g/members/dan'), member('dan', 'OLD')));
+  await assertFails(setDoc(doc(as('dan'), 'groups/g/members/dan'), member('dan')));
   await assertFails(deleteDoc(doc(as('cat'), 'groups/g/members/cat')));
 });
 
@@ -74,7 +92,7 @@ test('an admin can create a Group', async () => {
   const batch = writeBatch(db);
   batch.set(doc(db, 'groups/new'), { name: 'New', createdBy: 'admin', createdAt: null, memberUids: ['admin'] });
   batch.set(doc(db, 'invites/NEWCODE'), { groupId: 'new', groupName: 'New', createdAt: null });
-  batch.set(doc(db, 'groups/new/members/admin'), member('admin', 'NEWCODE'));
+  batch.set(doc(db, 'groups/new/members/admin'), member('admin'));
   await assertSucceeds(batch.commit());
 });
 
@@ -114,14 +132,25 @@ test('a claim can be marked Bought after the count is lowered, but not raised', 
 
 const item = { name: 'Socks', price: '9.99', count: 2, priority: 'low', link: '', notes: '', image: '', bought: false, createdAt: null };
 
-test('a To buy list works for its owner, in a Group or not', async () => {
-  for (const uid of ['bob', 'loner']) {
-    const mine = doc(as(uid), 'users', uid, 'items/i1');
-    await assertSucceeds(setDoc(mine, item));
-    await assertSucceeds(updateDoc(mine, { bought: true }));
-    await assertSucceeds(getDocs(collection(as(uid), 'users', uid, 'items')));
-    await assertSucceeds(deleteDoc(mine));
-  }
+const open = (uid, groupId = 'g') => setDoc(doc(as(uid), 'users', uid), { groupId });
+
+test('a To buy list works for its owner, once in a Group', async () => {
+  const mine = doc(as('bob'), 'users/bob/items/i1');
+  await assertFails(setDoc(mine, item));
+  await assertSucceeds(open('bob'));
+  await assertSucceeds(setDoc(mine, item));
+  await assertFails(updateDoc(mine, { createdAt: 'x' }));
+  await assertSucceeds(updateDoc(mine, { bought: true }));
+  await assertSucceeds(getDocs(collection(as('bob'), 'users/bob/items')));
+  await assertSucceeds(deleteDoc(mine));
+});
+
+test('someone in no Group cannot store anything', async () => {
+  await assertFails(open('loner'));
+  await assertFails(open('loner', 'nowhere'));
+  await assertFails(setDoc(doc(as('loner'), 'users/loner/items/i1'), item));
+  await seed(db => setDoc(doc(db, 'users/loner'), { groupId: 'g' }));   // as if removed since
+  await assertFails(setDoc(doc(as('loner'), 'users/loner/items/i1'), item));
 });
 
 test('nobody else can see or change a To buy list, admins included', async () => {
@@ -137,6 +166,7 @@ test('nobody else can see or change a To buy list, admins included', async () =>
 });
 
 test('To buy items are checked like wishes', async () => {
+  await open('bob');
   const add = (id, change) => setDoc(doc(as('bob'), 'users/bob/items', id), { ...item, ...change });
   await assertFails(add('i1', { name: '' }));
   await assertFails(add('i1', { link: 'javascript:alert(1)' }));
@@ -155,6 +185,7 @@ test('wishes move to a To buy list and back in one batch', async () => {
   const itemDoc = (db, id) => doc(db, 'users/bob/items', id);
   await seed(async db => { for (const id of ids) await setDoc(wishDoc(db, id), wish('bob')); });
 
+  await open('bob');
   const db = as('bob');
   const out = writeBatch(db);
   ids.forEach((id, i) => {
