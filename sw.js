@@ -17,7 +17,7 @@ async function answer(request, url) {
   const key = url.origin + url.pathname;   // no query, so invite links share the one saved page
   try {
     const res = await fetch(request);
-    if (res.ok) await cache.put(key, res.clone());
+    if (res.ok) await cache.put(key, res.clone()).catch(() => {});   // a full device still gets the page
     return res;
   } catch (e) {
     const saved = await cache.match(key);
