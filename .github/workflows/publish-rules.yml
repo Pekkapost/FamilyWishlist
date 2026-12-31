@@ -34,6 +34,7 @@ jobs:
     env:
       PROJECT: projects/familywishlist-78fa3
       PROVIDER: //iam.googleapis.com/projects/306491913546/locations/global/workloadIdentityPools/github/providers/familywishlist
+      ACCOUNT: rules-publisher@familywishlist-78fa3.iam.gserviceaccount.com
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
