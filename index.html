@@ -1010,14 +1010,15 @@
 
   function handleSignedOut() {
     stopAllListeners();
+    const wasSignedIn = !!user;
     user = null; isAdmin = false;
     document.querySelectorAll('dialog[open]').forEach(d => d.close());
     groups = []; groupsLoaded = false;
     currentGroupId = null; members = {}; wishes = []; claims = {}; items = [];
     pendingInvite = null; awaitingGroupId = null;
-    document.getElementById('items-grid').innerHTML = '';
     showScreen('signin');
-    wiping = Promise.resolve(wiping).then(wipeDevice);
+    wiping = Promise.resolve(wiping).then(wipeDevice)
+      .then(() => { if (wasSignedIn) location.reload(); });   // also empties the closed dialogs and menus
   }
 
   async function handleSignedIn(u) {
