@@ -119,7 +119,7 @@ All app code is in [`index.html`](index.html); the script is split into labelled
 | Section | Description |
 |---|---|
 | **State** | Signed-in user, admin flag, the user's Groups, and the current Group's members, wishes, and claims. |
-| **Persistence** | Firestore keeps an offline copy of the data in the browser (shared across tabs), so repeat visits open instantly. `localStorage` remembers the last Group you viewed; `sessionStorage` holds an invite code across sign-in. None of these are trusted for access. |
+| **Persistence** | Firestore keeps an offline copy of the data in the browser (shared across tabs), so repeat visits open instantly. Signing out clears it. `localStorage` remembers the last Group you viewed; `sessionStorage` holds an invite code across sign-in. None of these are trusted for access. |
 | **Screens** | Setup-card modes — *loading*, *config*, *sign in*, *join*, *no Group* — and the main app. |
 | **Auth** | Google sign-in popup. On sign-in, checks `admins/{uid}` and starts the Groups listener. |
 | **Groups** | Live listener on the Groups you belong to, and per-Group listeners for members, wishes, and claims. |
@@ -136,10 +136,11 @@ All app code is in [`index.html`](index.html); the script is split into labelled
 
 ```
 admins/{uid}                      # exists = admin; added by hand in the console
+users/{uid}                       # { groupId, inviteCode? } — the Group you have open, and the code while joining; private to you
 users/{uid}/items/{itemId}        # { name, price, count, priority, link, notes, image, bought, createdAt } — private To buy list
 invites/{code}                    # { groupId, groupName, createdAt }
 groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
-  ├── members/{uid}               # { name, photoURL, inviteCode, joinedAt } — photoURL: Google photo, inline JPEG, or null
+  ├── members/{uid}               # { name, photoURL, joinedAt } — photoURL: Google photo, inline JPEG, or null
   └── wishes/{wishId}             # { name, price, count, priority, link, notes, ownerUid, createdAt, moved? } — moved: on the owner's To buy list, kept only for its givers
         └── claims/{uid}          # { qty, claimedAt } — one per giver
 ```
@@ -151,7 +152,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **Anyone signed in** | Look up an invite code they already have. Join that code's Group under their own user id. |
 | **Group members** | Read the Group's members and wishes. Add, edit, and delete their own wishes. Claim other people's wishes, choosing how many, and unclaim them. Change their own display name and profile picture (only to a Google photo or a small JPEG). Leave. |
 | **Wish owners** | Don't see claims on their own wishes. Deleting a claimed wish warns "Someone claimed this gift" without saying who. The server doesn't block owners from reading claims, so this relies on the app. |
-| **You alone** | Read and change your own *To buy* list. Nobody else can, admins included. |
+| **You alone** | Read and change your own *To buy* list. Nobody else can, admins included. Adding to it needs a Group, so strangers' accounts can't store anything. |
 | **Admins** | Create and delete Groups, create and replace invite codes, remove members, delete any wish. |
 
 ## Features
@@ -211,6 +212,8 @@ npm test
 | **Deletes** | Removing a member or deleting a Group runs from the admin's browser in batches. If it's interrupted, run it again to finish. |
 | **To buy** | Opens inside a Group, so you need to be in one. Not part of **Export backup**. Whoever owns the Firebase project can see the lists in its console. |
 | **Surprise** | Enforced by the app, not the server: a family member with technical skills could read claims on their own wishes, including whether a gift was bought. Whoever owns the Firebase project can also see every claim in the console. |
+| **Link lookup** | The Worker only checks that a request says it comes from the app, which a script can fake. That could use up the free daily requests, and then autofill and pictures stop until the next day; wishes still work. |
+| **Shared computers** | Signing out clears what the browser saved. Closing the page without signing out doesn't. |
 | **Images** | Filled in only where the Worker can read the store; otherwise paste an image address by hand. Images load through the Worker, which serves only the app's own pages. |
 | **Removed gifts** | If a wish you're giving is deleted, you get a notice, but only in a browser that had already seen your claim. |
 | **Backups** | Firebase's free plan has no automatic backups; use **Export backup**. |

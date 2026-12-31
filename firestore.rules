@@ -29,6 +29,10 @@ service cloud.firestore {
     function isText(value, maxLength) {
       return value is string && value.size() <= maxLength;
     }
+    // A time, or none. Anything else could break the page for everyone who loads it.
+    function validTime(d, key) {
+      return d.get(key, null) == null || d[key] is timestamp;
+    }
     // A profile picture: none, a Google account photo, or a small uploaded image
     // stored inline (the app shrinks uploads to about 10 KB).
     function validPhoto(value) {
@@ -45,7 +49,8 @@ service cloud.firestore {
         && d.price is string && (d.price == '' || d.price.matches('[0-9]{1,7}([.][0-9]{1,2})?'))
         && d.priority in ['high', 'medium', 'low']
         && isText(d.link, 2000) && (d.link == '' || d.link.matches('(?i)https?://.+'))
-        && isText(d.notes, 1000);
+        && isText(d.notes, 1000)
+        && validTime(d, 'createdAt');
     }
 
     // ── Admins ── added by hand in the console; the app can never write them.
@@ -63,6 +68,16 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId));
     }
 
+    // ── People ── private to one person: the Group they have open, and while joining, the
+    // invite code they used, kept here so other members can't read it.
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['groupId', 'inviteCode'])
+        && isText(request.resource.data.get('inviteCode', ''), 32)
+        && uid in getAfter(/databases/$(database)/documents/groups/$(request.resource.data.groupId)).data.memberUids;
+    }
+
     // ── To buy lists ── private to one person. Nobody else can read one, admins included.
     match /users/{uid}/items/{id} {
       function isMine() {
@@ -74,8 +89,13 @@ service cloud.firestore {
           && validDetails(d);
       }
 
+      // Anyone can make an account, so only people in a Group can add items.
+      function inAGroup() {
+        return isMember(get(/databases/$(database)/documents/users/$(uid)).data.groupId);
+      }
+
       allow read, delete: if isMine();
-      allow create: if isMine() && id.matches('[A-Za-z0-9]+') && validItem(request.resource.data);
+      allow create: if isMine() && inAGroup() && id.matches('[A-Za-z0-9]+') && validItem(request.resource.data);
       allow update: if isMine() && validItem(request.resource.data)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt']);
     }
@@ -88,6 +108,7 @@ service cloud.firestore {
         return signedIn()
           && onlyChanged(['memberUids'])
           && !(request.auth.uid in resource.data.memberUids)
+          && request.resource.data.memberUids.size() == resource.data.memberUids.size() + 1
           && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().union([request.auth.uid].toSet())
           && existsAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
       }
@@ -96,6 +117,7 @@ service cloud.firestore {
         return signedIn()
           && onlyChanged(['memberUids'])
           && request.auth.uid in resource.data.memberUids
+          && request.resource.data.memberUids.size() < resource.data.memberUids.size()
           && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([request.auth.uid].toSet())
           && !existsAfter(/databases/$(database)/documents/groups/$(gid)/members/$(request.auth.uid));
       }
@@ -116,10 +138,11 @@ service cloud.firestore {
         }
         allow read: if isAdmin() || isMember(gid);
         allow create: if signedIn() && request.auth.uid == uid && inGroupAfter()
-          && request.resource.data.keys().hasOnly(['name', 'photoURL', 'inviteCode', 'joinedAt'])
+          && request.resource.data.keys().hasOnly(['name', 'photoURL', 'joinedAt'])
+          && validTime(request.resource.data, 'joinedAt')
           && isText(request.resource.data.name, 40) && request.resource.data.name.size() > 0
           && validPhoto(request.resource.data.get('photoURL', null))
-          && (isAdmin() || validInvite(gid, request.resource.data.inviteCode));
+          && (isAdmin() || validInvite(gid, getAfter(/databases/$(database)/documents/users/$(uid)).data.inviteCode));
         // Members can change their own name and profile picture, and nothing else.
         allow update: if signedIn() && request.auth.uid == uid && isMember(gid)
           && onlyChanged(['name', 'photoURL'])
@@ -167,6 +190,7 @@ service cloud.firestore {
             && wishData().ownerUid != request.auth.uid
             && request.resource.data.keys().hasOnly(['qty', 'claimedAt', 'bought'])
             && (!('bought' in request.resource.data) || request.resource.data.bought is bool)
+            && validTime(request.resource.data, 'claimedAt')
             && request.resource.data.qty is int
             && request.resource.data.qty >= 1
             // An owner can lower the count after a claim, so a claim that was already larger
