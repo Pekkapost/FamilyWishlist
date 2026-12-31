@@ -34,8 +34,9 @@
       --border: #ecd9d3;
       --field-border: #a5788f;
       --hover: #fcebe6;
-      --accent: #f79ab5;
+      --accent: #b3d7ea;        /* main buttons; on the blue header they are white */
       --on-accent: #4d2140;
+      --chosen: #f8cb6d;        /* a pressed filter, on the blue header */
       --accent-text: #b8376a;
       --picked: #c4dfee;        /* the chosen tab, filter or level */
       --picked-ink: #4d2140;
@@ -62,6 +63,7 @@
       --hover: #362f29;
       --accent: #ec8a68;
       --on-accent: #1f0f08;
+      --chosen: #ec8a68;
       --accent-text: #f7a88b;
       --picked: #4a2519;
       --picked-ink: #ffd5c5;
@@ -137,6 +139,7 @@
     /* ── Header and tabs ── */
     #app { display: none; }
     header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px); background: var(--top); }
+    #add-btn { --accent: var(--card); }
     .waffle { width: 36px; height: 36px; margin-right: -8px; }
     .brand { font-size: 20px; font-weight: 700; margin-right: 12px; }
     nav { display: flex; }
@@ -184,7 +187,7 @@
     .filters::-webkit-scrollbar { display: none; }
     .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
     .chip .check { display: none; width: 16px; height: 16px; stroke-width: 2.6; }
-    .chip[aria-pressed="true"] { padding-left: 12px; background: var(--accent); color: var(--on-accent); }
+    .chip[aria-pressed="true"] { padding-left: 12px; background: var(--chosen); color: var(--on-accent); }
     .chip[aria-pressed="true"] .check { display: block; }
     .picker { position: relative; flex: none; }
     .picker svg { position: absolute; right: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
@@ -259,7 +262,7 @@
     .empty-state h2 { font-size: 24px; color: var(--deep); }
     .empty-state p { color: var(--on-panel); }
     .loading-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px; color: var(--ink-soft); }
-    .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .6s linear infinite; }
+    .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--ink-soft); border-radius: 50%; animation: spin .6s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* ── Dialogs ── */
@@ -335,7 +338,7 @@
 
     /* ── Setup and sign in ── */
     #setup-screen { --pan: var(--card); position: relative; max-width: 460px; margin: 64px auto; padding: 32px; border-radius: 28px; background: var(--pan); text-align: center; }
-    #setup-screen .btn:not(.btn-main, .btn-quiet) { background: var(--picked); }
+    #setup-screen .btn:not(.btn-main, .btn-quiet) { background: var(--bg); }
     #setup-screen img { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; }
     #setup-screen h1 { font-size: 30px; font-weight: 700; }
     #setup-subtitle { margin: 8px 0 24px; color: var(--on-panel); }
@@ -389,7 +392,7 @@
       .filters .menu { margin-left: auto; flex: none; }
       #filter-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; white-space: nowrap; }
       #filter-btn svg { width: 18px; height: 18px; }
-      #filter-btn.changed { background: var(--accent); color: var(--on-accent); }
+      #filter-btn.changed { background: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
       .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; color: var(--accent-text); }
@@ -508,7 +511,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.0.0</div>
+  <div class="version">v4.0.1</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
