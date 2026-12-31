@@ -26,6 +26,7 @@
     :root {
       --top: #c4dfee;           /* the header */
       --bg: #fff6ee;
+      --quiet: #e4f0f7;         /* filters on the header */
       --card: #fff;             /* menus and dialogs */
       --field: #fff;
       --ink: #4d2140;
@@ -53,6 +54,7 @@
     :root[data-theme="dark"] {
       --top: #171412;
       --bg: #171412;
+      --quiet: #26211d;
       --card: #26211d;
       --field: #1b1714;
       --ink: #f5f1eb;
@@ -82,7 +84,7 @@
     [data-c="3"] { --t: #f8cb6d; --deep: #66380a; }
     [data-c="4"] { --t: #e2d5fa; --deep: #56368f; }
     [data-c="5"] { --t: #c5e6da; --deep: #1f5747; }
-    [data-c] { --pan: color-mix(in srgb, var(--t) 40%, #fff); }
+    [data-c] { --pan: color-mix(in srgb, var(--t) 55%, #fff); }
     [data-theme="dark"] [data-c="0"] { --pan: #4a2b20; }
     [data-theme="dark"] [data-c="1"] { --pan: #303c22; }
     [data-theme="dark"] [data-c="2"] { --pan: #1f3748; }
@@ -139,7 +141,7 @@
     /* ── Header and tabs ── */
     #app { display: none; }
     header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px); background: var(--top); }
-    #add-btn { --accent: var(--card); }
+    #add-btn, #move-btn { --accent: var(--card); }
     .waffle { width: 36px; height: 36px; margin-right: -8px; }
     .brand { font-size: 20px; font-weight: 700; margin-right: 12px; }
     nav { display: flex; }
@@ -177,7 +179,6 @@
 
     /* ── Avatars ── the initial underneath, the photo (if any) on top */
     .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--t); color: var(--deep); font-size: 16px; font-weight: 700; line-height: 1; overflow: hidden; }
-    .me .avatar { background: var(--card); }
     .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     /* ── Filters ── */
@@ -185,7 +186,7 @@
     /* The scalloped edge under them. */
     #app main::before { content: ''; display: block; height: 14px; margin-bottom: 12px; background: radial-gradient(circle at 50% 0, var(--top) 14px, transparent 14.5px) 50% 0 / 28px 14px repeat-x; }
     .filters::-webkit-scrollbar { display: none; }
-    .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
+    .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--quiet); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
     .chip .check { display: none; width: 16px; height: 16px; stroke-width: 2.6; }
     .chip[aria-pressed="true"] { padding-left: 12px; background: var(--chosen); color: var(--on-accent); }
     .chip[aria-pressed="true"] .check { display: block; }
@@ -206,7 +207,7 @@
     .levels :checked ~ .hearts { --heart-off: var(--card); }
 
     /* ── Everyone's lists ── */
-    .grp { --pan: var(--bg); padding: 16px 12px 20px; }
+    .grp { padding: 16px 12px 20px; border-radius: 28px; background: var(--pan); }
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .who h2 { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
     .who p { color: var(--on-panel); }
@@ -223,7 +224,7 @@
     .wish > :not(.pic) { margin-inline: var(--in); }
     .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
-    .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--t) 40%, var(--card)); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
+    .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--t) 28%, var(--card)); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
     .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
     .wish .pic { border-radius: 16px 16px 0 0; box-shadow: none; }
     .pic > svg { width: 48px; height: 48px; stroke: none; }
@@ -254,12 +255,12 @@
     /* A list sliding in from the side must not widen the page: phones then zoom out and the bottom bar drops. */
     main { overflow-x: clip; }
 
-    .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--card); box-shadow: 0 8px 28px -6px var(--shadow), 0 1px 4px var(--shadow); }
+    .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--top); }
     .gift-notice { display: flex; align-items: center; gap: 8px; margin: 0 clamp(8px, 2vw, 32px) 12px; padding: 4px 4px 4px 20px; border-radius: 28px; background: var(--picked); color: var(--picked-ink); }
     .gift-notice span { flex: 1; padding: 8px 0; overflow-wrap: anywhere; }
     .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border-radius: 28px; background: var(--pan); text-align: center; }
     .empty-state .pic { width: 96px; background: var(--card); box-shadow: none; }
-    .empty-state h2 { font-size: 24px; color: var(--deep); }
+    .empty-state h2 { font-size: 24px; }
     .empty-state p { color: var(--on-panel); }
     .loading-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px; color: var(--ink-soft); }
     .spinner { flex: none; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--ink-soft); border-radius: 50%; animation: spin .6s linear infinite; }
@@ -268,11 +269,11 @@
     /* ── Dialogs ── */
     dialog { width: min(500px, calc(100vw - 24px)); max-width: none; max-height: none; margin: auto; border: 0; background: none; color: inherit; opacity: 0; transition: opacity 120ms var(--ease), scale 120ms var(--ease), display 120ms allow-discrete, overlay 120ms allow-discrete; }
     dialog[open] { opacity: 1; transition-duration: 200ms; }
-    dialog::backdrop { background: rgba(15, 15, 15, .5); opacity: 0; transition: opacity 120ms, display 120ms allow-discrete, overlay 120ms allow-discrete; }
+    dialog::backdrop { background: rgba(48, 22, 42, .55); opacity: 0; transition: opacity 120ms, display 120ms allow-discrete, overlay 120ms allow-discrete; }
     dialog[open]::backdrop { opacity: 1; }
     @starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
     .modal { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; border-radius: 28px; background: var(--pan, var(--card)); }
-    .modal h2 { margin: 0 44px 20px 0; font-size: 26px; color: var(--deep, inherit); }
+    .modal h2 { margin: 0 44px 20px 0; font-size: 26px; }
     .modal-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
     .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
     .modal-actions .btn:not(.btn-main) { min-height: 48px; border-radius: 24px; }
@@ -283,14 +284,14 @@
 
     /* ── Forms ── */
     .field { margin-bottom: 16px; text-align: left; }
-    .field > label, .levels legend { display: block; margin-bottom: 6px; font-weight: 600; }
-    .field input:not([type="checkbox"]), .field select, .field textarea { display: block; width: 100%; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--field-border); border-radius: 12px; background: var(--field); }
-    .field textarea { min-height: 88px; padding: 12px 14px; resize: vertical; }
+    .field > label, .levels legend { display: block; margin-bottom: 8px; font-weight: 600; }
+    .field input:not([type="checkbox"]), .field select, .field textarea { display: block; width: 100%; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--field-border); border-radius: 12px; background: var(--field); }
+    .field textarea { min-height: 88px; padding: 12px 16px; resize: vertical; }
     ::placeholder { color: var(--ink-soft); opacity: .85; }
     .field-row { display: grid; grid-template-columns: 1fr 96px; gap: 12px; }
     .price-input { position: relative; }
-    .price-input span { position: absolute; left: 14px; top: 12px; color: var(--ink-soft); }
-    .field .price-input input { padding-left: 28px; }
+    .price-input span { position: absolute; left: 16px; top: 12px; color: var(--ink-soft); }
+    .field .price-input input { padding-left: 32px; }
     .levels { border: 0; margin-bottom: 16px; }
     .levels div { display: flex; flex-wrap: wrap; gap: 8px; }
     .levels label { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--field-border); border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; cursor: pointer; }
@@ -315,9 +316,9 @@
     .sheet .pic > svg { width: 64px; height: 64px; }
     .zoom { position: absolute; inset: 0; width: 100%; cursor: zoom-in; }
     .zoom:focus-visible { outline-offset: -6px; }
-    .back { position: absolute; left: 12px; top: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 6px var(--shadow); }
+    .back { position: absolute; left: 12px; top: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--picked); }
     .info { display: flex; flex-direction: column; gap: 16px; padding: 32px; overflow-y: auto; }
-    .info h2 { font-size: 30px; font-weight: 700; color: var(--deep); overflow-wrap: anywhere; }
+    .info h2 { font-size: 30px; font-weight: 700; overflow-wrap: anywhere; }
     .info h2.long { font-size: 22px; line-height: 1.25; }
     .info h2 + .meta { margin-top: 8px; }
     .info .meta .sr { position: static; width: auto; height: auto; clip-path: none; }
@@ -382,22 +383,22 @@
       .me { padding: 4px; min-width: 44px; min-height: 44px; }
       #add-btn { width: 44px; min-height: 44px; padding: 0; }
       #add-btn span { display: none; }
-      nav { position: fixed; inset: auto 0 0; padding: 4px 8px max(6px, env(safe-area-inset-bottom)); background: var(--bg); }
+      nav { position: fixed; inset: auto 0 0; padding: 4px 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--top); }
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; font-size: 13px; }
-      #nav-highlight { inset: 2px calc(50% - 28px) auto; height: 30px; border-radius: 15px; background: var(--picked); z-index: -1; }
+      #nav-highlight { inset: 0 calc(50% - 28px) auto; height: 32px; border-radius: 16px; background: var(--card); z-index: -1; }
       #app { padding-bottom: 84px; }
       .filters { justify-content: space-between; padding: 0 12px 12px; overflow: visible; }
       .filters .picker { flex: 0 1 auto; min-width: 0; }
       #person-filter { max-width: 100%; }
       .filters .menu { margin-left: auto; flex: none; }
-      #filter-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; white-space: nowrap; }
+      #filter-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
       #filter-btn svg { width: 18px; height: 18px; }
       #filter-btn.changed { background: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
       .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; color: var(--accent-text); }
       .empty-state { margin: 0 12px; }
-      .grp { margin-bottom: 12px; padding-top: 0; overflow: clip; }
+      .grp { margin-bottom: 8px; padding-top: 0; overflow: clip; }
       /* Whose list you are in stays in sight, in their color, until the list ends. */
       .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
       .who { min-height: 60px; }
@@ -431,8 +432,8 @@
       .wish .hearts svg { width: 12px; height: 12px; }
     }
     @media (max-width: 379px) {
-      .grid { column-gap: 8px; }
-      .wish { --in: 4px; font-size: 14px; }
+      .grid { --below: 12px; column-gap: 8px; }
+      .wish { --in: 6px; font-size: 14px; }
       .wish .meta { column-gap: 2px; font-size: 13px; }
       .wish .hearts svg { width: 11px; height: 11px; }
     }
@@ -449,7 +450,7 @@
       .who { gap: 12px; margin-bottom: 16px; }
       .who h2 { font-size: 30px; }
       .who .avatar { width: 40px; height: 40px; }
-      .grid { grid-template-columns: repeat(auto-fill, 144px); --below: 24px; column-gap: 24px; }
+      .grid { grid-template-columns: repeat(auto-fill, 144px); --below: 20px; column-gap: 16px; }
       #view-summary { padding: 0 clamp(20px, 3.4vw, 56px) 16px; }
     }
     @media (min-width: 1200px) {
@@ -511,7 +512,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.0.1</div>
+  <div class="version">v4.1.0</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
