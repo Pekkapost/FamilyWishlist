@@ -168,10 +168,10 @@
     .menu-list.open { visibility: visible; opacity: 1; transition-duration: 160ms, 160ms, 0s; transition-delay: 0s; }
     .menu-list h2 { font-size: 14px; font-weight: 500; color: var(--ink-soft); padding: 8px 12px 4px; }
     .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 8px 12px; }
-    .menu-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
-    .menu-list svg { width: 20px; height: 20px; }
-    .menu-list .check { margin-left: auto; color: var(--accent-text); }
-    @media (hover: hover) { .me:hover, .menu-list button:hover { background: var(--hover); } }
+    .menu-list button:where(:not(.chip)) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+    .menu-list svg:where(:not(.chip *)) { width: 20px; height: 20px; }
+    .menu-list .check:where(:not(.chip *)) { margin-left: auto; color: var(--accent-text); }
+    @media (hover: hover) { .me:hover, .menu-list button:where(:not(.chip)):hover { background: var(--hover); } }
 
     /* ── Avatars ── the initial underneath, the photo (if any) on top */
     .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--t), #8a4f1d 16%); color: #35251a; font-size: 16px; font-weight: 600; line-height: 1; overflow: hidden; }
@@ -187,6 +187,11 @@
     .picker { position: relative; flex: none; }
     .picker svg { position: absolute; right: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
     #person-filter { appearance: none; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
+    /* One Filter button on phones; from 800px up its list lies open in the row instead. */
+    @media (min-width: 800px) {
+      .filters .menu, .filters .menu-list { display: contents; visibility: visible; }
+      #filter-btn, .filters hr { display: none; }
+    }
 
     /* One, two or three filled hearts, so priority reads without color. */
     .hearts { display: inline-flex; gap: 2px; }
@@ -374,7 +379,16 @@
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; font-size: 13px; }
       #nav-highlight { inset: 2px calc(50% - 28px) auto; height: 30px; border-radius: 15px; background: var(--picked); z-index: -1; }
       #app { padding-bottom: 84px; }
-      .filters { padding: 0 12px 12px; }
+      .filters { justify-content: space-between; padding: 0 12px 12px; overflow: visible; }
+      .filters .picker { flex: 0 1 auto; min-width: 0; }
+      #person-filter { max-width: 100%; }
+      .filters .menu { margin-left: auto; flex: none; }
+      #filter-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px; border: 1px solid var(--border); border-radius: 22px; background: var(--field); font-size: 15px; font-weight: 500; white-space: nowrap; }
+      #filter-btn svg { width: 18px; height: 18px; }
+      #filter-btn.changed { background: var(--picked); border-color: var(--picked-border); color: var(--picked-ink); }
+      .filters .menu-list { width: 232px; }
+      .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
+      .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; color: var(--accent-text); }
       #items-grid { padding: 0 8px; }
       .grp { margin-bottom: 12px; padding-top: 0; overflow: clip; }
       /* Whose list you are in stays in sight, in their color, until the list ends. */
@@ -592,12 +606,19 @@
 
   <div class="filters" role="search" aria-label="Filters">
     <span class="picker" id="person-picker"><select id="person-filter" aria-label="Whose wishes" onchange="setPerson(this.value)"></select><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
-    <button class="chip" data-filter="unclaimed" onclick="setFilter('unclaimed')" aria-pressed="true"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
-    <button class="chip" data-filter="high" onclick="setFilter('high')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>High<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg></span></button>
-    <button class="chip" data-filter="medium" onclick="setFilter('medium')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Medium<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
-    <button class="chip" data-filter="low" onclick="setFilter('low')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Low<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
-    <button class="chip" data-filter="received" onclick="setFilter('received')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
-    <button class="chip" data-filter="all" onclick="setFilter('all')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>All</button>
+    <div class="menu">
+      <button id="filter-btn" onclick="toggleMenu(event)" aria-expanded="false"><span></span><svg aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+      <div class="menu-list" role="group" aria-label="What to show">
+        <button class="chip" data-filter="unclaimed" onclick="setFilter('unclaimed')" aria-pressed="true"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
+        <hr>
+        <button class="chip" data-filter="high" onclick="setFilter('high')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>High<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg></span></button>
+        <button class="chip" data-filter="medium" onclick="setFilter('medium')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Medium<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
+        <button class="chip" data-filter="low" onclick="setFilter('low')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>Low<span class="hearts" aria-hidden="true"><svg class="on"><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg><svg><use href="#i-heart"/></svg></span></button>
+        <hr>
+        <button class="chip" data-filter="received" onclick="setFilter('received')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg><span></span></button>
+        <button class="chip" data-filter="all" onclick="setFilter('all')" aria-pressed="false"><svg class="check" aria-hidden="true"><use href="#i-check"/></svg>All</button>
+      </div>
+    </div>
   </div>
   <p class="sr" id="found" role="status"></p>
 
@@ -1681,6 +1702,7 @@
     add.setAttribute('aria-label', add.textContent.trim());
     document.querySelector('[data-filter="unclaimed"] span').textContent = { buy: 'To buy', all: 'Available', claimed: 'To give' }[currentView];
     document.querySelector('[data-filter="received"] span').textContent = buying ? 'Bought' : 'Received';
+    markFilters();
     rememberGifts();
     renderTabs();
     renderPeople();
@@ -2039,7 +2061,7 @@
     selected.clear();
     document.getElementById('view-title').textContent = { buy: 'To buy', all: 'Family Wishlist', claimed: 'Giving' }[view];
     // Received belongs to one list at a time, so another tab starts with what's still open.
-    if (showReceived) { showReceived = false; markFilters(); }
+    showReceived = false;
     renderAll();
     scrollTo(0, 0);
     document.querySelector('.filters').scrollLeft = 0;
@@ -2079,6 +2101,10 @@
         : name === 'all' ? !unclaimedOnly && !currentPriority
         : name === 'unclaimed' ? unclaimedOnly : name === currentPriority);
     });
+    const on = [...document.querySelectorAll('.chip[aria-pressed="true"]')];
+    const button = document.getElementById('filter-btn');
+    button.firstElementChild.textContent = 'Filter: ' + (on.length > 1 ? on.length + ' On' : on[0].textContent.trim());
+    button.classList.toggle('changed', on.length > 1 || on[0].dataset.filter !== 'unclaimed');
   }
 
   function showEverything() {
