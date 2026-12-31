@@ -487,7 +487,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v3.2.1</div>
+  <div class="version">v3.3.0</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Family Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -818,6 +818,7 @@
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
   import {
     initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+    terminate, clearIndexedDbPersistence, waitForPendingWrites,
     collection, doc, getDoc, getDocs, getDocsFromServer, addDoc, setDoc, updateDoc, deleteDoc,
     query, where, onSnapshot, writeBatch, serverTimestamp, arrayUnion, arrayRemove
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
@@ -826,8 +827,10 @@
 
   // ── State ──
   let fb = null;              // { auth, db }
+  let openDb = null;          // connects to Firestore; set at boot
   let user = null;            // Firebase user
   let isAdmin = false;
+  let wiping = null;          // clearing the last person's data off this device
   let screen = 'loading';
   let groups = [];            // Groups the user belongs to
   let groupsLoaded = false;
@@ -846,6 +849,7 @@
   let viewingId = null;       // the wish or item last opened
   let editingId = null;
   let formIsItem = false;     // the add/edit form is for the To buy list, not a wish
+  let formGroupId = null;     // the Group that was open when the form was
   let pendingInvite = null;   // { code, groupId, groupName }
   let awaitingGroupId = null; // joined, waiting for the Group to show up in the listener
   let adminGroups = [];
@@ -879,6 +883,7 @@
   const wishRef = (gid, wid) => doc(fb.db, 'groups', gid, 'wishes', wid);
   const claimsCol = (gid, wid) => collection(fb.db, 'groups', gid, 'wishes', wid, 'claims');
   const claimRef = (gid, wid, uid) => doc(fb.db, 'groups', gid, 'wishes', wid, 'claims', uid);
+  const userRef = () => doc(fb.db, 'users', user.uid);
   const itemsCol = () => collection(fb.db, 'users', user.uid, 'items');
   const itemRef = id => doc(fb.db, 'users', user.uid, 'items', id);
   const inviteRef = code => doc(fb.db, 'invites', code);
@@ -907,6 +912,8 @@
   }
 
   // ── Auth ──
+  const NO_CONNECTION = 'No connection. Check your internet and try again.';
+
   async function signIn() {
     try {
       await signInWithPopup(fb.auth, new GoogleAuthProvider());
@@ -915,6 +922,7 @@
       console.error('Sign-in failed:', e);
       showToast(e.code === 'auth/popup-blocked'
         ? 'Your browser blocked the sign-in popup. Allow popups and try again.'
+        : e.code === 'auth/network-request-failed' ? NO_CONNECTION
         : 'Sign-in failed. Try again.');
     }
   }
@@ -937,10 +945,11 @@
       'auth/email-already-in-use': 'That email already has an account. Sign in instead.',
       'auth/weak-password': 'Passwords need at least 6 characters.',
       'auth/too-many-requests': 'Too many tries. Wait a few minutes, or reset your password.',
+      'auth/network-request-failed': NO_CONNECTION,
       'auth/operation-not-allowed': "Email sign-in isn't turned on for this app yet."
     };
     if (!messages[e.code]) console.error('Email sign-in failed:', e);
-    showToast(messages[e.code] || 'Sign-in failed. Try again.');
+    showToast(messages[e.code] || 'Something went wrong. Try again.');
   }
 
   async function emailSignIn() {
@@ -970,16 +979,33 @@
     try {
       await sendPasswordResetEmail(fb.auth, email);
     } catch (e) {
-      if (e.code === 'auth/invalid-email') { emailError(e); return; }
-      console.warn('Password reset failed:', e);
+      if (e.code !== 'auth/user-not-found') { emailError(e); return; }
     }
     // Same answer either way, so this can't be used to check who has an account.
     showToast('If that email has an account, a reset link is on its way.');
   }
 
-  function signOutUser() {
+  async function signOutUser() {
+    // Signing out clears this device, so anything still waiting to be sent would be lost.
+    const sent = await Promise.race([waitForPendingWrites(fb.db).then(() => true), new Promise(r => setTimeout(r, 3000))]);
+    if (!sent && !await askConfirm("Some changes haven't been saved online yet. Sign out and lose them?", 'Sign out')) return;
     document.getElementById('password-input').value = '';
     signOut(fb.auth);
+  }
+
+  // Leaves nothing of yours on a shared computer: neither lists nor what you're giving.
+  async function wipeDevice() {
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith('fw_gifts_')).forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
+    const old = fb.db;
+    try {
+      await terminate(old);
+      await clearIndexedDbPersistence(old);
+    } catch (e) {
+      console.warn('Could not clear saved lists:', e);
+    }
+    fb.db = openDb();
   }
 
   function handleSignedOut() {
@@ -989,7 +1015,9 @@
     groups = []; groupsLoaded = false;
     currentGroupId = null; members = {}; wishes = []; claims = {}; items = [];
     pendingInvite = null; awaitingGroupId = null;
+    document.getElementById('items-grid').innerHTML = '';
     showScreen('signin');
+    wiping = Promise.resolve(wiping).then(wipeDevice);
   }
 
   async function handleSignedIn(u) {
@@ -997,6 +1025,7 @@
     user = u;
     groupsLoaded = false;
     showScreen('loading');
+    await wiping;
     try {
       isAdmin = (await getDoc(doc(fb.db, 'admins', u.uid))).exists();
     } catch (e) {
@@ -1077,6 +1106,8 @@
     document.getElementById('gift-notices').innerHTML = '';
     if (!gid) return;
     store('fw_group', gid);
+    // The rules check this Group before letting you add to your To buy list.
+    setDoc(userRef(), { groupId: gid }).catch(e => console.warn('Could not note the open group:', e));
     renderGroupSelect();
     closeModal('wish-view');
     setView('all');
@@ -1203,6 +1234,7 @@
     const name = document.getElementById('join-name-input').value.trim();
     if (!name) { showToast('Please enter your name'); return; }
     const btn = document.getElementById('join-btn');
+    if (btn.disabled) return;
     btn.textContent = 'Joining...'; btn.disabled = true;
     const { code, groupId } = pendingInvite;
     try {
@@ -1210,9 +1242,9 @@
       batch.set(memberRef(groupId, user.uid), {
         name: name.slice(0, 40),
         photoURL: myPhoto(),
-        inviteCode: code,
         joinedAt: serverTimestamp()
       });
+      batch.set(userRef(), { groupId, inviteCode: code });   // proves the invite, unseen by other members
       batch.update(groupRef(groupId), { memberUids: arrayUnion(user.uid) });
       awaitingGroupId = groupId;
       await batch.commit();
@@ -1272,7 +1304,6 @@
       batch.set(memberRef(ref.id, user.uid), {
         name: (user.displayName || 'Admin').slice(0, 40),
         photoURL: myPhoto(),
-        inviteCode: code,
         joinedAt: serverTimestamp()
       });
       if (!currentGroupId) store('fw_group', ref.id);
@@ -1793,7 +1824,7 @@
   }
 
   function safeLink(url) {
-    return /^https?:\/\//i.test(url || '') ? url : '';
+    return /^https?:\/\/./i.test(url || '') ? url : '';
   }
 
   function picHTML(x) {
@@ -1867,6 +1898,13 @@
     photo.animate(back ? [open, inList] : [inList, open], { ...MOTION, ...(back && { duration: 180 }) });
   }
   document.getElementById('wish-view').addEventListener('close', () => growPicture(true));
+
+  // After a change that didn't save, puts the ticks and numbers back to what is saved.
+  function redraw() {
+    renderGrid();
+    drawn['view-info'] = null;
+    renderView();
+  }
 
   // Keeps up while open: someone else may claim it, or its owner may take it down.
   function renderView(opening) {
@@ -2055,6 +2093,7 @@
     if (!currentGroupId) return;
     editingId = null;
     formIsItem = currentView === 'buy';
+    formGroupId = currentGroupId;
     document.getElementById('modal-title').textContent = formIsItem ? 'Add an item' : 'Add a wish';
     document.getElementById('wish-name').value = '';
     document.getElementById('wish-price').value = '';
@@ -2084,6 +2123,7 @@
   function openEditForm(w, title) {
     if (!w) return;
     editingId = w.id;
+    formGroupId = currentGroupId;
     document.getElementById('modal-title').textContent = title;
     document.getElementById('wish-name').value = w.name;
     const amount = priceAmount(w.price);
@@ -2093,6 +2133,8 @@
     document.getElementById('wish-link').value = w.link || '';
     document.getElementById('wish-notes').value = w.notes || '';
     setFormImage(w.image || '');
+    // A picture you already saved stays, like one typed by hand.
+    if (w.image) document.getElementById('wish-image-url').dataset.typed = '1';
     resetLinkLookup(w.link || '');
     document.getElementById('wish-refresh').style.display = '';
     document.getElementById('wish-save').textContent = 'Save';
@@ -2353,9 +2395,11 @@
       notes: document.getElementById('wish-notes').value.trim().slice(0, 1000),
       image: formImage.length <= 2000 ? formImage : ''
     };
-    const gid = currentGroupId;
+    const gid = formGroupId;
     const id = editingId;
     const isItem = formIsItem;
+    if (!isItem && !groups.some(g => g.id === gid)) { showToast("You're no longer in that group, so this can't be saved."); return; }
+    const title = document.getElementById('modal-title').textContent;
     closeModal('wish-modal');
 
     try {
@@ -2370,6 +2414,12 @@
       showToast(id ? 'Saved' : 'Added to your wishes');
     } catch (e) {
       console.error('Save failed:', e);
+      // Bring back what was typed, unless something else is being added by now.
+      if (user && !isOpen('wish-modal')) {
+        openEditForm({ ...fields, id }, title);
+        formIsItem = isItem;
+        formGroupId = gid;
+      }
       showToast('Failed to save. Try again.');
     }
   }
@@ -2381,7 +2431,7 @@
     } catch (e) {
       console.error('Bought failed:', e);
       showToast('Failed to save. Try again.');
-      renderGrid();
+      redraw();
     }
   }
 
@@ -2390,8 +2440,26 @@
     if (!i) return;
     const ref = itemRef(id);
     try {
-      await deleteDoc(ref);
-      showToast('Item removed', () => putBack(ref, i));
+      // A wish moved here may still be kept in a Group for its givers, so it goes too.
+      const found = await Promise.all(groups.map(g => getDoc(wishRef(g.id, id)).catch(() => null)));
+      const at = found.findIndex(d => d && d.exists() && d.data().moved && d.data().ownerUid === user.uid);
+      if (at < 0) {
+        await deleteDoc(ref);
+        showToast('Item removed', () => putBack(ref, i));
+        return;
+      }
+      const g = groups[at], kept = found[at];
+      const claimed = (await getDocsFromServer(claimsCol(g.id, id))).docs.some(d => g.memberUids.includes(d.id));
+      if (claimed && !await askConfirm('Someone claimed this gift. Are you sure you want to delete it?', 'Delete')) return;
+      const batch = writeBatch(fb.db);
+      batch.delete(ref);
+      deleteClaimOps(g.id, id, g.memberUids).forEach(op => op(batch));
+      batch.delete(kept.ref);
+      await batch.commit();
+      showToast('Item removed', claimed ? null : async () => {
+        await putBack(kept.ref, { id, ...kept.data() });
+        putBack(ref, i);
+      });
     } catch (e) {
       console.error('Delete failed:', e);
       showToast('Failed to delete. Try again.');
@@ -2526,7 +2594,8 @@
     const fields = sharedFields(w);
     return function(b) {
       b.set(itemRef(w.id), { ...fields, count: fields.count - receivedQty(w), bought: false, createdAt: w.createdAt || serverTimestamp() });
-      if (claimed.docs.some(d => group.memberUids.includes(d.id))) b.update(wishRef(gid, w.id), { ...fields, moved: true });
+      // Kept, unseen, for its givers and to remember what was received.
+      if (receivedQty(w) || claimed.docs.some(d => group.memberUids.includes(d.id))) b.update(wishRef(gid, w.id), { ...fields, moved: true });
       else b.delete(wishRef(gid, w.id));
     };
   }
@@ -2543,19 +2612,21 @@
       const others = latest.docs
         .filter(d => d.id !== user.uid && currentGroup().memberUids.includes(d.id))
         .reduce((sum, d) => sum + d.data().qty, 0);
-      const available = wishCount(w) - Math.max(others, receivedQty(w));
+      const before = latest.docs.find(d => d.id === user.uid);
+      const mine = before ? before.data().qty : 0;
+      const available = mine + Math.max(0, wishCount(w) - Math.max(others + mine, receivedQty(w)));   // as in wishInfo
       if (qty > available) {
         showToast(available > 0 ? 'Only ' + available + ' left to give.' : 'Someone else just picked this.');
-        renderGrid();
+        redraw();
         return;
       }
-      const before = latest.docs.find(d => d.id === user.uid);
       const claim = { qty, claimedAt: serverTimestamp() };
-      if (before && qty > before.data().qty) claim.bought = false;   // the extra ones still need buying
+      if (before && qty > mine) claim.bought = false;   // the extra ones still need buying
       await setDoc(claimRef(gid, id, user.uid), claim, { merge: true });
       showToast('You\'re giving ' + (wishCount(w) > 1 ? qty + ' of these' : 'this'));
     } catch (e) {
       console.error('Claim failed:', e);
+      redraw();
       showToast('Could not save that. Try again.');
     }
   }
@@ -2567,7 +2638,7 @@
     } catch (e) {
       console.error('Bought failed:', e);
       showToast('Failed to save. Try again.');
-      renderGrid();
+      redraw();
     }
   }
 
@@ -2593,7 +2664,7 @@
 
   async function setReceivedQty(id, qty) {
     try {
-      await updateDoc(wishRef(currentGroupId, id), { receivedQty: qty });
+      await updateDoc(wishRef(currentGroupId, id), { ...sharedFields(wishes.find(w => w.id === id)), receivedQty: qty });
       showToast(!qty ? 'Back on your wishes' : qty > 1 ? qty + ' marked received' : 'Marked received');
     } catch (e) {
       console.error('Received failed:', e);
@@ -2657,6 +2728,17 @@
     if (members[user.uid]) return safePhoto(members[user.uid].photoURL);
     return safePhoto(user.photoURL);
   }
+
+  // ── Enter key ── presses the button that goes with these boxes.
+  const ON_ENTER = {
+    'join-name-input': () => handleJoin(),
+    'nogroup-code-input': () => joinWithCode('nogroup-code-input'),
+    'join-modal-code': () => joinWithCode('join-modal-code'),
+    'nogroup-group-name': () => createGroup('nogroup-group-name'),
+    'admin-group-name': () => createGroup('admin-group-name'),
+    'profile-name-input': () => saveProfileName()
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.repeat && !e.isComposing) ON_ENTER[e.target.id]?.(); });
 
   // ── Menus ── a button followed by its .menu-list; one open at a time.
   function toggleMenu(e) {
@@ -2806,7 +2888,7 @@
     if (isNaN(n)) return String(value);
     return '$' + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
   }
-  function millis(ts) { return ts && ts.toMillis ? ts.toMillis() : Date.now(); }
+  function millis(ts) { return typeof ts?.toMillis === 'function' ? ts.toMillis() : Date.now(); }
   function resetBtn(id, label) {
     const btn = document.getElementById(id);
     if (btn) { btn.textContent = label; btn.disabled = false; }
@@ -2860,10 +2942,10 @@
     const app = initializeApp(firebaseConfig);
     // Keeps a copy of the data in the browser (shared across tabs), so repeat visits open
     // instantly and only changes count against Firestore's free daily reads.
-    const db = initializeFirestore(app, {
+    openDb = () => initializeFirestore(app, {
       localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
     });
-    fb = { auth: getAuth(app), db };
+    fb = { auth: getAuth(app), db: openDb() };
     onAuthStateChanged(fb.auth, u => { u ? handleSignedIn(u) : handleSignedOut(); });
   }
 </script>
