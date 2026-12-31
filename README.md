@@ -1,4 +1,4 @@
-# Family Wishlist
+# Waffle Wishlist
 
 <h4 align="center">A single-page web app for sharing family wishlists — gifts stay a surprise, picking them doesn't have to be.</h4>
 
@@ -166,7 +166,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | **To buy** | Your own private shopping list, the same whichever Group is open. Items have the same details as a wish, link autofill included, plus a *Bought* tick on the picture, with *Undo* for a few seconds. Shows how many are left to buy and what they cost. |
 | **Wishes** | A panel in each person's own color, yours first: square pictures filled edge to edge, a name of up to two lines, price, and one to three hearts for priority. Sorted high to low priority, oldest first within each. Press a wish to open it, with its notes, shop link, and everything you can do with it; press the picture there to see all of it. |
 | **Add/Edit** | Link first — paste one and the name (and price, when the store publishes it) fill in automatically. Then the name, an approximate price (a number, shown as `$49.99`), how many, priority, notes, and an optional picture address. When editing, *Refresh Picture And Price* checks the store again and asks before changing anything. Doesn't close when you press outside it. |
-| **Settings** | Light, dark, or match-this-device appearance, and priority in words next to the hearts. Saved per browser, not per account. |
+| **Settings** | Priority in words next to the hearts. Saved per browser, not per account. |
 | **Manage Groups** | Admin-only. Create Groups, see each one's invite code and members, and manage them. |
 
 ### Wishes
