@@ -205,7 +205,7 @@ npm test
 
 Merging a change to [`firestore.rules`](firestore.rules) into `main` publishes it: [a workflow](.github/workflows/publish-rules.yml) runs the tests above, then uploads the rules. **Actions → Publish Firestore rules → Run workflow** publishes them again. A page change that needs new rules should be merged after them.
 
-No key is stored. In the Google Cloud project, the Workload Identity pool `github` trusts only that workflow on this repository's `main`, and the role `Firestore Rules Publisher` can only read and publish rules. Deleting the pool turns this off. In a copy of this repository, set up your own or publish by hand (Setup step 2).
+No key is stored. In the Google Cloud project, the Workload Identity pool `github` trusts only that workflow on this repository's `main`. It lets the workflow act as the service account `rules-publisher`, whose one role, `Firestore Rules Publisher`, can only read and publish rules. Deleting the pool turns this off. In a copy of this repository, set up your own or publish by hand (Setup step 2).
 
 ## Limitations
 
