@@ -127,7 +127,7 @@ All app code is in [`index.html`](index.html); the script is split into labelled
 | **Admin** | Create Groups, copy or replace invite codes, remove members, delete Groups. |
 | **Profile** | The menu under your picture, and the Profile dialog. Name and picture changes are saved on your member doc in every Group you're in; uploads are centre-cropped to a 160 px JPEG of a few KB. |
 | **Rendering** | One panel per person with their wishes, the opened wish, and the list of Groups in the menu. Each person's color comes from the order they joined. |
-| **Navigation** | Three tabs (To buy / Wishes / Giving), the person picker, and the priority / available filter chips. |
+| **Navigation** | Three tabs (To buy / Wishes / Giving), the person picker, and the priority / available filter chips (one Filter button on phones). |
 | **Wish CRUD** | Add, edit, delete, claim, unclaim. The live listeners redraw the page when writes land. |
 | **Link autofill** | When a link is pasted, guesses a name from the URL, then asks the Worker for the page title and price. Only fills fields that are empty or were filled by an earlier lookup. |
 | **Boot** | Saves `?invite=` from the URL, then starts Firebase — or shows the config screen if [`config.js`](config.js) still has placeholders. |
@@ -208,7 +208,7 @@ npm test
 | **Admins** | Added by hand in the Firebase console (Setup step 5). There is no in-app admin management. |
 | **Sign-in in app browsers** | Google blocks sign-in inside some in-app browsers (e.g. links opened from Messenger or Instagram). Open the link in Chrome or Safari instead, or use email sign-in. |
 | **Email accounts** | Email addresses aren't verified, so anyone can make an account with any address. They still need an invite code to see anything. |
-| **Phones** | Below 800 px wide the tabs sit along the bottom, and the filters are one row that scrolls sideways. |
+| **Phones** | Below 800 px wide the tabs sit along the bottom, and the filters sit behind one Filter button that says what is on. |
 | **Deletes** | Removing a member or deleting a Group runs from the admin's browser in batches. If it's interrupted, run it again to finish. |
 | **To buy** | Opens inside a Group, so you need to be in one. Not part of **Export backup**. Whoever owns the Firebase project can see the lists in its console. |
 | **Surprise** | Enforced by the app, not the server: a family member with technical skills could read claims on their own wishes, including whether a gift was bought. Whoever owns the Firebase project can also see every claim in the console. |
