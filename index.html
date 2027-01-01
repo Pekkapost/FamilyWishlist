@@ -192,7 +192,7 @@
     .chip[aria-pressed="true"] .check { display: block; }
     .picker { position: relative; flex: none; }
     .picker svg { position: absolute; right: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
-    #person-filter { appearance: none; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
+    #person-filter { appearance: none; field-sizing: content; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
     /* One Filter button on phones; from 800px up its list lies open in the row instead. */
     @media (min-width: 800px) {
       .filters .menu, .filters .menu-list { display: contents; visibility: visible; }
@@ -209,10 +209,15 @@
     /* ── Everyone's lists ── */
     .grp { padding: 16px 12px 20px; border-radius: 28px; background: var(--pan); }
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .who h2 { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; letter-spacing: -.015em; overflow-wrap: anywhere; }
-    .who p { color: var(--on-panel); }
+    .who > div { flex: 1; }
+    /* One line for everyone: a long name is cut short, "'s wishes" never is. */
+    .who h2 { display: flex; font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 28px; white-space: nowrap; }
+    .who h2 bdi { overflow: hidden; text-overflow: ellipsis; }
+    .who h2 span { flex: none; white-space: pre; }
+    .who p { color: var(--on-panel); font-size: 15px; line-height: 20px; }
     /* As tall as the Move button, with or without one, so every list starts at the same height. */
-    .who { min-height: 44px; }
+    .who { min-height: 48px; }
+    .who .avatar { width: 40px; height: 40px; font-size: 18px; }
     .who .btn { margin-left: auto; flex: none; background: var(--card); }
     /* Wishes in a row share the height of their picture, name and price, so a name on two lines moves every price
        down. The space between rows is a margin, since a gap would also part those three. */
@@ -375,7 +380,7 @@
     .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
 
     @media (max-width: 799px) {
-      html { scroll-padding: 136px 0 84px; }
+      html { scroll-padding: 140px 0 84px; }
       header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px; }
       .waffle { margin: 0; }
       .brand, #header-user, .me svg { display: none; }
@@ -401,9 +406,7 @@
       .grp { margin-bottom: 8px; padding-top: 0; overflow: clip; }
       /* Whose list you are in stays in sight, in their color, until the list ends. */
       .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
-      .who { min-height: 60px; }
-      .who .avatar { width: 32px; height: 32px; font-size: 15px; }
-      .who:has(.btn) p { display: none; }
+      .who { min-height: 64px; }
       #view-summary { padding: 0 12px 12px; }
       .toast { bottom: 92px; }
       .select-bar { position: fixed; inset: auto 12px 80px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
@@ -448,8 +451,7 @@
       #items-grid { padding: 0 clamp(12px, 2vw, 32px) 24px; }
       .grp { padding: 20px 24px 24px; margin-bottom: 16px; }
       .who { gap: 12px; margin-bottom: 16px; }
-      .who h2 { font-size: 30px; }
-      .who .avatar { width: 40px; height: 40px; }
+      .who h2 { font-size: 28px; line-height: 32px; }
       .grid { grid-template-columns: repeat(auto-fill, 144px); --below: 20px; column-gap: 16px; }
       #view-summary { padding: 0 clamp(20px, 3.4vw, 56px) 16px; }
     }
@@ -512,7 +514,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.1.1</div>
+  <div class="version">v4.1.2</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -1820,12 +1822,12 @@
     const mine = uid === user.uid;
     const name = memberName(uid);
     const buying = currentView === 'buy';
-    const title = buying ? 'Your list' : mine ? 'Your wishes' : esc(name) + "'s wishes";
+    const title = buying ? '<span>Your list</span>' : mine ? '<span>Your wishes</span>' : `<bdi>${esc(name)}</bdi><span>'s wishes</span>`;
     const total = currentView === 'claimed' ? spend(list, myClaimQty) : '';
     const about = total ? total + ' in all' : list.length + (list.length === 1 ? ' thing' : ' things');
     const move = mine && !selecting && list.some(canMove) ? '<button class="btn" id="select-btn" onclick="toggleSelecting()">Move</button>' : '';
     return `<section class="grp ${half ? 'half' : ''}" id="grp-${uid}" data-c="${colorOf(uid)}">
-        <div class="who"><h2>${avatarHTML(name, mine ? myPhoto() : (members[uid] || {}).photoURL, colorOf(uid))}<span>${title}</span></h2><p>${about}</p>${move}</div>
+        <div class="who">${avatarHTML(name, '', colorOf(uid))}<div><h2>${title}</h2><p>${about}</p></div>${move}</div>
         <div class="grid">${list.map(renderTile).join('')}</div>
       </section>`;
   }
