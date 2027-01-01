@@ -383,9 +383,9 @@
       .me { padding: 4px; min-width: 44px; min-height: 44px; }
       #add-btn { width: 44px; min-height: 44px; padding: 0; }
       #add-btn span { display: none; }
-      nav { position: fixed; inset: auto 0 0; padding: 4px 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--top); }
+      nav { position: fixed; inset: auto 0 0; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--top); }
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; font-size: 13px; }
-      #nav-highlight { inset: 0 calc(50% - 28px) auto; height: 32px; border-radius: 16px; background: var(--card); z-index: -1; }
+      #nav-highlight { inset: 0 calc(50% - 44px); height: auto; border-radius: 20px; background: var(--card); z-index: -1; }
       #app { padding-bottom: 84px; }
       .filters { justify-content: space-between; padding: 0 12px 12px; overflow: visible; }
       .filters .picker { flex: 0 1 auto; min-width: 0; }
@@ -512,7 +512,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.1.0</div>
+  <div class="version">v4.1.1</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
