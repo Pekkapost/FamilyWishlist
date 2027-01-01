@@ -93,6 +93,7 @@
     [data-theme="dark"] [data-c="5"] { --pan: #1f4039; }
     [data-theme="dark"] [data-c] { --deep: color-mix(in srgb, var(--t), #fff 25%); }
 
+    html { overscroll-behavior-x: none; }
     body {
       font: 500 16px/1.5 Gabarito, sans-serif;
       background: var(--bg);
@@ -381,6 +382,8 @@
 
     @media (max-width: 799px) {
       html { scroll-padding: 140px 0 84px; }
+      /* Sideways swipes change tabs (see swipe), so the browser must not take them for going back. */
+      body { touch-action: pan-y pinch-zoom; }
       header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px; }
       .waffle { margin: 0; }
       .brand, #header-user, .me svg { display: none; }
@@ -514,7 +517,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.1.2</div>
+  <div class="version">v4.2.0</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -2037,6 +2040,25 @@
       document.getElementById('nav-' + currentView).insertAdjacentHTML('afterbegin', '<span id="nav-highlight"></span>');
     }, { resize: true });
   }
+
+  // A sideways swipe goes to the tab beside this one. Not while ticking wishes, which a change of tab would undo.
+  let swipe = null;
+  addEventListener('touchstart', function(e) {
+    const t = e.touches[0], filters = e.target.closest('.filters');
+    const busy = !user || selecting || e.touches.length > 1 || visualViewport.scale > 1.01
+      || document.querySelector('dialog[open], .menu-list.open') || document.getElementById('app').style.display === 'none'
+      || filters && filters.scrollWidth > filters.clientWidth;
+    swipe = busy ? null : { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+  addEventListener('touchcancel', () => { swipe = null; });
+  addEventListener('touchend', function(e) {
+    if (!swipe) return;
+    const x = e.changedTouches[0].clientX - swipe.x, y = e.changedTouches[0].clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(x) < 56 || Math.abs(x) < 2 * Math.abs(y)) return;
+    const next = TABS[TABS.indexOf(currentView) + (x < 0 ? 1 : -1)];
+    if (next) setView(next);
+  });
 
   // Who to show: everyone, just you, or one person.
   function renderPeople() {
