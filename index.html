@@ -142,16 +142,16 @@
 
     /* ── Header and tabs ── */
     #app { display: none; }
-    header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px) 8px; background: var(--top); }
+    header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px) 4px; background: var(--top); }
     header, .select-bar, .modal-actions, .acts { --accent: var(--card); --hover: var(--quiet); }
-    #add-btn { min-height: 44px; padding: 0 16px 0 12px; gap: 4px; border-radius: 22px; }
+    #add-btn { padding: 0 16px 0 12px; gap: 4px; }
     .waffle { width: 36px; height: 36px; margin-right: -8px; }
     .brand { font-size: 20px; font-weight: 700; margin-right: 12px; }
     nav { display: flex; }
     nav button { position: relative; isolation: isolate; display: flex; align-items: center; font-weight: 600; }
     #nav-highlight { position: absolute; inset: 0; border-radius: 20px; background: var(--card); z-index: -1; }
     .menu { position: relative; }
-    .me { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 4px; border-radius: 24px; font-weight: 500; }
+    .me { display: flex; align-items: center; gap: 8px; padding: 2px 12px 2px 2px; font-weight: 500; }
     .me svg { width: 18px; height: 18px; }
     #header-user { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .menu-list {
@@ -178,22 +178,25 @@
     .menu-list button:where(:not(.chip)) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
     .menu-list svg:where(:not(.chip *)) { width: 20px; height: 20px; }
     .menu-list .check:where(:not(.chip *)) { margin-left: auto; }
-    @media (hover: hover) { .me:hover, .menu-list button:where(:not(.chip)):hover { background: var(--hover); } }
+    @media (hover: hover) { .me:hover, .menu-list button:where(:not(.chip)):hover { background-color: var(--hover); } }
 
     /* ── Avatars ── the initial underneath, the photo (if any) on top */
     .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--t); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; overflow: hidden; }
     .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     /* ── Filters ── */
-    .filters { display: flex; align-items: center; gap: 8px; background: var(--top); padding: 0 clamp(20px, 3.4vw, 56px) 16px; border-radius: 0 0 28px 28px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 24px; }
+    .filters { display: flex; align-items: center; gap: 8px; background: var(--top); padding: 4px clamp(20px, 3.4vw, 56px) 12px; border-radius: 0 0 28px 28px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 24px; }
     .filters::-webkit-scrollbar { display: none; }
     .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--quiet); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
     .chip .check { display: none; width: 16px; height: 16px; stroke-width: 2.6; }
     .chip[aria-pressed="true"] { padding-left: 12px; background: var(--chosen); color: var(--on-accent); }
     .chip[aria-pressed="true"] .check { display: block; }
     .picker { position: relative; flex: none; }
-    .picker svg { position: absolute; right: 13px; top: 13px; width: 18px; height: 18px; pointer-events: none; }
+    .picker svg { position: absolute; right: 13px; top: 11px; width: 18px; height: 18px; pointer-events: none; }
     #person-filter { appearance: none; field-sizing: content; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
+    /* In the top bar: 40 high to look at, 48 to press. */
+    #add-btn, .me, #filter-btn, #person-filter { min-height: 48px; margin: -4px; border: 4px solid transparent; border-radius: 24px; background-clip: padding-box; }
+    :is(#add-btn, .me, #filter-btn, #person-filter):focus-visible { outline-offset: -1px; }
     /* One Filter button on phones; from 800px up its list lies open in the row instead. */
     @media (min-width: 800px) {
       .filters .menu, .filters .menu-list { display: contents; visibility: visible; }
@@ -377,7 +380,7 @@
     .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 700; pointer-events: auto; }
 
     @media (max-width: 799px) {
-      html { scroll-padding: 140px 0 92px; }
+      html { scroll-padding: 136px 0 92px; }
       /* Sideways swipes change tabs (see swipe), so the browser must not take them for going back. */
       body { touch-action: pan-y pinch-zoom; }
       /* Rounded once the filters have scrolled away; until then they fill its corners from below. */
@@ -385,27 +388,27 @@
       .waffle { width: 32px; height: 32px; margin: 0; }
       .brand, #header-user, .me svg { display: none; }
       header h1 { flex: 1; font-size: clamp(16px, 5vw, 20px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .me { padding: 0; min-height: 44px; }
-      .me .avatar { width: 44px; height: 44px; }
+      .me { padding: 0; }
+      .me .avatar { width: 40px; height: 40px; }
       nav { position: fixed; inset: auto 0 0; z-index: 4; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--top); }
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 1px; height: 52px; font-size: 13px; line-height: 18px; }
       nav svg { width: 20px; height: 20px; }
       #nav-highlight { inset: 0 4px; }
       #app { padding-bottom: 92px; }
-      .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 16px; overflow: visible; }
+      .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 12px; overflow: visible; }
       .filters .picker { flex: 0 1 auto; min-width: 0; }
-      #person-filter { max-width: 100%; }
+      #person-filter { max-width: calc(100% + 8px); }
       .filters .menu { margin-left: auto; flex: none; }
-      #filter-btn { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 16px; border: 0; border-radius: 22px; background: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
+      #filter-btn { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; background-color: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
       #filter-btn svg { width: 18px; height: 18px; }
-      #filter-btn.changed { background: var(--chosen); color: var(--on-accent); }
+      #filter-btn.changed { background-color: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
       .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; }
       .empty-state { margin: 0 16px; }
       .grp { --in: 12px; margin: 0 16px 12px; padding: 0 var(--in) 12px; overflow: clip; }
       /* Whose list you are in stays in sight until the list ends. */
-      .who { position: sticky; top: 60px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
+      .who { position: sticky; top: 56px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
       /* Hides wishes behind the header's round corners. */
       .who::before { content: ''; position: absolute; inset: -28px 0 100%; background: inherit; }
       .who h2 { font-size: 20px; line-height: 24px; }
@@ -449,7 +452,9 @@
     @media (min-width: 800px) {
       header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       nav { gap: 4px; margin-right: auto; }
-      nav button { min-height: 44px; padding: 0 16px; }
+      nav button, .filters .chip { min-height: 48px; margin: -4px; border: 4px solid transparent; border-radius: 24px; background-clip: padding-box; }
+      :is(nav button, .filters .chip):focus-visible { outline-offset: -1px; }
+      nav button { padding: 0 16px; }
       nav svg { display: none; }
       #items-grid { padding: 0 clamp(12px, 2vw, 32px) 24px; }
       .grp { padding: 20px 24px 24px; margin-bottom: 16px; }
@@ -518,7 +523,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.3.2</div>
+  <div class="version">v4.3.3</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
