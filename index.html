@@ -285,7 +285,7 @@
     .modal h2 { margin: 0 44px 20px 0; font-size: 26px; }
     .modal-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
     /* The bar under a dialog or an opened wish: the main button is white, the others plain. It stays in reach while the rest scrolls. */
-    .modal-actions, .acts { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px calc(-1 * var(--pad)) 0; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--top); }
+    .modal-actions, .acts { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px calc(-1 * var(--pad)) 0; padding: 8px 16px env(safe-area-inset-bottom); border-radius: 28px 28px 0 0; background: var(--top); }
     .modal-actions .btn, .acts .btn { flex: 1 1 auto; min-height: 52px; border-radius: 26px; background: none; color: inherit; font-weight: 600; }
     .modal-actions .btn-main, .acts .btn-main { flex-grow: 2; background: var(--accent); }
     .modal p { overflow-wrap: anywhere; }
@@ -380,22 +380,22 @@
     .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 700; pointer-events: auto; }
 
     @media (max-width: 799px) {
-      html { scroll-padding: 136px 0 92px; }
+      html { scroll-padding: 124px 0 76px; }
       /* Sideways swipes change tabs (see swipe), so the browser must not take them for going back. */
       body { touch-action: pan-y pinch-zoom; }
       /* Rounded once the filters have scrolled away; until then they fill its corners from below. */
-      header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px 16px 4px; border-radius: 0 0 28px 28px; }
+      header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 4px 16px; border-radius: 0 0 28px 28px; }
       .waffle { width: 32px; height: 32px; margin: 0; }
       .brand, #header-user, .me svg { display: none; }
       header h1 { flex: 1; font-size: clamp(16px, 5vw, 20px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .me { padding: 0; }
       .me .avatar { width: 40px; height: 40px; }
-      nav { position: fixed; inset: auto 0 0; z-index: 4; padding: 8px 16px max(16px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--top); }
+      nav { position: fixed; inset: auto 0 0; z-index: 4; padding: 8px 16px env(safe-area-inset-bottom); border-radius: 28px 28px 0 0; background: var(--top); }
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 1px; height: 52px; font-size: 13px; line-height: 18px; }
       nav svg { width: 20px; height: 20px; }
       #nav-highlight { inset: 0 4px; }
-      #app { padding-bottom: 92px; }
-      .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 12px; overflow: visible; }
+      #app { padding-bottom: 76px; }
+      .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 8px; overflow: visible; }
       .filters .picker { flex: 0 1 auto; min-width: 0; }
       #person-filter { max-width: calc(100% + 8px); }
       .filters .menu { margin-left: auto; flex: none; }
@@ -408,19 +408,19 @@
       .empty-state { margin: 0 16px; }
       .grp { --in: 12px; margin: 0 16px 12px; padding: 0 var(--in) 12px; overflow: clip; }
       /* Whose list you are in stays in sight until the list ends. */
-      .who { position: sticky; top: 56px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
+      .who { position: sticky; top: 48px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
       /* Hides wishes behind the header's round corners. */
       .who::before { content: ''; position: absolute; inset: -28px 0 100%; background: inherit; }
       .who h2 { font-size: 20px; line-height: 24px; }
       .who p { font-size: 14px; }
       .who { min-height: 64px; }
       #view-summary { padding: 0 28px 12px; }
-      .toast { bottom: 88px; }
-      .select-bar { position: fixed; inset: auto 12px 84px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
+      .toast { bottom: 72px; }
+      .select-bar { position: fixed; inset: auto 12px 68px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
       .select-bar span { padding-left: 12px; }
       #move-btn { grid-column: 1 / -1; }
-      .selecting { padding-bottom: 124px !important; }
-      body:has(.selecting) .toast { bottom: 212px; }
+      .selecting { padding-bottom: 108px !important; }
+      body:has(.selecting) .toast { bottom: 196px; }
       #wish-view { width: 100%; height: 100%; margin: 0; }
       .sheet { display: flex; flex-direction: column; height: 100%; border-radius: 0; overflow-y: auto; }
       .sheet .photo { flex: none; height: min(100vw, 48dvh); }
@@ -428,7 +428,7 @@
       /* Dialogs sit at the bottom, by the thumb and right above the keyboard. */
       dialog { width: 100% !important; margin: auto 0 0; }
       .modal { max-height: calc(100dvh - 40px); --pad: 20px; padding-top: 24px; border-radius: 28px 28px 0 0; }
-      #wish-form { scroll-padding-bottom: 92px; }
+      #wish-form { scroll-padding-bottom: 76px; }
       .levels div { display: grid; grid-template-columns: repeat(3, 1fr); }
       .levels label { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border-radius: 16px; line-height: 1.2; }
       #setup-screen { margin: 24px 16px; padding: 32px 20px; }
