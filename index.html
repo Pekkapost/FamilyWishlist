@@ -194,14 +194,25 @@
     .chip[aria-pressed="true"] .check { display: block; }
     .picker { position: relative; flex: none; }
     .picker svg { position: absolute; right: 12px; top: 10px; width: 20px; height: 20px; pointer-events: none; }
-    #person-filter { appearance: none; field-sizing: content; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
+    #person-filter { appearance: none; width: calc(100% + 8px); padding-right: 38px; text-overflow: ellipsis; }
     /* In the top bar: 40 high to look at, 48 to press. */
     #add-btn, .me, #filter-btn, #person-filter { min-height: 48px; margin: -4px; border: 4px solid transparent; border-radius: 24px; background-clip: padding-box; }
     :is(#add-btn, .me, #filter-btn, #person-filter):focus-visible { outline-offset: -1px; }
     /* One Filter button on phones; from 800px up its list lies open in the row instead. */
     @media (min-width: 800px) {
       .filters .menu, .filters .menu-list { display: contents; visibility: visible; }
+      .filters .picker, .filters .chip { flex: 1 0 0; justify-content: center; min-width: max-content; max-width: 160px; }
+      .filters .picker { min-width: 0; }
+      .filters .chip { max-width: 168px; }
       #filter-btn, .filters hr { display: none; }
+    }
+    /* Too narrow for seven equal ones with hearts. */
+    @media (min-width: 800px) and (max-width: 1259px) {
+      .filters .hearts { display: none; }
+      .filters .picker { flex-basis: 12px; }
+      .filters .chip, .filters .chip[aria-pressed="true"] { gap: 4px; padding: 0 6px; }
+      #person-filter { padding: 0 24px 0 8px; }
+      .filters .picker svg { right: 4px; }
     }
 
     /* One, two or three filled hearts, so priority reads without color. */
@@ -214,7 +225,7 @@
     .grp { padding: 16px 12px 20px; border-radius: 24px; background: var(--card); }
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .who > div { flex: 1; }
-    /* One line for everyone: a long name is cut short, "'s wishes" never is. */
+    /* One line for everyone: a long name is cut short, "'s Wishes" never is. */
     .who h2 { display: flex; font-size: 24px; font-weight: 700; letter-spacing: -.015em; line-height: 28px; white-space: nowrap; }
     .who h2 bdi { overflow: hidden; text-overflow: ellipsis; }
     .who h2 span { flex: none; white-space: pre; }
@@ -397,11 +408,12 @@
       #nav-highlight { inset: 0 4px; }
       #app { padding-bottom: 76px; }
       .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 8px; overflow: visible; }
-      .filters .picker { flex: 0 1 auto; min-width: 0; }
-      #person-filter { max-width: calc(100% + 8px); }
-      .filters .menu { margin-left: auto; flex: none; }
-      #filter-btn { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; background-color: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
-      #filter-btn svg { width: 20px; height: 20px; }
+      .filters :is(.picker, .menu) { flex: 0 0 calc(50% - 4px); min-width: 0; }
+      .filters .menu { margin-left: auto; }
+      #filter-btn { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: calc(100% + 8px); padding: 0 10px 0 14px; background-color: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
+      #filter-btn svg { flex: none; width: 20px; height: 20px; }
+      #filter-btn span { overflow: hidden; text-overflow: ellipsis; }
+      #person-filter { padding-left: 14px; }
       #filter-btn.changed { background-color: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
@@ -524,7 +536,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.3.3</div>
+  <div class="version">v4.3.4</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -615,7 +627,7 @@
         <svg aria-hidden="true"><use href="#i-chevron-down"/></svg>
       </button>
       <div class="menu-list" role="region" aria-label="Groups, profile and settings">
-        <h2>Your groups</h2>
+        <h2>Your Groups</h2>
         <div id="group-menu-list"></div>
         <button onclick="closeMenus(); showJoinModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg>Join with a code</button>
         <button id="manage-groups" onclick="closeMenus(); openAdmin()"><svg aria-hidden="true"><use href="#i-wrench"/></svg>Manage groups</button>
@@ -675,7 +687,7 @@
 <dialog id="wish-modal" aria-labelledby="modal-title">
   <div class="modal" id="wish-form">
     <button class="modal-close" aria-label="Close" onclick="closeModal('wish-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 id="modal-title">Add a wish</h2>
+    <h2 id="modal-title">Add A Wish</h2>
     <div class="field">
       <label for="wish-link">Link (optional)</label>
       <input type="url" id="wish-link" maxlength="2000" placeholder="Paste a link to fill in the details"
@@ -730,7 +742,7 @@
 <!-- Join With Code -->
 <dialog id="join-modal" aria-labelledby="join-title" onclick="closeModalIfOutside(event, 'join-modal')">
   <div class="modal">
-    <h2 id="join-title">Join a group</h2>
+    <h2 id="join-title">Join A Group</h2>
     <div class="field">
       <label for="join-modal-code">Invite code</label>
       <input type="text" id="join-modal-code" maxlength="32" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7QM4XPA" />
@@ -746,7 +758,7 @@
 <dialog id="admin-modal" aria-labelledby="admin-title" onclick="closeModalIfOutside(event, 'admin-modal')">
   <div class="modal">
     <button class="modal-close" aria-label="Close" onclick="closeModal('admin-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 id="admin-title">Manage groups</h2>
+    <h2 id="admin-title">Manage Groups</h2>
     <div class="field">
       <label for="admin-group-name">New group name</label>
       <div class="inline-form">
@@ -765,7 +777,7 @@
 <dialog id="profile-modal" aria-labelledby="profile-title" onclick="closeModalIfOutside(event, 'profile-modal')">
   <div class="modal">
     <button class="modal-close" aria-label="Close" onclick="closeModal('profile-modal')"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 id="profile-title">Your profile</h2>
+    <h2 id="profile-title">Your Profile</h2>
     <div class="profile-row">
       <span id="profile-avatar"></span>
       <p class="hint">Your picture and name are the same in every group you're in.</p>
@@ -816,7 +828,7 @@
 <!-- Received -->
 <dialog id="received-modal" aria-labelledby="received-title" onclick="closeModalIfOutside(event, 'received-modal')">
   <div class="modal">
-    <h2 id="received-title">How many have you received?</h2>
+    <h2 id="received-title">How Many Received?</h2>
     <p id="received-name" style="margin-bottom:12px;"></p>
     <div class="field"><select id="received-qty" aria-label="How many received"></select></div>
     <div class="modal-actions">
@@ -1400,7 +1412,7 @@
   function renderAdmin() {
     const box = document.getElementById('admin-groups');
     if (!adminGroups.length) {
-      box.innerHTML = '<div class="empty-state" style="padding:16px;"><h2>No groups yet</h2><p>Create your first one above.</p></div>';
+      box.innerHTML = '<div class="empty-state" style="padding:16px;"><h2>No Groups Yet</h2><p>Create your first one above.</p></div>';
       return;
     }
     box.innerHTML = adminGroups.map(g => `
@@ -1722,8 +1734,8 @@
     // Someone who left can't stay chosen, and you are never in your own Giving list.
     if (filterPersonUid && (!members[filterPersonUid] || currentView === 'claimed' && filterPersonUid === user.uid)) filterPersonUid = null;
     const buying = currentView === 'buy';
-    document.getElementById('add-btn').setAttribute('aria-label', buying ? 'Add an item' : 'Add a wish');
-    document.querySelector('[data-filter="unclaimed"] span').textContent = { buy: 'To buy', all: 'Available', claimed: 'To give' }[currentView];
+    document.getElementById('add-btn').setAttribute('aria-label', buying ? 'Add An Item' : 'Add A Wish');
+    document.querySelector('[data-filter="unclaimed"] span').textContent = { buy: 'To Buy', all: 'Available', claimed: 'To give' }[currentView];
     document.querySelector('[data-filter="received"] span').textContent = buying ? 'Bought' : 'Received';
     markFilters();
     rememberGifts();
@@ -1766,20 +1778,20 @@
     const add = label => `<button class="btn btn-main" onclick="showAddModal()">${label}</button>`;
     const all = `<button class="btn" onclick="showEverything()">Show everything</button>`;
     if (currentView === 'buy') {
-      if (showReceived) return ['Nothing bought yet', 'Tick something off and it moves here.', all];
-      if (items.some(i => !i.bought)) return ['Nothing matches', 'Try another filter, or show everything.', all];
-      return ['Nothing to buy', 'Only you can see this list.', add('Add an item')];
+      if (showReceived) return ['Nothing Bought Yet', 'Tick something off and it moves here.', all];
+      if (items.some(i => !i.bought)) return ['Nothing Matches', 'Try another filter, or show everything.', all];
+      return ['Nothing To Buy', 'Only you can see this list.', add('Add an item')];
     }
     const active = activeWishes();
-    if (showReceived) return ['Nothing received yet', 'Wishes that have arrived show up here.', all];
-    if (currentView === 'claimed' && !active.some(w => myClaimQty(w) > 0)) return ["You're not giving anything yet", 'Pick something from Wishes.',
+    if (showReceived) return ['Nothing Received Yet', 'Wishes that have arrived show up here.', all];
+    if (currentView === 'claimed' && !active.some(w => myClaimQty(w) > 0)) return ["You're Not Giving Anything Yet", 'Pick something from Wishes.',
       `<button class="btn btn-main" onclick="setView('all')">See wishes</button>`];
-    if (!active.length) return ['No wishes yet', 'Add the first one to get started.', add('Add a wish')];
+    if (!active.length) return ['No Wishes Yet', 'Add the first one to get started.', add('Add a wish')];
     if (filterPersonUid && !active.some(w => w.ownerUid === filterPersonUid)) return filterPersonUid === user.uid
-      ? ["You haven't added any wishes yet", 'Add your first one to get started.', add('Add a wish')]
-      : ['No wishes here yet', esc(memberName(filterPersonUid)) + " hasn't added anything.", all];
-    if (unclaimedOnly && !currentPriority) return ['Everything is taken', 'Someone is already giving each of these.', all];
-    return ['Nothing matches', 'Try another filter, or show everything.', all];
+      ? ["You Haven't Added Any Wishes Yet", 'Add your first one to get started.', add('Add a wish')]
+      : ['No Wishes Here Yet', esc(memberName(filterPersonUid)) + " hasn't added anything.", all];
+    if (unclaimedOnly && !currentPriority) return ['Everything Is Taken', 'Someone is already giving each of these.', all];
+    return ['Nothing Matches', 'Try another filter, or show everything.', all];
   }
 
   // Another list slides in; the same list with something added, gone or reordered glides.
@@ -1830,7 +1842,7 @@
     const mine = uid === user.uid;
     const name = memberName(uid);
     const buying = currentView === 'buy';
-    const title = buying ? '<span>Your list</span>' : mine ? '<span>Your wishes</span>' : `<bdi>${esc(name)}</bdi><span>'s wishes</span>`;
+    const title = buying ? '<span>Your List</span>' : mine ? '<span>Your Wishes</span>' : `<bdi>${esc(name)}</bdi><span>'s Wishes</span>`;
     const total = currentView === 'claimed' ? spend(list, myClaimQty) : '';
     const about = total ? total + ' in all' : list.length + (list.length === 1 ? ' thing' : ' things');
     const move = mine && !selecting && list.some(canMove) ? '<button class="btn" id="select-btn" onclick="toggleSelecting()">Move</button>' : '';
@@ -2101,7 +2113,7 @@
     currentView = view;
     selecting = false;
     selected.clear();
-    document.getElementById('view-title').textContent = { buy: 'To buy', all: 'Waffle Wishlist', claimed: 'Giving' }[view];
+    document.getElementById('view-title').textContent = { buy: 'To Buy', all: 'Waffle Wishlist', claimed: 'Giving' }[view];
     // Received belongs to one list at a time, so another tab starts with what's still open.
     showReceived = false;
     renderAll();
@@ -2163,7 +2175,7 @@
     editingId = null;
     formIsItem = currentView === 'buy';
     formGroupId = currentGroupId;
-    document.getElementById('modal-title').textContent = formIsItem ? 'Add an item' : 'Add a wish';
+    document.getElementById('modal-title').textContent = formIsItem ? 'Add An Item' : 'Add A Wish';
     document.getElementById('wish-name').value = '';
     document.getElementById('wish-price').value = '';
     document.getElementById('wish-count').value = '1';
@@ -2181,12 +2193,12 @@
 
   function editWish(id) {
     formIsItem = false;
-    openEditForm(wishes.find(x => x.id === id), 'Edit wish');
+    openEditForm(wishes.find(x => x.id === id), 'Edit Wish');
   }
 
   function editItem(id) {
     formIsItem = true;
-    openEditForm(items.find(x => x.id === id), 'Edit item');
+    openEditForm(items.find(x => x.id === id), 'Edit Item');
   }
 
   function openEditForm(w, title) {
