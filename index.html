@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Waffle Wishlist</title>
-  <meta name="theme-color" content="#c4dfee" />
+  <meta name="theme-color" content="#d5e8f3" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
@@ -24,29 +24,29 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 
     :root {
-      --top: #c4dfee;           /* the header */
-      --bg: #fff6ee;
-      --quiet: #e4f0f7;         /* filters on the header */
-      --card: #fff;             /* menus and dialogs */
+      --top: #d5e8f3;           /* the bars: header, tabs, and under the buttons of a dialog */
+      --bg: #f4f9fc;            /* the page, dialogs, and a wish on its white card */
+      --quiet: #ffffff8c;       /* filters on the header */
+      --card: #fff;             /* cards, menus, and the main button and chosen tab on a bar */
       --field: #fff;
-      --ink: #4d2140;
-      --ink-soft: #7d5268;
-      --on-panel: #6a4058;      /* small text on a person's color */
-      --border: #ecd9d3;
-      --field-border: #a5788f;
-      --hover: #fcebe6;
-      --accent: #b3d7ea;        /* main buttons; on the blue header they are white */
-      --on-accent: #4d2140;
-      --chosen: #f8cb6d;        /* a pressed filter, on the blue header */
+      --ink: #241d21;
+      --ink-soft: #6a5a62;      /* on white or the page only, never on a bar */
+      --on-panel: #6a5a62;
+      --border: #d9e4eb;
+      --field-border: #8b7a82;
+      --hover: #d5e8f3;         /* small buttons */
+      --accent: #d5e8f3;        /* main buttons and ticks; on a bar they are white */
+      --on-accent: #241d21;
+      --chosen: #fff;           /* a pressed filter, on the header */
       --accent-text: #b8376a;
-      --picked: #c4dfee;        /* the chosen tab, filter or level */
-      --picked-ink: #4d2140;
-      --heart: #e2658d;
-      --heart-off: #f3cfd6;
-      --frame: rgba(77, 33, 64, .12);
-      --shadow: rgba(77, 33, 64, .25);
-      --toast: #4d2140;
-      --on-toast: #fff6ee;
+      --picked: #d5e8f3;        /* the chosen level */
+      --picked-ink: #241d21;
+      --heart: #ee86a6;
+      --heart-off: #f9dde4;
+      --frame: rgba(36, 29, 33, .1);
+      --shadow: rgba(36, 29, 33, .22);
+      --toast: #fff;
+      --on-toast: #241d21;
       --ease: cubic-bezier(.16, 1, .3, 1);
       color-scheme: only light;
     }
@@ -77,14 +77,14 @@
       --on-toast: #1f1a16;
       color-scheme: dark;
     }
-    /* Everyone in a Group has a color: --t is the color, --deep is text on it, --pan a pale version for a whole dialog. */
-    [data-c="0"] { --t: #fcd0db; --deep: #8c2550; }
-    [data-c="1"] { --t: #cfe0ad; --deep: #3f5722; }
-    [data-c="2"] { --t: #fdd3b0; --deep: #833c12; }
-    [data-c="3"] { --t: #f8cb6d; --deep: #66380a; }
-    [data-c="4"] { --t: #e2d5fa; --deep: #56368f; }
-    [data-c="5"] { --t: #c5e6da; --deep: #1f5747; }
-    [data-c] { --pan: color-mix(in srgb, var(--t) 55%, #fff); }
+    /* Everyone in a Group has a color: --t is the color, --deep shades their gift picture. */
+    [data-c="0"] { --t: #fcdde4; --deep: #8c2550; }
+    [data-c="1"] { --t: #dbe8c3; --deep: #3f5722; }
+    [data-c="2"] { --t: #fde0c8; --deep: #833c12; }
+    [data-c="3"] { --t: #fbdf9f; --deep: #66380a; }
+    [data-c="4"] { --t: #e9e0fb; --deep: #56368f; }
+    [data-c="5"] { --t: #d0eae0; --deep: #1f5747; }
+    [data-c] { --pan: var(--card); }
     [data-theme="dark"] [data-c="0"] { --pan: #4a2b20; }
     [data-theme="dark"] [data-c="1"] { --pan: #303c22; }
     [data-theme="dark"] [data-c="2"] { --pan: #1f3748; }
@@ -110,7 +110,7 @@
     button, .shop, .levels label { text-transform: capitalize; }
     .wish, .me, .group-name { text-transform: none; }
     :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-    ::selection { background: var(--accent); color: var(--on-accent); }
+    ::selection { background: var(--picked); color: var(--on-accent); }
     svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block; }
     svg[hidden] { display: none; }
     img { display: block; }
@@ -130,30 +130,32 @@
       text-align: center;
     }
     .btn-main { min-height: 48px; padding: 0 24px; border-radius: 24px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-    .btn-line { min-height: 48px; border-radius: 24px; background: var(--card); box-shadow: inset 0 0 0 1.5px currentColor; font-weight: 600; }
     .btn-quiet { background: none; color: var(--ink-soft); }
+    .select-bar .btn-quiet { color: inherit; }
     .btn-danger { background: none; color: var(--accent-text); }
     .wide { width: 100%; }
     @media (hover: hover) {
-      .btn:not(.btn-main, .btn-line):hover { background: color-mix(in srgb, var(--hover), var(--ink) 8%); }
+      .btn:not(.btn-main):hover { background: color-mix(in srgb, var(--hover), var(--ink) 8%); }
+      .btn-quiet:hover { color: var(--ink); }
       .btn-main:hover { background: color-mix(in srgb, var(--accent), var(--ink) 12%); }
     }
 
     /* ── Header and tabs ── */
     #app { display: none; }
-    header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px); background: var(--top); }
-    #add-btn, #move-btn { --accent: var(--card); }
+    header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px) 8px; background: var(--top); }
+    header, .select-bar, .modal-actions, .acts { --accent: var(--card); --hover: var(--quiet); }
+    #add-btn { min-height: 44px; padding: 0 16px 0 12px; gap: 4px; border-radius: 22px; }
     .waffle { width: 36px; height: 36px; margin-right: -8px; }
     .brand { font-size: 20px; font-weight: 700; margin-right: 12px; }
     nav { display: flex; }
-    nav button { position: relative; isolation: isolate; display: flex; align-items: center; color: var(--ink-soft); font-weight: 600; }
-    nav .active { color: var(--ink); }
-    #nav-highlight { position: absolute; inset: auto 0 0; height: 3px; background: var(--ink); border-radius: 2px; }
+    nav button { position: relative; isolation: isolate; display: flex; align-items: center; font-weight: 600; }
+    #nav-highlight { position: absolute; inset: 0; border-radius: 20px; background: var(--card); z-index: -1; }
     .menu { position: relative; }
     .me { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 4px; border-radius: 24px; font-weight: 500; }
     .me svg { width: 18px; height: 18px; }
     #header-user { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .menu-list {
+      --hover: var(--bg);
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
@@ -175,17 +177,15 @@
     .menu-list hr { border: 0; border-top: 1px solid var(--border); margin: 8px 12px; }
     .menu-list button:where(:not(.chip)) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 12px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
     .menu-list svg:where(:not(.chip *)) { width: 20px; height: 20px; }
-    .menu-list .check:where(:not(.chip *)) { margin-left: auto; color: var(--accent-text); }
+    .menu-list .check:where(:not(.chip *)) { margin-left: auto; }
     @media (hover: hover) { .me:hover, .menu-list button:where(:not(.chip)):hover { background: var(--hover); } }
 
     /* ── Avatars ── the initial underneath, the photo (if any) on top */
-    .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--t); color: var(--deep); font-size: 16px; font-weight: 700; line-height: 1; overflow: hidden; }
+    .avatar { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--t); color: var(--ink); font-size: 16px; font-weight: 700; line-height: 1; overflow: hidden; }
     .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
     /* ── Filters ── */
-    .filters { display: flex; align-items: center; gap: 8px; background: var(--top); padding: 4px clamp(20px, 3.4vw, 56px) 16px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 24px; }
-    /* The scalloped edge under them. */
-    #app main::before { content: ''; display: block; height: 14px; margin-bottom: 12px; background: radial-gradient(circle at 50% 0, var(--top) 14px, transparent 14.5px) 50% 0 / 28px 14px repeat-x; }
+    .filters { display: flex; align-items: center; gap: 8px; background: var(--top); padding: 0 clamp(20px, 3.4vw, 56px) 16px; border-radius: 0 0 28px 28px; overflow-x: auto; scrollbar-width: none; scroll-padding: 0 24px; }
     .filters::-webkit-scrollbar { display: none; }
     .chip, #person-filter { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--quiet); font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; }
     .chip .check { display: none; width: 16px; height: 16px; stroke-width: 2.6; }
@@ -198,7 +198,6 @@
     @media (min-width: 800px) {
       .filters .menu, .filters .menu-list { display: contents; visibility: visible; }
       #filter-btn, .filters hr { display: none; }
-      .chip[aria-pressed="true"] .hearts { --heart: var(--on-accent); --heart-off: var(--card); }
     }
 
     /* One, two or three filled hearts, so priority reads without color. */
@@ -208,7 +207,7 @@
     .levels :checked ~ .hearts { --heart-off: var(--card); }
 
     /* ── Everyone's lists ── */
-    .grp { padding: 16px 12px 20px; border-radius: 28px; background: var(--pan); }
+    .grp { padding: 16px 12px 20px; border-radius: 24px; background: var(--card); }
     .who { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
     .who > div { flex: 1; }
     /* One line for everyone: a long name is cut short, "'s wishes" never is. */
@@ -219,18 +218,18 @@
     /* As tall as the Move button, with or without one, so every list starts at the same height. */
     .who { min-height: 48px; }
     .who .avatar { width: 40px; height: 40px; font-size: 18px; }
-    .who .btn { margin-left: auto; flex: none; background: var(--card); }
+    .who .btn { margin-left: auto; flex: none; }
     /* Wishes in a row share the height of their picture, name and price, so a name on two lines moves every price
        down. The space between rows is a margin, since a gap would also part those three. */
     .grid { --below: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; margin-bottom: calc(-1 * var(--below)); }
     .it, .wish { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); }
     .it { position: relative; margin-bottom: var(--below); }
-    .wish { --in: 8px; width: 100%; border-radius: 16px; background: var(--card); font-weight: 500; line-height: 1.25; }
+    .wish { --in: 8px; width: 100%; border-radius: 16px; background: var(--bg); font-weight: 500; line-height: 1.25; }
     .wish b { font-weight: 500; }
     .wish > :not(.pic) { margin-inline: var(--in); }
     .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
-    .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--t) 28%, var(--card)); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
+    .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--top) 65%, var(--card)); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
     .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
     .wish .pic { border-radius: 16px 16px 0 0; box-shadow: none; }
     .pic > svg { width: 48px; height: 48px; stroke: none; }
@@ -259,13 +258,13 @@
     .selecting .tick span { margin: -5px -5px 0 0; }
     #view-summary { color: var(--ink-soft); }
     /* A list sliding in from the side must not widen the page: phones then zoom out and the bottom bar drops. */
-    main { overflow-x: clip; }
+    main { padding-top: 16px; overflow-x: clip; }
 
     .select-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: calc(100% - 24px); margin: 16px auto; padding: 8px 8px 8px 20px; border-radius: 32px; background: var(--top); }
     .gift-notice { display: flex; align-items: center; gap: 8px; margin: 0 clamp(8px, 2vw, 32px) 12px; padding: 4px 4px 4px 20px; border-radius: 28px; background: var(--picked); color: var(--picked-ink); }
     .gift-notice span { flex: 1; padding: 8px 0; overflow-wrap: anywhere; }
     .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border-radius: 28px; background: var(--pan); text-align: center; }
-    .empty-state .pic { width: 96px; background: var(--card); box-shadow: none; }
+    .empty-state .pic { width: 96px; box-shadow: none; }
     .empty-state h2 { font-size: 24px; }
     .empty-state p { color: var(--on-panel); }
     .loading-row { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 32px; color: var(--ink-soft); }
@@ -275,18 +274,19 @@
     /* ── Dialogs ── */
     dialog { width: min(500px, calc(100vw - 24px)); max-width: none; max-height: none; margin: auto; border: 0; background: none; color: inherit; opacity: 0; transition: opacity 120ms var(--ease), scale 120ms var(--ease), display 120ms allow-discrete, overlay 120ms allow-discrete; }
     dialog[open] { opacity: 1; transition-duration: 200ms; }
-    dialog::backdrop { background: rgba(48, 22, 42, .55); opacity: 0; transition: opacity 120ms, display 120ms allow-discrete, overlay 120ms allow-discrete; }
+    dialog::backdrop { background: rgba(36, 29, 33, .5); opacity: 0; transition: opacity 120ms, display 120ms allow-discrete, overlay 120ms allow-discrete; }
     dialog[open]::backdrop { opacity: 1; }
     @starting-style { dialog[open], dialog[open]::backdrop { opacity: 0; } }
-    .modal { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; padding: 28px; border-radius: 28px; background: var(--pan, var(--card)); }
+    .modal { position: relative; max-height: calc(100dvh - 32px); overflow-y: auto; --pad: 28px; padding: var(--pad); border-radius: 28px; background: var(--bg); }
+    .modal:has(> .modal-actions) { padding-bottom: 0; }
     .modal h2 { margin: 0 44px 20px 0; font-size: 26px; }
     .modal-close { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
-    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 24px; }
-    .modal-actions .btn:not(.btn-main) { min-height: 48px; border-radius: 24px; }
-    .modal[data-c] .btn:not(.btn-main, .btn-quiet, .btn-line) { background: var(--card); }
+    /* The bar under a dialog or an opened wish: the main button is white, the others plain. It stays in reach while the rest scrolls. */
+    .modal-actions, .acts { position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 24px calc(-1 * var(--pad)) 0; padding: 8px 16px max(24px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--top); }
+    .modal-actions .btn, .acts .btn { flex: 1 1 auto; min-height: 56px; border-radius: 28px; background: none; color: inherit; font-weight: 600; }
+    .modal-actions .btn-main, .acts .btn-main { flex-grow: 2; background: var(--accent); }
     .modal p { overflow-wrap: anywhere; }
     .hint { font-size: 15px; line-height: 1.4; color: var(--ink-soft); }
-    .modal[data-c] .hint, .modal[data-c] .link-status { color: var(--on-panel); }
 
     /* ── Forms ── */
     .field { margin-bottom: 16px; text-align: left; }
@@ -316,14 +316,14 @@
 
     /* ── A wish, opened ── */
     #wish-view { width: min(840px, calc(100vw - 48px)); }
-    .sheet { display: grid; grid-template-columns: 1.15fr 1fr; height: min(500px, calc(100dvh - 48px)); border-radius: 28px; background: var(--pan); overflow: hidden; }
+    .sheet { display: grid; grid-template-columns: 1.15fr 1fr; height: min(500px, calc(100dvh - 48px)); border-radius: 28px; background: var(--bg); overflow: hidden; }
     .sheet .photo { position: relative; }
     .sheet .pic { height: 100%; aspect-ratio: auto; margin: 0; border-radius: 0; box-shadow: none; }
     .sheet .pic > svg { width: 64px; height: 64px; }
     .zoom { position: absolute; inset: 0; width: 100%; cursor: zoom-in; }
     .zoom:focus-visible { outline-offset: -6px; }
-    .back { position: absolute; left: 12px; top: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--picked); }
-    .info { display: flex; flex-direction: column; gap: 16px; padding: 32px; overflow-y: auto; }
+    .back { position: absolute; left: 12px; top: 12px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--card); box-shadow: 0 2px 8px var(--shadow); }
+    .info { --pad: 32px; display: flex; flex-direction: column; gap: 16px; padding: var(--pad) var(--pad) 0; overflow-y: auto; }
     .info h2 { font-size: 30px; font-weight: 700; overflow-wrap: anywhere; }
     .info h2.long { font-size: 22px; line-height: 1.25; }
     .info h2 + .meta { margin-top: 8px; }
@@ -334,18 +334,14 @@
     .info .note { font-weight: 600; }
     .shop { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 44px; color: inherit; font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; }
     .shop svg { width: 17px; height: 17px; }
-    .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
-    .acts .btn { flex: 1 1 auto; }
-    .acts .btn-main, .acts .btn-line { flex-basis: 60%; }
-    .acts .btn:not(.btn-main, .btn-line, .btn-danger) { background: var(--card); }
-    .many { display: flex; align-items: center; gap: 12px; width: 100%; font-weight: 600; }
+    .acts { margin-top: auto; }
+    .many { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 0 8px; font-weight: 600; }
     .many select { min-height: 44px; min-width: 72px; padding: 0 12px; border: 1.5px solid var(--field-border); border-radius: 12px; background: var(--field); }
     #image-modal { width: min(640px, calc(100vw - 24px)); }
     #image-modal img { width: 100%; max-height: 75dvh; margin-top: 40px; border-radius: 12px; background: #fff; object-fit: contain; }
 
     /* ── Setup and sign in ── */
     #setup-screen { --pan: var(--card); position: relative; max-width: 460px; margin: 64px auto; padding: 32px; border-radius: 28px; background: var(--pan); text-align: center; }
-    #setup-screen .btn:not(.btn-main, .btn-quiet) { background: var(--bg); }
     #setup-screen img { width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 20px; }
     #setup-screen h1 { font-size: 30px; font-weight: 700; }
     #setup-subtitle { margin: 8px 0 24px; color: var(--on-panel); }
@@ -376,26 +372,26 @@
     .member-chip svg { width: 18px; height: 18px; }
 
     /* ── Toast ── a popover, so it also shows above an open dialog */
-    .toast { position: fixed; inset: auto auto 24px 50%; margin: 0; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); padding: 11px 20px; border: 0; border-radius: 22px; background: var(--toast); color: var(--on-toast); opacity: 0; pointer-events: none; z-index: 40; transition: opacity 160ms; }
+    .toast { position: fixed; inset: auto auto 24px 50%; margin: 0; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); padding: 11px 20px; border: 0; border-radius: 22px; background: var(--toast); color: var(--on-toast); box-shadow: 0 4px 20px var(--shadow), 0 0 0 1px var(--border); opacity: 0; pointer-events: none; z-index: 40; transition: opacity 160ms; }
     .toast.show { opacity: 1; }
-    .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
+    .toast button { min-height: 44px; margin: -11px -12px -11px 4px; padding: 0 12px; font-weight: 700; pointer-events: auto; }
 
     @media (max-width: 799px) {
-      html { scroll-padding: 140px 0 84px; }
+      html { scroll-padding: 140px 0 104px; }
       /* Sideways swipes change tabs (see swipe), so the browser must not take them for going back. */
       body { touch-action: pan-y pinch-zoom; }
-      header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px; }
-      .waffle { margin: 0; }
+      /* Rounded once the filters have scrolled away; until then they fill its corners from below. */
+      header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 12px 16px 4px; border-radius: 0 0 28px 28px; }
+      .waffle { width: 32px; height: 32px; margin: 0; }
       .brand, #header-user, .me svg { display: none; }
-      header h1 { flex: 1; font-size: 23px; font-weight: 700; white-space: nowrap; }
-      .me { padding: 4px; min-width: 44px; min-height: 44px; }
-      #add-btn { width: 44px; min-height: 44px; padding: 0; }
-      #add-btn span { display: none; }
-      nav { position: fixed; inset: auto 0 0; padding: 8px 8px max(8px, env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--top); }
+      header h1 { flex: 1; font-size: clamp(16px, 5vw, 20px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .me { padding: 0; min-height: 44px; }
+      .me .avatar { width: 44px; height: 44px; }
+      nav { position: fixed; inset: auto 0 0; z-index: 4; padding: 8px 16px max(24px, env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--top); }
       nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; height: 56px; font-size: 13px; }
-      #nav-highlight { inset: 0 calc(50% - 44px); height: auto; border-radius: 20px; background: var(--card); z-index: -1; }
-      #app { padding-bottom: 84px; }
-      .filters { justify-content: space-between; padding: 0 12px 12px; overflow: visible; }
+      #nav-highlight { inset: 0 4px; }
+      #app { padding-bottom: 104px; }
+      .filters { justify-content: space-between; margin-top: -28px; padding: 32px 16px 16px; overflow: visible; }
       .filters .picker { flex: 0 1 auto; min-width: 0; }
       #person-filter { max-width: 100%; }
       .filters .menu { margin-left: auto; flex: none; }
@@ -404,58 +400,62 @@
       #filter-btn.changed { background: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
-      .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; color: var(--accent-text); }
-      .empty-state { margin: 0 12px; }
-      .grp { margin-bottom: 8px; padding-top: 0; overflow: clip; }
-      /* Whose list you are in stays in sight, in their color, until the list ends. */
-      .who { position: sticky; top: 68px; z-index: 2; margin: 0 -12px 8px; padding: 12px 12px 4px; background: var(--pan); }
+      .menu-list .chip .check { order: 1; width: 20px; height: 20px; margin-left: auto; }
+      .empty-state { margin: 0 16px; }
+      .grp { --in: 12px; margin: 0 16px 12px; padding: 0 var(--in) 12px; overflow: clip; }
+      /* Whose list you are in stays in sight until the list ends. */
+      .who { position: sticky; top: 60px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
+      /* Hides wishes behind the header's round corners. */
+      .who::before { content: ''; position: absolute; inset: -28px 0 100%; background: inherit; }
+      .who h2 { font-size: 20px; line-height: 24px; }
+      .who p { font-size: 14px; }
       .who { min-height: 64px; }
-      #view-summary { padding: 0 12px 12px; }
-      .toast { bottom: 92px; }
-      .select-bar { position: fixed; inset: auto 12px 80px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
+      #view-summary { padding: 0 28px 12px; }
+      .toast { bottom: 100px; }
+      .select-bar { position: fixed; inset: auto 12px 96px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; width: auto; max-width: none; margin: 0; padding: 8px; }
       .select-bar span { padding-left: 12px; }
       #move-btn { grid-column: 1 / -1; }
-      .selecting { padding-bottom: 128px !important; }
-      body:has(.selecting) .toast { bottom: 208px; }
+      .selecting { padding-bottom: 136px !important; }
+      body:has(.selecting) .toast { bottom: 224px; }
       #wish-view { width: 100%; height: 100%; margin: 0; }
       .sheet { display: flex; flex-direction: column; height: 100%; border-radius: 0; overflow-y: auto; }
       .sheet .photo { flex: none; height: min(100vw, 48dvh); }
-      .info { flex: 1; padding: 20px 20px 0; overflow: visible; }
-      /* The main button stays in reach, however long the note or the form is. */
-      .acts, #wish-form .modal-actions { position: sticky; bottom: 0; z-index: 1; margin: auto -20px 0; padding: 12px 20px 20px; background: var(--pan, var(--card)); }
+      .info { --pad: 20px; flex: 1; overflow: visible; }
       /* Dialogs sit at the bottom, by the thumb and right above the keyboard. */
       dialog { width: 100% !important; margin: auto 0 0; }
-      .modal { max-height: calc(100dvh - 40px); padding: 24px 20px; border-radius: 28px 28px 0 0; }
-      #wish-form { padding-bottom: 0; scroll-padding-bottom: 96px; }
+      .modal { max-height: calc(100dvh - 40px); --pad: 20px; padding-top: 24px; border-radius: 28px 28px 0 0; }
+      #wish-form { scroll-padding-bottom: 104px; }
       .levels div { display: grid; grid-template-columns: repeat(3, 1fr); }
       .levels label { flex-direction: column; justify-content: center; gap: 4px; min-height: 60px; padding: 0; border-radius: 16px; line-height: 1.2; }
-      #setup-screen { margin: 24px 12px; padding: 32px 20px; }
+      #setup-screen { margin: 24px 16px; padding: 32px 20px; }
     }
     /* Three across still fits a long word, or a price like $152.50 with its hearts, also when the phone shows things larger. */
     @media (max-width: 499px) {
-      .wish .meta { font-size: 15px; }
+      .wish { font-size: 14px; }
       .wish .hearts { gap: 1px; }
       .wish .hearts svg { width: 12px; height: 12px; }
     }
     @media (max-width: 379px) {
-      .grid { --below: 12px; column-gap: 8px; }
-      .wish { --in: 6px; font-size: 14px; }
-      .wish .meta { column-gap: 2px; font-size: 13px; }
-      .wish .hearts svg { width: 11px; height: 11px; }
+      .grp { --in: 8px; }
+      .grid { --below: 8px; column-gap: 6px; }
+      .wish { --in: 5px; font-size: 13px; }
+      .wish .meta { column-gap: 2px; }
+      .wish .hearts svg { width: 10px; height: 10px; }
     }
     /* A phone on its side is too short to keep them in place. */
     @media (max-width: 799px) and (max-height: 480px) { header { position: relative; } .who { position: static; } }
     @media (min-width: 500px) and (max-width: 799px) { .grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); } }
     @media (min-width: 800px) {
       header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      nav { gap: 24px; margin-right: auto; }
-      nav button { min-height: 44px; }
+      nav { gap: 4px; margin-right: auto; }
+      nav button { min-height: 44px; padding: 0 16px; }
       nav svg { display: none; }
       #items-grid { padding: 0 clamp(12px, 2vw, 32px) 24px; }
       .grp { padding: 20px 24px 24px; margin-bottom: 16px; }
       .who { gap: 12px; margin-bottom: 16px; }
       .who h2 { font-size: 28px; line-height: 32px; }
       .grid { grid-template-columns: repeat(auto-fill, 144px); --below: 20px; column-gap: 16px; }
+      .modal-actions, .acts { padding: 12px 16px; }
       #view-summary { padding: 0 clamp(20px, 3.4vw, 56px) 16px; }
     }
     @media (min-width: 1200px) {
@@ -495,7 +495,7 @@
 
 <!-- Icons: Lucide (ISC license) -->
 <svg hidden>
-  <symbol id="i-waffle" viewBox="10 10 80 80"><g stroke="none"><rect x="14" y="14" width="72" height="72" rx="12" fill="#f8cb6d"/><rect x="22" y="22" width="15" height="15" rx="3.5" fill="#d99442"/><rect x="42.5" y="22" width="35.5" height="15" rx="3.5" fill="#d99442"/><rect x="22" y="42.5" width="15" height="15" rx="3.5" fill="#d99442"/><rect x="42.5" y="42.5" width="35.5" height="15" rx="3.5" fill="#d99442"/><rect x="22" y="63" width="15" height="15" rx="3.5" fill="#d99442"/><rect x="42.5" y="63" width="35.5" height="15" rx="3.5" fill="#d99442"/><g fill="#f79ab5" transform="translate(22.26 22.41) scale(.145)"><path d="M50 86C44 82 12 62 12 38C12 24 22 16 33 16C41 16 47 20 50 26C53 20 59 16 67 16C78 16 88 24 88 38C88 62 56 82 50 86Z" /></g><g fill="#f79ab5" transform="translate(22.26 42.91) scale(.145)"><path d="M50 86C44 82 12 62 12 38C12 24 22 16 33 16C41 16 47 20 50 26C53 20 59 16 67 16C78 16 88 24 88 38C88 62 56 82 50 86Z" /></g><g fill="#fff6ee" transform="translate(22.26 63.41) scale(.145)"><path d="M50 86C44 82 12 62 12 38C12 24 22 16 33 16C41 16 47 20 50 26C53 20 59 16 67 16C78 16 88 24 88 38C88 62 56 82 50 86Z" /></g></g></symbol>
+  <symbol id="i-waffle" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#f8cb6d" stroke="none"/><path d="M8 8h0M16 8h0M24 8h0M8 16h0M16 16h0M24 16h0M8 24h0M16 24h0M24 24h0" stroke="#d99442" stroke-width="5.5" stroke-linecap="square"/></symbol>
   <symbol id="i-present" viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="22" rx="5" fill="var(--t)"/><rect x="5" y="13" width="38" height="11" rx="4" fill="color-mix(in srgb, var(--t), var(--deep) 25%)"/><path d="M24 14C16 15 11 11 13 7S22 6 24 14C26 6 33 3 35 7S32 15 24 14Z" fill="#f79ab5"/><rect x="21" y="13" width="6" height="29" fill="#f79ab5"/></symbol>
   <symbol id="i-basket" viewBox="0 0 48 48"><path d="M14 22a10 11 0 0 1 20 0" fill="none" stroke="color-mix(in srgb, var(--t), var(--deep) 35%)" stroke-width="4"/><rect x="5" y="19" width="38" height="9" rx="4" fill="color-mix(in srgb, var(--t), var(--deep) 25%)"/><path d="M8 28H40L37 39A4 4 0 0 1 33 42H15A4 4 0 0 1 11 39Z" fill="var(--t)"/></symbol>
   <symbol id="i-shopping-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1" /> <circle cx="19" cy="21" r="1" /> <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></symbol>
@@ -517,7 +517,7 @@
 
 <!-- Setup Screen -->
 <main id="setup-screen" data-c="3">
-  <div class="version">v4.2.0</div>
+  <div class="version">v4.3.0</div>
   <img src="icons/icon-192.png" alt="">
   <h1>Waffle Wishlist</h1>
   <p id="setup-subtitle">A shared place for your family's wishes, where the gifts stay a surprise.</p>
@@ -599,7 +599,7 @@
       <button id="nav-all" onclick="setView('all')"><svg aria-hidden="true"><use href="#i-house"/></svg>Wishes</button>
       <button id="nav-claimed" onclick="setView('claimed')"><svg aria-hidden="true"><use href="#i-gift"/></svg>Giving</button>
     </nav>
-    <button class="btn btn-main" id="add-btn" onclick="showAddModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg><span></span></button>
+    <button class="btn btn-main" id="add-btn" onclick="showAddModal()"><svg aria-hidden="true"><use href="#i-plus"/></svg>Add</button>
     <div class="menu">
       <button class="me" id="user-menu-btn" onclick="toggleMenu(event)" aria-expanded="false">
         <span id="header-avatar"></span>
@@ -749,7 +749,7 @@
     </div>
     <div id="admin-groups"></div>
     <div class="modal-actions">
-      <button class="btn" onclick="exportBackup()">Export backup</button>
+      <button class="btn btn-main" onclick="exportBackup()">Export backup</button>
     </div>
   </div>
 </dialog>
@@ -1715,9 +1715,7 @@
     // Someone who left can't stay chosen, and you are never in your own Giving list.
     if (filterPersonUid && (!members[filterPersonUid] || currentView === 'claimed' && filterPersonUid === user.uid)) filterPersonUid = null;
     const buying = currentView === 'buy';
-    const add = document.getElementById('add-btn');
-    add.lastElementChild.textContent = buying ? 'Add an item' : 'Add a wish';
-    add.setAttribute('aria-label', add.textContent.trim());
+    document.getElementById('add-btn').setAttribute('aria-label', buying ? 'Add an item' : 'Add a wish');
     document.querySelector('[data-filter="unclaimed"] span').textContent = { buy: 'To buy', all: 'Available', claimed: 'To give' }[currentView];
     document.querySelector('[data-filter="received"] span').textContent = buying ? 'Bought' : 'Received';
     markFilters();
@@ -1979,7 +1977,7 @@
     const count = wishCount(i);
     return infoHTML(i, 'On your To buy list',
       (count > 1 ? `<p>${count} to buy.</p>` : '') + boughtRow(`setItemBought('${i.id}', this.checked)`, i.bought),
-      leaving('view-edit', `editItem('${i.id}')`, 'Edit') + leaving('view-delete', `deleteItem('${i.id}')`, 'Delete', 'btn-danger'));
+      leaving('view-delete', `deleteItem('${i.id}')`, 'Delete') + leaving('view-edit', `editItem('${i.id}')`, 'Edit', 'btn-main'));
   }
 
   function wishInfo(w) {
@@ -1992,25 +1990,25 @@
     const remaining = remainingQty(w);
     const max = mine + remaining;
     const note = text => `<p class="note">${text}</p>`;
-    let rest = '', buttons = '';
+    const remove = isOwner || isAdmin ? leaving('view-delete', `deleteWish('${w.id}')`, 'Delete') : '';
+    let rest = '', buttons = remove;
 
     if (count > 1) rest += `<p>${isOwner ? 'Wants' : owner + ' wants'} ${count}${got && !received ? `, ${got} received` : ''}${!isOwner && !received ? `, ${remaining} left` : ''}.</p>`;
     if (received) rest += note(count > 1 ? 'All received.' : 'Received.');
     if (w.moved) rest += `<p>${owner} took this off their wishlist and may buy it themselves.</p>`;
 
     if (isOwner) {
-      if (!received) buttons += leaving('view-edit', `editWish('${w.id}')`, 'Edit');
       buttons += count > 1 ? leaving('view-received', `markReceived('${w.id}')`, 'Received')
         : `<button class="btn" id="view-received" onclick="markReceived('${w.id}')">${received ? 'Not received' : 'Received'}</button>`;
+      if (!received) buttons += leaving('view-edit', `editWish('${w.id}')`, 'Edit', 'btn-main');
     } else if (!received) {
       if (mine) rest += note(`You're giving this. ${owner} can't see that.`) + boughtRow(`setBought('${w.id}', this.checked)`, myClaim(w).bought);
       else if (!remaining) rest += note("Someone's giving this.");
-      if (max > 1) buttons += `<label class="many">How many <select id="qty-${w.id}" ${mine ? `onchange="claimWish('${w.id}', this.value)"` : ''}>${Array.from({ length: max }, (_, i) =>
-        `<option ${i + 1 === (mine || 1) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>`;
-      if (mine) buttons += `<button class="btn btn-line" id="view-give" onclick="unclaimWish('${w.id}')">Changed my mind</button>`;
+      if (max > 1) buttons = `<label class="many">How many <select id="qty-${w.id}" ${mine ? `onchange="claimWish('${w.id}', this.value)"` : ''}>${Array.from({ length: max }, (_, i) =>
+        `<option ${i + 1 === (mine || 1) ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label>` + remove;
+      if (mine) buttons += `<button class="btn btn-main" id="view-give" onclick="unclaimWish('${w.id}')">Changed my mind</button>`;
       else if (remaining) buttons += `<button class="btn btn-main" id="view-give" onclick="claimFromSelect('${w.id}')">${icon('gift')}I'll give this</button>`;
     }
-    if (isOwner || isAdmin) buttons += leaving('view-delete', `deleteWish('${w.id}')`, 'Delete', 'btn-danger');
     return infoHTML(w, isOwner ? 'On your wishlist' : owner + ' would love this', rest, buttons);
   }
 

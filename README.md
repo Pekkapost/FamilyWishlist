@@ -161,7 +161,7 @@ groups/{groupId}                  # { name, createdBy, createdAt, memberUids[] }
 | Surface | Summary |
 |---|---|
 | **Setup Screen** | Sign in with Google, or with an email and password (*Create account* the first time, *Forgot password?* for a reset email). Then join from an invite link or code, or (admins) create the first Group. |
-| **Header** | The three tabs (along the bottom on a phone), *Add A Wish*, and your picture, which opens a menu with your Groups, *Join With A Code*, (admins) **Manage Groups**, **Profile**, **Settings**, *Leave This Group*, and *Sign Out*. |
+| **Header** | The three tabs (along the bottom on a phone), *Add*, and your picture, which opens a menu with your Groups, *Join With A Code*, (admins) **Manage Groups**, **Profile**, **Settings**, *Leave This Group*, and *Sign Out*. |
 | **Profile** | Change the name shown to family; upload a picture, switch back to your Google photo, or remove it to show your initial. Pictures show in the header and next to your name on your panel. |
 | **To buy** | Your own private shopping list, the same whichever Group is open. Items have the same details as a wish, link autofill included, plus a *Bought* tick on the picture, with *Undo* for a few seconds. Shows how many are left to buy and what they cost. |
 | **Wishes** | A panel in each person's own color, yours first: square pictures filled edge to edge, a name of up to two lines, price, and one to three hearts for priority. Sorted high to low priority, oldest first within each. Press a wish to open it, with its notes, shop link, and everything you can do with it; press the picture there to see all of it. |
