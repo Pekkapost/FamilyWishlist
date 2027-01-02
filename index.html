@@ -144,7 +144,8 @@
     #app { display: none; }
     header { display: flex; align-items: center; gap: 16px; padding: 12px clamp(20px, 3.4vw, 56px) 4px; background: var(--top); }
     header, .select-bar, .modal-actions, .acts { --accent: var(--card); --hover: var(--quiet); }
-    #add-btn { padding: 0 16px 0 12px; gap: 4px; }
+    #add-btn { padding: 0 17px 0 13px; gap: 4px; }
+    #add-btn svg { width: 20px; height: 20px; }
     .waffle { width: 36px; height: 36px; margin-right: -8px; }
     .brand { font-size: 20px; font-weight: 700; margin-right: 12px; }
     nav { display: flex; }
@@ -192,7 +193,7 @@
     .chip[aria-pressed="true"] { padding-left: 12px; background: var(--chosen); color: var(--on-accent); }
     .chip[aria-pressed="true"] .check { display: block; }
     .picker { position: relative; flex: none; }
-    .picker svg { position: absolute; right: 13px; top: 11px; width: 18px; height: 18px; pointer-events: none; }
+    .picker svg { position: absolute; right: 12px; top: 10px; width: 20px; height: 20px; pointer-events: none; }
     #person-filter { appearance: none; field-sizing: content; max-width: 190px; padding-right: 38px; text-overflow: ellipsis; }
     /* In the top bar: 40 high to look at, 48 to press. */
     #add-btn, .me, #filter-btn, #person-filter { min-height: 48px; margin: -4px; border: 4px solid transparent; border-radius: 24px; background-clip: padding-box; }
@@ -227,14 +228,14 @@
     .grid { --below: 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; margin-bottom: calc(-1 * var(--below)); }
     .it, .wish { display: grid; grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); }
     .it { position: relative; margin-bottom: var(--below); }
-    .wish { --in: 8px; width: 100%; border-radius: 16px; background: var(--bg); font-weight: 500; line-height: 1.25; }
+    .wish { --in: 8px; width: 100%; border-radius: 24px; background: var(--bg); font-weight: 500; line-height: 1.25; }
     .wish b { font-weight: 500; }
     .wish > :not(.pic) { margin-inline: var(--in); }
     .wish b, .it .tagged { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
     /* Every picture is the same square and fills it; the longer side is trimmed evenly. */
     .pic { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; margin-bottom: 8px; border-radius: 16px; background: color-mix(in srgb, var(--top) 65%, var(--card)); box-shadow: 0 0 0 1px var(--frame); overflow: hidden; }
     .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #fff; }
-    .wish .pic { border-radius: 16px 16px 0 0; box-shadow: none; }
+    .wish .pic { border-radius: 24px 24px 0 0; box-shadow: none; }
     .pic > svg { width: 48px; height: 48px; stroke: none; }
     @media (hover: hover) { .wish:hover b { text-decoration: underline; text-underline-offset: 3px; } }
     .meta { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 0 8px; color: var(--on-panel); line-height: 1.4; font-variant-numeric: tabular-nums; }
@@ -387,7 +388,7 @@
       header { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 4px 16px; border-radius: 0 0 28px 28px; }
       .waffle { width: 32px; height: 32px; margin: 0; }
       .brand, #header-user, .me svg { display: none; }
-      header h1 { flex: 1; font-size: clamp(16px, 5vw, 20px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      header h1 { flex: 1; font-size: clamp(16px, 5.31vw, 18px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .me { padding: 0; }
       .me .avatar { width: 40px; height: 40px; }
       nav { position: fixed; inset: auto 0 0; z-index: 4; padding: 8px 16px env(safe-area-inset-bottom); border-radius: 28px 28px 0 0; background: var(--top); }
@@ -400,7 +401,7 @@
       #person-filter { max-width: calc(100% + 8px); }
       .filters .menu { margin-left: auto; flex: none; }
       #filter-btn { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; background-color: var(--quiet); font-size: 15px; font-weight: 500; white-space: nowrap; }
-      #filter-btn svg { width: 18px; height: 18px; }
+      #filter-btn svg { width: 20px; height: 20px; }
       #filter-btn.changed { background-color: var(--chosen); color: var(--on-accent); }
       .filters .menu-list { width: 232px; }
       .menu-list .chip { display: flex; width: 100%; padding: 8px 12px; border-radius: 12px; background: none; color: inherit; font-size: 16px; }
@@ -411,7 +412,7 @@
       .who { position: sticky; top: 48px; z-index: 2; margin: 0 calc(-1 * var(--in)) 8px; padding: 12px var(--in) 4px; background: var(--card); }
       /* Hides wishes behind the header's round corners. */
       .who::before { content: ''; position: absolute; inset: -28px 0 100%; background: inherit; }
-      .who h2 { font-size: 20px; line-height: 24px; }
+      .who h2 { font-size: 21px; line-height: 24px; }
       .who p { font-size: 14px; }
       .who { min-height: 64px; }
       #view-summary { padding: 0 28px 12px; }
@@ -1938,7 +1939,7 @@
     const a = tile.getBoundingClientRect(), b = photo.getBoundingClientRect();
     if (!b.width || a.bottom < 0 || a.top > innerHeight) return;
     const size = a.width / b.width;
-    const inList = { translate: `${a.left + a.width / 2 - b.left - b.width / 2}px ${a.top + a.height / 2 - b.top - b.height / 2}px`, scale: size, borderRadius: 14 / size + 'px' };
+    const inList = { translate: `${a.left + a.width / 2 - b.left - b.width / 2}px ${a.top + a.height / 2 - b.top - b.height / 2}px`, scale: size, borderRadius: 24 / size + 'px' };
     const open = { translate: '0px 0px', scale: 1, borderRadius: '0px' };
     photo.animate(back ? [open, inList] : [inList, open], { ...MOTION, ...(back && { duration: 180 }) });
   }
